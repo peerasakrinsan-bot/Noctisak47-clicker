@@ -27,6 +27,8 @@ jobs:
         run: npm run reveal-audit
       - name: Reveal timing audit (timeline + min-skip / suspense floor)
         run: npm run reveal-timing-audit
+      - name: Cloud Save credential security audit
+        run: npm run cloud-security-audit
       - name: Service Worker cache isolation audit
         run: npm run sw-cache-audit
       - name: Build (Vite + service-worker postbuild)
