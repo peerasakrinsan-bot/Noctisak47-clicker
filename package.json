@@ -13,7 +13,8 @@
     "card-vfx-audit": "node scripts/card-vfx-audit.mjs",
     "reveal-audit": "node scripts/reveal-fakeout-audit.mjs",
     "reveal-timing-audit": "node scripts/reveal-timing-audit.mjs",
-    "sw-cache-audit": "node scripts/sw-cache-audit.mjs"
+    "sw-cache-audit": "node scripts/sw-cache-audit.mjs",
+    "cloud-security-audit": "node scripts/cloud-security-audit.mjs"
   },
   "devDependencies": {
     "vite": "^8.0.16"
