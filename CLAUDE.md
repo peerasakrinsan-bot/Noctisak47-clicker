@@ -19,11 +19,14 @@ npm run smoke        # headless smoke check (mode-select + Boss Loop Hero wiring
 npm run card-audit   # static integrity audit of normal-mode CARD_POOL (no browser)
 npm run card-vfx-audit # integrity audit of the Elite/Mythic card VFX layer (no browser)
 npm run reveal-audit # audit of the multi-pattern fakeout reveal (probabilities + drop-rate/save safety, no browser)
+npm run reveal-timing-audit # audit reveal timeline and minimum skip floor
+npm run sw-cache-audit # verify service-worker cache cleanup stays within this app's namespace
+npm run cloud-security-audit # guard cryptographic Cloud Save secret generation and exposure
 ```
 
 For mobile testing, use browser DevTools device emulation or connect a real device on the same local network.
 
-There are no automated browser tests or linters. CI runs `npm run card-audit && npm run build && npm run smoke` (see `.github/workflows/smoke.yml`).
+There are no automated browser tests or linters. CI runs card integrity, card VFX, reveal probability/timing, service-worker cache isolation, production build and mode-wiring smoke audits (see `.github/workflows/smoke.yml`).
 
 ## Architecture
 
@@ -49,9 +52,11 @@ scripts/
   smoke-blh.mjs         # Headless smoke test for mode-select + BLH wiring (Node only)
   card-audit.mjs        # Static CARD_POOL integrity audit (npm run card-audit)
   card-vfx-audit.mjs    # Elite/Mythic VFX layer integrity audit (npm run card-vfx-audit)
+  sw-cache-audit.mjs    # Service Worker cache namespace regression audit (npm run sw-cache-audit)
+  cloud-security-audit.mjs # Cloud Save secret generation/exposure regression audit
 docs/
   CARD_SKILL_GUIDE.md   # Reference guide for all 90 normal-mode cards (power budget, cs_* flags, design notes)
-vite.config.js          # base: './', outDir: 'dist/', minify: false (Stage 2A)
+vite.config.js          # base: './', outDir: 'dist/', minify: 'oxc', sourcemap: true
 .github/workflows/
   smoke.yml             # CI: card-audit + build + smoke on every push / PR
 ```
@@ -60,7 +65,7 @@ vite.config.js          # base: './', outDir: 'dist/', minify: false (Stage 2A)
 
 The project recently migrated from a single monolithic `index.html` to a Vite + ES module structure. It is currently in **Stage 2A**: the game code was lifted verbatim from inline `<script>` blocks into `src/game.js` — no logic was changed. Stage 2B will gradually split `game.js` into focused modules (constants, state/save, audio, effects, cards, overdrive, shop, ui, events, etc.) with proper `import`/`export`, while keeping a `window.*` bridge for inline `onclick` attributes that still exist in `index.html`.
 
-Minification is **disabled** (`minify: false`) during the migration to make production diffs readable.
+Production minification is enabled with Vite 8's built-in `oxc` minifier; source maps remain enabled for debugging.
 
 ### Build pipeline
 
@@ -81,8 +86,11 @@ The post-build step is required for the service worker to cache the hashed Vite 
 
 1. Checkout → Node 20 → `npm ci`
 2. `npm run card-audit` — static `CARD_POOL` integrity audit (`scripts/card-audit.mjs`)
-3. `npm run build` (Vite + postbuild-sw)
-4. `npm run smoke` — executes `scripts/smoke-blh.mjs` against a minimal DOM stub
+3. `npm run reveal-audit` and `npm run reveal-timing-audit` — guard card reveal behavior
+4. `npm run cloud-security-audit` — guards secure Cloud Save secret generation and prevents selecting the secret column
+5. `npm run sw-cache-audit` — ensures activation only deletes stale NOCTISAK47 cache buckets
+6. `npm run build` (Vite + postbuild-sw)
+7. `npm run smoke` — executes `scripts/smoke-blh.mjs` against a minimal DOM stub
 
 The smoke script verifies:
 - Mode Select opens from the PLAY entrypoint (`window.blhOpenModeSelect`)
@@ -102,6 +110,7 @@ The **card VFX audit** (`npm run card-vfx-audit`, not yet wired into CI) guards 
 - **HTML/JS/CSS/JSON**: network-first (prevents pinning stale code).
 - **Images/audio**: cache-first (treated as immutable assets).
 - Offline fallback: serves `index.html` for navigation requests.
+- Activation deletes only stale cache buckets matching the app-owned `noctisak47-` / `noctisak47_` namespace; Cache Storage is origin-wide, so unrelated projects' caches must be preserved.
 - Message `SKIP_WAITING` triggers immediate activation of a waiting worker.
 - `postbuild-sw.js` patches the precache list in `dist/sw.js` at build time.
 

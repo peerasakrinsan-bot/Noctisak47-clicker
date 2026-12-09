@@ -1,6 +1,9 @@
 // NOCTISAK47: OVERDRIVE RAMPAGE — Service Worker
 const APP_VERSION = '2026.07.01.5';
 const CACHE_NAME = 'noctisak47-' + APP_VERSION;
+// Cache Storage is origin-wide (not path-scoped). Only clean buckets owned by this app;
+// other GitHub Pages projects on the same origin must remain untouched.
+const APP_CACHE_PREFIX_RE = /^noctisak47[-_]/;
 
 // Precache = first-run / default-offline experience only. Heavy progressive
 // content (purchasable boss skins, alt fight tracks) is intentionally NOT
@@ -89,7 +92,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => APP_CACHE_PREFIX_RE.test(k) && k !== CACHE_NAME).map(k => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
