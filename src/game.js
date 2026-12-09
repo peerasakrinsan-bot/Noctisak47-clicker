@@ -10982,12 +10982,19 @@ const _CLOUD_STORE_KEY = 'noctisak47_cloud';
 // key ที่ lock ว่า save นี้ผูกกับ cloud ID ไหนแล้ว (แยกจาก creds เพื่อไม่ให้ถูกล้างตาม load)
 const _CLOUD_LOCK_KEY  = 'noctisak47_cloud_lock';
 
-// Generate random 8-char alphanumeric secret key
+// Generate an 80-bit cloud secret using the browser's cryptographic RNG.
+// The 32-character alphabet maps exactly to 5 bits per byte (no modulo bias).
+// Existing 8-character secrets remain valid; only newly generated secrets are longer.
+const _CLOUD_SECRET_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function _cloudGenSecret() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let s = '';
-  for(let i = 0; i < 8; i++) s += chars[Math.floor(Math.random() * chars.length)];
-  return s;
+  const cryptoApi = globalThis.crypto;
+  if (!cryptoApi || typeof cryptoApi.getRandomValues !== 'function') {
+    throw new Error('Secure random generation is unavailable in this browser');
+  }
+  const bytes = cryptoApi.getRandomValues(new Uint8Array(16));
+  let secret = '';
+  for (const byte of bytes) secret += _CLOUD_SECRET_ALPHABET[byte & 31];
+  return secret;
 }
 
 function _cloudLoadCreds() {
@@ -11148,7 +11155,14 @@ async function svCloudUpload() {
 
   let creds = _cloudLoadCreds();
   let key   = (creds.id === id) ? creds.key : null;
-  if (!key) key = _cloudGenSecret();
+  if (!key) {
+    try {
+      key = _cloudGenSecret();
+    } catch (e) {
+      svShowMsg(saveMsg, '❌ เบราว์เซอร์นี้ไม่รองรับการสร้างรหัสลับที่ปลอดภัย', 'err');
+      return;
+    }
+  }
 
   const btn = $('sv-cloud-upload-btn');
   btn.innerHTML = '<span class="sv-loading"></span>กำลัง Upload...';
