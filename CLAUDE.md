@@ -21,6 +21,7 @@ npm run card-vfx-audit # integrity audit of the Elite/Mythic card VFX layer (no 
 npm run reveal-audit # audit of the multi-pattern fakeout reveal (probabilities + drop-rate/save safety, no browser)
 npm run reveal-timing-audit # audit reveal timeline and minimum skip floor
 npm run sw-cache-audit # verify service-worker cache cleanup stays within this app's namespace
+npm run cloud-security-audit # guard cryptographic Cloud Save secret generation and exposure
 ```
 
 For mobile testing, use browser DevTools device emulation or connect a real device on the same local network.
@@ -52,6 +53,7 @@ scripts/
   card-audit.mjs        # Static CARD_POOL integrity audit (npm run card-audit)
   card-vfx-audit.mjs    # Elite/Mythic VFX layer integrity audit (npm run card-vfx-audit)
   sw-cache-audit.mjs    # Service Worker cache namespace regression audit (npm run sw-cache-audit)
+  cloud-security-audit.mjs # Cloud Save secret generation/exposure regression audit
 docs/
   CARD_SKILL_GUIDE.md   # Reference guide for all 90 normal-mode cards (power budget, cs_* flags, design notes)
 vite.config.js          # base: './', outDir: 'dist/', minify: 'oxc', sourcemap: true
@@ -85,9 +87,10 @@ The post-build step is required for the service worker to cache the hashed Vite 
 1. Checkout → Node 20 → `npm ci`
 2. `npm run card-audit` — static `CARD_POOL` integrity audit (`scripts/card-audit.mjs`)
 3. `npm run reveal-audit` and `npm run reveal-timing-audit` — guard card reveal behavior
-4. `npm run sw-cache-audit` — ensures activation only deletes stale NOCTISAK47 cache buckets
-5. `npm run build` (Vite + postbuild-sw)
-6. `npm run smoke` — executes `scripts/smoke-blh.mjs` against a minimal DOM stub
+4. `npm run cloud-security-audit` — guards secure Cloud Save secret generation and prevents selecting the secret column
+5. `npm run sw-cache-audit` — ensures activation only deletes stale NOCTISAK47 cache buckets
+6. `npm run build` (Vite + postbuild-sw)
+7. `npm run smoke` — executes `scripts/smoke-blh.mjs` against a minimal DOM stub
 
 The smoke script verifies:
 - Mode Select opens from the PLAY entrypoint (`window.blhOpenModeSelect`)
