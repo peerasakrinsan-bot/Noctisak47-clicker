@@ -1622,7 +1622,7 @@ function _drawTaperedBlade(ctx, x, y, width, thickness, color, alpha, bend, seed
 function _drawSparkShard(ctx, p, alpha, flicker, progress) {
   const speed = Math.hypot(p.vx, p.vy);
   const angle = speed > 2 ? Math.atan2(p.vy, p.vx) : p.seed * 6.283;
-  const radius = Math.max(0.65, p.size * (1 - (progress * (0.35 + p.seed * 0.5)));
+  const radius = Math.max(0.65, p.size * (1 - progress * (0.35 + p.seed * 0.5)));
   const len = Math.max(5, radius * (2.4 + Math.min(2.2, speed / 260)));
   ctx.save();
   ctx.translate(p.x, p.y);
