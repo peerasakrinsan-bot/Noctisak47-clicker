@@ -12,7 +12,7 @@ const checks = [
   ['critical hits have a distinct slash and spark composition', /spawnCanvasVfx\('slash',[\s\S]{0,180}count: 2/.test(canvas) && /count: 9, color: '#ffbd69'/.test(canvas)],
   ['Overdrive hits use a distinct streak and gold spark composition', /if \(isOverdrive\)[\s\S]{0,300}spawnCanvasVfx\('streak'/.test(canvas) && /#ffcf69/.test(canvas)],
   ['signature effects respect reduced motion and intensity', /if \(!_reduced && _intensity > 0\.5\)/.test(canvas) && /if \(!_ensure\(\) \|\| _hidden \|\| _intensity <= 0\) return/.test(canvas)],
-  ['impact composition has a small burst-frequency guard', /_lastCombatImpactAt[\s\S]{0,500}now - _lastCombatImpactAt < 48/.test(canvas)],
+  ['impact composition keeps a bounded rapid-tap cadence', /CLICK_VFX_TIMING[\s\S]{0,300}gateMs: 12/.test(canvas) && /now - _lastCombatImpactAt < CLICK_VFX_TIMING\.gateMs/.test(canvas)],
   ['game invokes the composition once in the batched visual path', /function _flushTickVisuals\(\)[\s\S]{0,1900}CV\.spawnCombatImpactVfx/.test(game)],
   ['weak-point cyan pierce remains the exclusive hit effect', /if\(!_tv\.isWp\) \{[\s\S]{0,900}spawnCombatImpactVfx/.test(game)],
   ['combat VFX integration does not change damage or save APIs', !/applyBossDamage|applyDamage|markSaveDirty|doSave\(/.test(canvas.slice(canvas.indexOf('function spawnCombatImpactVfx'), canvas.indexOf('// ── PUBLIC API')))],

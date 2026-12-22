@@ -9833,9 +9833,7 @@ function updateMultiBadge(multi) {
 
 const HIT_NUM_POOL_SIZE = 36;   // total nodes pre-created
 const HIT_NUM_ACTIVE_CAP = 20;  // max nodes visible at once (hard cap)
-const HIT_NUM_AGG_WINDOW = 140; // ms — hits within this window aggregate visually
-                                // (widened 90→140: merges more aggressively during
-                                //  sustained tapping — one rising number, not a stream)
+const HIT_NUM_AGG_WINDOW = 80;  // ms — quick visual grouping without making click rewards feel delayed
 const HIT_NUM_REDUCE_CAP = 10;  // max visible nodes in reduce-flash mode
 
 // Pre-create pool nodes (once, at parse time — no createElement during gameplay)
@@ -9986,7 +9984,7 @@ function _hnDisplayNow(x, y, dmg, hitCount, isGun, isCrit) {
   if (!_hnRoot) return;
 
   const reduceFlash = document.body.classList.contains('reduce-flash');
-  const lifetime    = reduceFlash ? 380 : (hitCount > 1 ? 680 : 580);
+  const lifetime    = reduceFlash ? 380 : (hitCount > 1 ? 520 : (isGun ? 480 : 420));
 
   // Choose visual style
   let cls, fontSize, color;
@@ -10012,7 +10010,7 @@ function _hnDisplayNow(x, y, dmg, hitCount, isGun, isCrit) {
   // Crit label — only for single crits (aggregate already shows bigger number)
   if (isCrit && hitCount === 1 && _critActive < CRIT_POOL_SIZE) {
     const ce = _critAcquire();
-    _critShow(ce, x, y, reduceFlash ? 440 : 700);
+    _critShow(ce, x, y, reduceFlash ? 440 : 550);
   }
 }
 
