@@ -2606,9 +2606,9 @@
   /* ── COMBO BOUNCE (juice) ── เด้งทั้งกล่องคอมโบทุกครั้งที่นับเพิ่ม (transform-only,
      คง translateY(-50%) ของ #comboWrap ไว้, a/b flip เพื่อ restart โดยไม่ reflow) */
   #comboWrap { will-change:transform; }
-  #comboWrap.combo-pop-a, #comboWrap.combo-pop-b { animation:comboPop 0.2s cubic-bezier(.2,.85,.3,1); }
+  #comboWrap.combo-pop-a, #comboWrap.combo-pop-b { animation:comboPop 0.22s cubic-bezier(.2,.85,.3,1); }
   @keyframes comboPop {
-    0%{transform:translateY(-50%) scale(1);} 40%{transform:translateY(-50%) scale(1.14);} 100%{transform:translateY(-50%) scale(1);}
+    0%{transform:translateY(-50%) scale(1);} 45%{transform:translateY(-50%) scale(1.16);} 100%{transform:translateY(-50%) scale(1);}
   }
 
   /* ─── LORD OF DEATH — active card display ─── */
@@ -2970,21 +2970,21 @@
   .hit-num {
     position:absolute; font-family:'Oswald',sans-serif; font-weight:700;
     pointer-events:none; z-index:20; will-change:transform,opacity;
-    animation:floatUp 0.58s forwards;
+    animation:floatUp 0.42s forwards;
     text-shadow:1px 1px 0 rgba(0,0,0,0.6);
   }
   /* OD / gun hit — brighter, floats higher */
   .hit-num-od {
     position:absolute; font-family:'Oswald',sans-serif; font-weight:700;
     pointer-events:none; z-index:21; will-change:transform,opacity;
-    animation:floatUpOD 0.62s forwards;
+    animation:floatUpOD 0.48s forwards;
     text-shadow:0 0 8px currentColor, 1px 1px 0 rgba(0,0,0,0.5);
   }
   /* Aggregated batch number — larger, shows hit count */
   .hit-num-agg {
     position:absolute; font-family:'Oswald',sans-serif; font-weight:700;
     pointer-events:none; z-index:22; will-change:transform,opacity;
-    animation:floatUpAgg 0.72s forwards;
+    animation:floatUpAgg 0.52s forwards;
     text-shadow:0 0 10px currentColor, 1px 1px 0 rgba(0,0,0,0.6);
     line-height:1.1; text-align:center;
   }
@@ -2992,14 +2992,14 @@
   .crit-label {
     position:absolute; font-family:'Oswald',sans-serif; font-weight:700;
     color:#ff4444; font-size:20px; pointer-events:none; z-index:22;
-    animation:critAnim 0.7s forwards; text-shadow:0 0 20px #ff0000;
+    animation:critAnim 0.55s forwards; text-shadow:0 0 20px #ff0000;
     will-change:transform,opacity;
   }
   /* impact pop: เด้งสเกลตอนกระทบ (overshoot) แล้วค่อยลอยขึ้น/จางหาย — ปลายทางคงเดิม
      (ระยะลอย/ความอ่านง่ายไม่เปลี่ยน) เพิ่มแค่ "น้ำหนักการกระแทก" ที่ต้นอนิเมชัน. */
-  @keyframes floatUp    { 0%{opacity:1;transform:translateY(0) scale(0.7);}  16%{opacity:1;transform:translateY(-6px) scale(1.12);} 100%{opacity:0;transform:translateY(-70px) scale(0.7);} }
-  @keyframes floatUpOD  { 0%{opacity:1;transform:translateY(0) scale(0.82);} 16%{opacity:1;transform:translateY(-8px) scale(1.3);}  100%{opacity:0;transform:translateY(-90px) scale(0.75);} }
-  @keyframes floatUpAgg { 0%{opacity:1;transform:translateY(0) scale(0.85);} 14%{opacity:1;transform:translateY(-8px) scale(1.42);} 100%{opacity:0;transform:translateY(-80px) scale(0.8);} }
+  @keyframes floatUp    { 0%{opacity:1;transform:translateY(0) scale(0.72);}  12%{opacity:1;transform:translateY(-5px) scale(1.16);} 100%{opacity:0;transform:translateY(-58px) scale(0.88);} }
+  @keyframes floatUpOD  { 0%{opacity:1;transform:translateY(0) scale(0.8);} 14%{opacity:1;transform:translateY(-8px) scale(1.28);}  100%{opacity:0;transform:translateY(-78px) scale(0.82);} }
+  @keyframes floatUpAgg { 0%{opacity:1;transform:translateY(0) scale(0.82);} 12%{opacity:1;transform:translateY(-8px) scale(1.3);} 100%{opacity:0;transform:translateY(-72px) scale(0.82);} }
   /* hn-alt: suffix class that makes browser treat reused nodes as a fresh animation target.
      Contains no extra rules — it's a specificity tag only, toggled by JS bit-flip. */
   .hit-num.hn-alt      { animation-name: floatUp;    }

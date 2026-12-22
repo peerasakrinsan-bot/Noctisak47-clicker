@@ -3165,41 +3165,50 @@ function spawnBossDeathVfx(skinId, opts) {
   }
 }
 
-// ── PUBLIC: combat impact language (normal / critical / Overdrive) ──────────
-// One call per visual tick, never per damage multiplier. This keeps feedback
-// readable during rapid tapping while giving critical and OD hits a clear
-// silhouette. Purely cosmetic; no combat state or damage values are read.
+// ── PUBLIC: clicker impact language (normal / critical / Overdrive) ──────────
+// Timing is front-loaded: immediate input feedback, then tiny delayed layers add
+// a tactile snap → debris → settle beat. Particle onset delays are in seconds.
+const CLICK_VFX_TIMING = Object.freeze({
+  gateMs: 12,
+  normal: { follow: 0.032, life: 0.18, followLife: 0.16 },
+  critical: { spark: 0.032, pulse: 0.052, slashLife: 0.22, sparkLife: 0.28, pulseLife: 0.26 },
+  overdrive: { spark: 0.030, pulse: 0.055, streakLife: 0.22, sparkLife: 0.26, pulseLife: 0.28 }
+});
 let _lastCombatImpactAt = 0;
 function spawnCombatImpactVfx(x, y, options) {
   if (!_ensure() || _hidden || _intensity <= 0) return;
   options = options || {};
   const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-  if (now - _lastCombatImpactAt < 48) return;
+  if (now - _lastCombatImpactAt < CLICK_VFX_TIMING.gateMs) return;
   _lastCombatImpactAt = now;
-
   const ox = Number.isFinite(x) ? x : undefined;
   const oy = Number.isFinite(y) ? y : undefined;
   const isCrit = !!options.isCrit;
   const isOverdrive = !!options.isOverdrive;
-  const color = isOverdrive ? (isCrit ? '#fff2b0' : '#ffbf3f')
-    : isCrit ? '#fff0df' : '#dcecff';
-
+  const color = isOverdrive ? (isCrit ? '#fff2b0' : '#ffbf3f') : isCrit ? '#fff0df' : '#dcecff';
+  const stagger = (seconds) => _reduced ? 0 : seconds;
   if (isOverdrive) {
-    spawnCanvasVfx('streak', { x: ox, y: oy, count: isCrit ? 5 : 3, color, dur: 0.28 });
-    spawnCanvasVfx('spark', { x: ox, y: oy, count: isCrit ? 9 : 6, color: isCrit ? '#fff8d9' : '#ffcf69', dur: 0.34 });
+    // T=0 streak → T+30ms gold sparks → T+55ms compact pulse.
+    spawnCanvasVfx('streak', { x: ox, y: oy, count: isCrit ? 5 : 3, color, dur: CLICK_VFX_TIMING.overdrive.streakLife });
+    if (isCrit) spawnCanvasVfx('slash', { x: ox, y: oy, count: 2, color: '#fff4cf', dur: 0.22 });
+    spawnCanvasVfx('spark', { x: ox, y: oy, count: isCrit ? 9 : 6, color: isCrit ? '#fff8d9' : '#ffcf69', dur: CLICK_VFX_TIMING.overdrive.sparkLife, delay: stagger(CLICK_VFX_TIMING.overdrive.spark) });
+    if (!_reduced && _intensity > 0.5) spawnCanvasVfx('pulse', { x: ox, y: oy, color: '#fff0c2', dur: CLICK_VFX_TIMING.overdrive.pulseLife, delay: CLICK_VFX_TIMING.overdrive.pulse });
   } else if (isCrit) {
-    spawnCanvasVfx('slash', { x: ox, y: oy, count: 2, color: '#fff0df', dur: 0.3 });
-    spawnCanvasVfx('spark', { x: ox, y: oy, count: 9, color: '#ffbd69', dur: 0.38 });
-    if (!_reduced && _intensity > 0.5) spawnCanvasVfx('pulse', { x: ox, y: oy, color: '#fff0df', dur: 0.26 });
+    // T=0 slash → T+32ms sparks → T+52ms compact pulse.
+    spawnCanvasVfx('slash', { x: ox, y: oy, count: 2, color: '#fff0df', dur: CLICK_VFX_TIMING.critical.slashLife });
+    spawnCanvasVfx('spark', { x: ox, y: oy, count: 9, color: '#ffbd69', dur: CLICK_VFX_TIMING.critical.sparkLife, delay: stagger(CLICK_VFX_TIMING.critical.spark) });
+    if (!_reduced && _intensity > 0.5) spawnCanvasVfx('pulse', { x: ox, y: oy, color: '#fff0df', dur: CLICK_VFX_TIMING.critical.pulseLife, delay: CLICK_VFX_TIMING.critical.pulse });
   } else {
-    spawnCanvasVfx('spark', { x: ox, y: oy, count: 3, color, dur: 0.24 });
+    // Normal tap: three immediate sparks + two tiny delayed accents.
+    spawnCanvasVfx('spark', { x: ox, y: oy, count: 3, color, dur: CLICK_VFX_TIMING.normal.life });
+    spawnCanvasVfx('spark', { x: ox, y: oy, count: 2, color: '#ffffff', dur: CLICK_VFX_TIMING.normal.followLife, delay: stagger(CLICK_VFX_TIMING.normal.follow) });
   }
 }
-
 // ── PUBLIC API ───────────────────────────────────────────────────────────────
 const CanvasVFX = {
   spawnCanvasVfx,
   spawnCombatImpactVfx,
+  clickVfxTiming: CLICK_VFX_TIMING,
   spawnCardCanvasVfx,
   clearCanvasVfx,
   resizeCanvasVfx,
