@@ -3165,9 +3165,41 @@ function spawnBossDeathVfx(skinId, opts) {
   }
 }
 
+// ── PUBLIC: combat impact language (normal / critical / Overdrive) ──────────
+// One call per visual tick, never per damage multiplier. This keeps feedback
+// readable during rapid tapping while giving critical and OD hits a clear
+// silhouette. Purely cosmetic; no combat state or damage values are read.
+let _lastCombatImpactAt = 0;
+function spawnCombatImpactVfx(x, y, options) {
+  if (!_ensure() || _hidden || _intensity <= 0) return;
+  options = options || {};
+  const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  if (now - _lastCombatImpactAt < 48) return;
+  _lastCombatImpactAt = now;
+
+  const ox = Number.isFinite(x) ? x : undefined;
+  const oy = Number.isFinite(y) ? y : undefined;
+  const isCrit = !!options.isCrit;
+  const isOverdrive = !!options.isOverdrive;
+  const color = isOverdrive ? (isCrit ? '#fff2b0' : '#ffbf3f')
+    : isCrit ? '#fff0df' : '#dcecff';
+
+  if (isOverdrive) {
+    spawnCanvasVfx('streak', { x: ox, y: oy, count: isCrit ? 5 : 3, color, dur: 0.28 });
+    spawnCanvasVfx('spark', { x: ox, y: oy, count: isCrit ? 9 : 6, color: isCrit ? '#fff8d9' : '#ffcf69', dur: 0.34 });
+  } else if (isCrit) {
+    spawnCanvasVfx('slash', { x: ox, y: oy, count: 2, color: '#fff0df', dur: 0.3 });
+    spawnCanvasVfx('spark', { x: ox, y: oy, count: 9, color: '#ffbd69', dur: 0.38 });
+    if (!_reduced && _intensity > 0.5) spawnCanvasVfx('pulse', { x: ox, y: oy, color: '#fff0df', dur: 0.26 });
+  } else {
+    spawnCanvasVfx('spark', { x: ox, y: oy, count: 3, color, dur: 0.24 });
+  }
+}
+
 // ── PUBLIC API ───────────────────────────────────────────────────────────────
 const CanvasVFX = {
   spawnCanvasVfx,
+  spawnCombatImpactVfx,
   spawnCardCanvasVfx,
   clearCanvasVfx,
   resizeCanvasVfx,
@@ -3203,7 +3235,7 @@ const CanvasVFX = {
 if (typeof window !== 'undefined') window.CanvasVFX = CanvasVFX;
 
 export {
-  CanvasVFX, spawnCanvasVfx, spawnCardCanvasVfx, clearCanvasVfx, resizeCanvasVfx, supported,
+  CanvasVFX, spawnCanvasVfx, spawnCombatImpactVfx, spawnCardCanvasVfx, clearCanvasVfx, resizeCanvasVfx, supported,
   spawnBossSkillVfx, spawnBossSkillCharge, spawnBossDeathVfx,
   spawnBossImpactBurst, spawnBossShockwave, spawnBossEnergyTrail,
   spawnBossLightningArc, spawnBossSlash, spawnBossAuraPulse, spawnBossRuneCircle, spawnBossGlitchPulse,
