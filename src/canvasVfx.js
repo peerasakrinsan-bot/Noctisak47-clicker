@@ -1579,6 +1579,113 @@ function _sb(base) {
   return b > base ? base : b;        // clamp ≤ base
 }
 
+// ── PREMIUM PROCEDURAL SHADING ─────────────────────────────────────────────
+// Shared shape language for every transient family: tapered silhouettes,
+// imperfect wavefronts and a hot core over a soft colored penumbra. No bitmap
+// assets, offscreen buffers, per-frame allocations or gameplay coupling.
+function _drawTaperedBlade(ctx, x, y, width, thickness, color, alpha, bend, seed) {
+  const w = Math.max(2, width), h = Math.max(1, thickness);
+  const curve = bend || 0;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = Math.max(0, alpha);
+  ctx.shadowColor = _rgba(color, 0.9);
+  ctx.shadowBlur = _sb(11);
+  const grad = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+  grad.addColorStop(0, _rgba(color, 0));
+  grad.addColorStop(0.18, _rgba(color, 0.55));
+  grad.addColorStop(0.48, _rgba('#ffffff', 0.98));
+  grad.addColorStop(0.76, _rgba(color, 0.72));
+  grad.addColorStop(1, _rgba(color, 0));
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.5, curve * 0.25);
+  ctx.quadraticCurveTo(-w * 0.12, -h * 0.42 + curve, w * 0.12, -h * 0.48);
+  ctx.quadraticCurveTo(w * 0.38, -h * 0.34 + curve * 0.2, w * 0.5, 0);
+  ctx.quadraticCurveTo(w * 0.28, h * 0.24 + curve, -w * 0.08, h * 0.3);
+  ctx.quadraticCurveTo(-w * 0.36, h * 0.22 + curve * 0.3, -w * 0.5, curve * 0.25);
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.globalAlpha = Math.max(0, alpha * 0.72);
+  ctx.strokeStyle = _rgba('#ffffff', 0.9);
+  ctx.lineWidth = Math.max(0.65, h * 0.16);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.34, curve * 0.18);
+  ctx.quadraticCurveTo(w * 0.05, -h * 0.08 + curve, w * 0.39, -curve * 0.08);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function _drawSparkShard(ctx, p, alpha, flicker, progress) {
+  const speed = Math.hypot(p.vx, p.vy);
+  const angle = speed > 2 ? Math.atan2(p.vy, p.vx) : p.seed * 6.283;
+  const radius = Math.max(0.65, p.size * (1 - progress * (0.35 + p.seed * 0.5)));
+  const len = Math.max(5, radius * (2.4 + Math.min(2.2, speed / 260)));
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(angle);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = Math.max(0, alpha * flicker);
+  const tail = ctx.createLinearGradient(-len, 0, radius, 0);
+  tail.addColorStop(0, _rgba(p.color, 0));
+  tail.addColorStop(0.68, _rgba(p.color, 0.62));
+  tail.addColorStop(1, _rgba('#ffffff', 1));
+  ctx.fillStyle = tail;
+  ctx.beginPath();
+  ctx.moveTo(-len, 0);
+  ctx.quadraticCurveTo(-len * 0.25, -radius * 0.8, radius, 0);
+  ctx.quadraticCurveTo(-len * 0.22, radius * 0.55, -len, 0);
+  ctx.closePath();
+  ctx.fill();
+  const core = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 1.9);
+  core.addColorStop(0, _rgba('#ffffff', 0.95));
+  core.addColorStop(0.28, _rgba(p.color, 0.72));
+  core.addColorStop(1, _rgba(p.color, 0));
+  ctx.fillStyle = core;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 1.9, 0, 6.283);
+  ctx.fill();
+  ctx.restore();
+}
+
+function _drawOrganicWave(ctx, x, y, radius, color, alpha, seed, thickness) {
+  const points = 36;
+  const phase = seed * 6.283;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = Math.max(0, alpha);
+  ctx.beginPath();
+  for (let i = 0; i <= points; i++) {
+    const a = (i / points) * 6.283;
+    const wobble = 1 + Math.sin(a * 3 + phase) * 0.035
+      + Math.sin(a * 5 - phase * 1.7) * 0.022
+      + Math.sin(a * 7 + phase * 0.6) * 0.012;
+    const rx = Math.cos(a) * radius * wobble;
+    const ry = Math.sin(a) * radius * wobble * (0.94 + seed * 0.12);
+    if (i === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+  }
+  ctx.closePath();
+  const wave = ctx.createLinearGradient(-radius, -radius, radius, radius);
+  wave.addColorStop(0, _rgba(color, 0.18));
+  wave.addColorStop(0.48, _rgba('#ffffff', 0.92));
+  wave.addColorStop(1, _rgba(color, 0.35));
+  ctx.strokeStyle = wave;
+  ctx.lineWidth = Math.max(0.7, thickness * 1.7);
+  ctx.shadowColor = _rgba(color, 0.8);
+  ctx.shadowBlur = _sb(9);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.globalAlpha = Math.max(0, alpha * 0.34);
+  ctx.strokeStyle = _rgba(color, 0.8);
+  ctx.lineWidth = Math.max(0.5, thickness * 3.2);
+  ctx.stroke();
+  ctx.restore();
+}
+
 // ── per-kind update + draw ───────────────────────────────────────────────────
 function _draw(p, dt) {
   // composition onset delay: frozen + invisible until its layer's start time,
@@ -1619,12 +1726,9 @@ function _draw(p, dt) {
       ctx.globalCompositeOperation = 'lighter';
       // depth cue: dimmer sparks read as further-back debris, brighter ones as
       // foreground — gives the burst a plane of depth without more particles.
-      ctx.globalAlpha = (1 - t) * (0.7 + p.seed * 0.3) * fflick;
-      ctx.fillStyle = _rgba(p.color, 1);
-      ctx.beginPath();
-      // per-particle shrink rate (seed) — some sparks gutter out, some hold.
-      ctx.arc(p.x, p.y, p.size * (1 - t * (0.35 + p.seed * 0.5)), 0, 6.283);
-      ctx.fill();
+      // Tapered, glowing shards replace flat dots/bars; velocity gives each
+      // fragment a natural orientation and the white-hot head supplies contrast.
+      _drawSparkShard(ctx, p, (1 - t) * (0.7 + p.seed * 0.3), fflick, t);
       break;
     }
     case 'slash': {
@@ -1632,16 +1736,9 @@ function _draw(p, dt) {
       const lt = (p.age - p.data) / (p.life - p.data);
       const sx = lt < 0.35 ? (0.2 + lt / 0.35 * 0.85) : (1.05 + (lt - 0.35) * 0.15);
       const a = lt < 0.35 ? lt / 0.35 : (1 - (lt - 0.35) / 0.65);
-      ctx.save();
-      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = Math.max(0, a);
-      const w = p.size * sx, h = 7;
-      const grad = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
-      grad.addColorStop(0, _rgba(p.color, 0)); grad.addColorStop(0.5, _rgba('#ffffff', 1));
-      grad.addColorStop(1, _rgba(p.color, 0));
-      ctx.fillStyle = grad; ctx.fillRect(-w / 2, -h / 2, w, h);
-      ctx.restore();
+      const w = p.size * sx;
+      const bend = Math.sin(p.seed * 6.283 + lt * 2) * 5;
+      _drawTaperedBlade(ctx, p.x, p.y, w, 13 * (1 - lt * 0.35), p.color, a, bend, p.seed);
       break;
     }
     case 'coin': {
@@ -1734,12 +1831,7 @@ function _draw(p, dt) {
       p.vx -= p.vx * 1.6 * dt;   // whoosh decelerates (ease-out) instead of constant glide
       p.x += p.vx * dt;
       const a = 1 - t;
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = Math.max(0, a);
-      const grad = ctx.createLinearGradient(p.x - p.size, p.y, p.x, p.y);
-      grad.addColorStop(0, _rgba(p.color, 0)); grad.addColorStop(1, _rgba(p.color, 1));
-      ctx.strokeStyle = grad; ctx.lineWidth = 3; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(p.x - p.size, p.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+      _drawTaperedBlade(ctx, p.x - p.size * 0.35, p.y, p.size * 1.25, 8 * (1 - t * 0.45), p.color, a, Math.sin(p.seed * 6.283) * 3, p.seed);
       break;
     }
     case 'drain': {
@@ -1769,13 +1861,7 @@ function _draw(p, dt) {
       // shockwave never reads as a math-perfect circle + lineWidth taper as it
       // grows (energy thins). Same draw cost (ellipse == arc).
       const r = p.size * (0.4 + _easeOut(t) * 3) * (p.data ? 0.8 : 1);
-      const ec = 1 + (p.seed - 0.5) * 0.1;
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = (1 - t);
-      ctx.strokeStyle = _rgba(p.color, 1); ctx.lineWidth = 3 * (1 - t * 0.45);
-      ctx.shadowColor = _rgba(p.color, 1); ctx.shadowBlur = _sb(10);
-      ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * ec, p.seed * 6.283, 0, 6.283); ctx.stroke();
-      ctx.shadowBlur = 0;
+      _drawOrganicWave(ctx, p.x, p.y, r, p.color, 1 - t, p.seed, 1.8 * (1 - t * 0.45));
       break;
     }
     case 'moon': {
@@ -2365,13 +2451,21 @@ function _draw(p, dt) {
       // burst at the moment of impact) + ease-out expansion. No extra particles.
       ctx.globalCompositeOperation = 'lighter';
       const r = p.size * (0.4 + _easeOut(t) * 1.0);
-      const a = t < 0.16 ? (t / 0.16) : Math.max(0, 1 - (t - 0.16) / 0.84);
+      const a = t < 0.12 ? (t / 0.12) : Math.max(0, 1 - (t - 0.12) / 0.88);
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-      g.addColorStop(0, _rgba('#ffffff', a));
-      g.addColorStop(0.4, _rgba(p.color, a * 0.8));
+      g.addColorStop(0, _rgba('#ffffff', a * 0.98));
+      g.addColorStop(0.16, _rgba('#fff9e9', a * 0.92));
+      g.addColorStop(0.42, _rgba(p.color, a * 0.62));
+      g.addColorStop(0.72, _rgba(p.color, a * 0.16));
       g.addColorStop(1, _rgba(p.color, 0));
       ctx.globalAlpha = 1; ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fill();
+      if (a > 0.08) {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = a * 0.7;
+        ctx.fillStyle = _rgba('#ffffff', 1);
+        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1.2, r * 0.12), 0, 6.283); ctx.fill();
+      }
       break;
     }
     case 'bwave': {
@@ -2379,33 +2473,15 @@ function _draw(p, dt) {
       // ease-out radius (a real blast wave decelerates as it spreads) + faint
       // eccentricity so the impact ring isn't a perfect circle. Same draw cost.
       const r = p.size * (0.3 + _easeOut(t) * 4);
-      const ec = 1 + (p.seed - 0.5) * 0.08;
-      const lw = Math.max(0.5, p.data * (1 - t));
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = (1 - t) * 0.9;
-      ctx.strokeStyle = _rgba(p.color, 1); ctx.lineWidth = lw;
-      ctx.shadowColor = _rgba(p.color, 1); ctx.shadowBlur = _sb(6);
-      ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * ec, p.seed * 6.283, 0, 6.283); ctx.stroke();
-      ctx.shadowBlur = 0;
+      _drawOrganicWave(ctx, p.x, p.y, r, p.color, (1 - t) * 0.9, p.seed, Math.max(0.55, p.data * (1 - t)));
       break;
     }
     case 'btrail': {
       if (p.age < p.data) break;
       const lt = (p.age - p.data) / (p.life - p.data);
-      ctx.save();
-      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = Math.sin(Math.min(1, lt) * Math.PI) * 0.9;
       const w = p.size, bend = (p.seed - 0.5) * 70;
-      const grad = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
-      grad.addColorStop(0, _rgba(p.color, 0));
-      grad.addColorStop(0.5, _rgba('#ffffff', 1));
-      grad.addColorStop(1, _rgba(p.color, 0));
-      ctx.strokeStyle = grad; ctx.lineWidth = 4; ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-w / 2, 0);
-      ctx.quadraticCurveTo(0, bend, w / 2, 0);
-      ctx.stroke();
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      _drawTaperedBlade(ctx, 0, 0, w, 12, p.color, Math.sin(Math.min(1, lt) * Math.PI) * 0.9, bend, p.seed);
       ctx.restore();
       break;
     }
@@ -2529,13 +2605,9 @@ function _draw(p, dt) {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = Math.max(0, a);
-      const grad = ctx.createLinearGradient(p.x, p.y, p.x + tx * tail, p.y + ty * tail);
-      grad.addColorStop(0, _rgba(p.color, 1));
-      grad.addColorStop(1, _rgba(p.color, 0));
-      ctx.strokeStyle = grad; ctx.lineWidth = p.size; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + tx * tail, p.y + ty * tail); ctx.stroke();
+      _drawTaperedBlade(ctx, p.x + tx * tail * 0.35, p.y + ty * tail * 0.35, tail, p.size * 2.2, p.color, a, ty * p.size * 2, p.seed);
       ctx.fillStyle = _rgba('#ffffff', a);
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.7, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 0.85, 0, 6.283); ctx.fill();
       ctx.restore();
       break;
     }
@@ -2550,15 +2622,8 @@ function _draw(p, dt) {
       ctx.translate(p.x, p.y); ctx.rotate(p.rot);
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = Math.max(0, a);
-      const w = p.size * grow, bend = (p.seed - 0.5) * 36 - 28; // โค้งเหมือนรอยเล็บ
-      const grad = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
-      grad.addColorStop(0, _rgba(p.color, 0));
-      grad.addColorStop(0.5, _rgba('#ffffff', 1));
-      grad.addColorStop(1, _rgba(p.color, 0));
-      ctx.strokeStyle = grad; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
-      ctx.shadowColor = _rgba(p.color, 1); ctx.shadowBlur = _sb(8);
-      ctx.beginPath();
-      ctx.moveTo(-w / 2, 0); ctx.quadraticCurveTo(0, bend, w / 2, 0); ctx.stroke();
+      const w = p.size * grow, bend = (p.seed - 0.5) * 36 - 28;
+      _drawTaperedBlade(ctx, 0, 0, w, 10, p.color, a, bend, p.seed);
       ctx.restore();
       break;
     }
@@ -3188,18 +3253,21 @@ function spawnCombatImpactVfx(x, y, options) {
   const color = isOverdrive ? (isCrit ? '#fff2b0' : '#ffbf3f') : isCrit ? '#fff0df' : '#dcecff';
   const stagger = (seconds) => _reduced ? 0 : seconds;
   if (isOverdrive) {
-    // T=0 streak → T+30ms gold sparks → T+55ms compact pulse.
+    // T=0 hot core + curved energy blade; T+30ms gold shards; T+55ms organic wave.
+    spawnCanvasVfx('bossImpactBurst', { x: ox, y: oy, color, count: isCrit ? 9 : 6, size: isCrit ? 46 : 34, dur: 0.28 });
     spawnCanvasVfx('streak', { x: ox, y: oy, count: isCrit ? 5 : 3, color, dur: CLICK_VFX_TIMING.overdrive.streakLife });
     if (isCrit) spawnCanvasVfx('slash', { x: ox, y: oy, count: 2, color: '#fff4cf', dur: 0.22 });
     spawnCanvasVfx('spark', { x: ox, y: oy, count: isCrit ? 9 : 6, color: isCrit ? '#fff8d9' : '#ffcf69', dur: CLICK_VFX_TIMING.overdrive.sparkLife, delay: stagger(CLICK_VFX_TIMING.overdrive.spark) });
     if (!_reduced && _intensity > 0.5) spawnCanvasVfx('pulse', { x: ox, y: oy, color: '#fff0c2', dur: CLICK_VFX_TIMING.overdrive.pulseLife, delay: CLICK_VFX_TIMING.overdrive.pulse });
   } else if (isCrit) {
-    // T=0 slash → T+32ms sparks → T+52ms compact pulse.
+    // T=0 hot core + curved twin blades → T+32ms shards → T+52ms organic wave.
+    spawnCanvasVfx('bossImpactBurst', { x: ox, y: oy, color: '#fff0df', count: 9, size: 40, dur: 0.28 });
     spawnCanvasVfx('slash', { x: ox, y: oy, count: 2, color: '#fff0df', dur: CLICK_VFX_TIMING.critical.slashLife });
     spawnCanvasVfx('spark', { x: ox, y: oy, count: 9, color: '#ffbd69', dur: CLICK_VFX_TIMING.critical.sparkLife, delay: stagger(CLICK_VFX_TIMING.critical.spark) });
     if (!_reduced && _intensity > 0.5) spawnCanvasVfx('pulse', { x: ox, y: oy, color: '#fff0df', dur: CLICK_VFX_TIMING.critical.pulseLife, delay: CLICK_VFX_TIMING.critical.pulse });
   } else {
-    // Normal tap: three immediate sparks + two tiny delayed accents.
+    // Normal tap: a restrained hot pinprick, soft shards and a small wavefront.
+    spawnCanvasVfx('bossImpactBurst', { x: ox, y: oy, color, count: 4, size: 18, dur: 0.2 });
     spawnCanvasVfx('spark', { x: ox, y: oy, count: 3, color, dur: CLICK_VFX_TIMING.normal.life });
     spawnCanvasVfx('spark', { x: ox, y: oy, count: 2, color: '#ffffff', dur: CLICK_VFX_TIMING.normal.followLife, delay: stagger(CLICK_VFX_TIMING.normal.follow) });
   }
