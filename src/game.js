@@ -8719,7 +8719,20 @@ function _flushTickVisuals() {
   // Skills / Devil Tax / Mythic — own their large rings elsewhere.)
   // Weak-Point ticks skip the battlefield debris entirely — the bespoke cyan pierce
   // (showWpHitFX) already fired and must own the read with no competing spark cloud.
-  if(!_tv.isWp) spawnFX(_tv.lastX, _tv.lastY, _tv.lastIsGun, false, true, _w);
+  if(!_tv.isWp) {
+    spawnFX(_tv.lastX, _tv.lastY, _tv.lastIsGun, false, true, _w);
+    // Signature combat VFX: one composition per visual tick, not per damage
+    // multiplier. Weak-point keeps its bespoke cyan pierce effect.
+    try {
+      const CV = window.CanvasVFX;
+      if(CV && typeof CV.spawnCombatImpactVfx === 'function') {
+        CV.spawnCombatImpactVfx(_tv.lastX, _tv.lastY, {
+          isCrit: !!_tv.lastIsCrit,
+          isOverdrive: !!_tv.lastIsGun
+        });
+      }
+    } catch(e) { /* cosmetic VFX must never interrupt combat */ }
+  }
 
   // recoil — throttled; LIGHT uses the soft (tiny) recoil, MEDIUM/HEAVY the full one
   if(_tv.doRecoil && _t - _fxGate.recoil >= FX_GATE.recoil) {
