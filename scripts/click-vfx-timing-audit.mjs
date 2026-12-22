@@ -16,7 +16,7 @@ const checks = [
   ['damage number lifetimes align with animation durations', game.includes('hitCount > 1 ? 520 : (isGun ? 480 : 420)') && game.includes('reduceFlash ? 440 : 550')],
   ['damage number CSS timing is 420/480/520/550ms', styles.includes('animation:floatUp 0.42s') && styles.includes('animation:floatUpOD 0.48s') && styles.includes('animation:floatUpAgg 0.52s') && styles.includes('animation:critAnim 0.55s')],
   ['combo milestone punch is 220ms', styles.includes('animation:comboPop 0.22s') && styles.includes('scale(1.16)')],
-  ['combat VFX timing stays cosmetic', !/applyDamage|applyBossDamage|markSaveDirty|doSave\\(/.test(canvas.slice(canvas.indexOf('const CLICK_VFX_TIMING'), canvas.indexOf('// ── PUBLIC API')))]
+  ['combat VFX timing stays cosmetic', !['applyDamage', 'applyBossDamage', 'markSaveDirty', 'doSave('].some(token => canvas.slice(canvas.indexOf('const CLICK_VFX_TIMING'), canvas.indexOf('// ── PUBLIC API')).includes(token))]
 ];
 let failures = 0;
 for (const [name, pass] of checks) { console.log((pass ? 'PASS ' : 'FAIL ') + name); if (!pass) failures++; }
