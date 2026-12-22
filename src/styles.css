@@ -2749,6 +2749,23 @@
   }
   #gun { position:absolute; z-index:3; width:65%; left:55%; top:62%; transform:translate(-50%,-50%) rotate(-10deg); display:none; will-change:transform; }
 
+  /* ── LIVING BOSS IDLE ── subtle breathing, weight shift and grounded recovery.
+     Runs on the rendered boss canvas only; hit/skill classes take precedence. */
+  #boxer:not(.boss-hit):not(.boss-hit-crit):not(.boss-hit-god):not(.boss-skill-pulse) {
+    transform-origin:50% 72%;
+    animation:bossLivingIdle 4.8s ease-in-out infinite;
+  }
+  @keyframes bossLivingIdle {
+    0%,100% { transform:translateZ(0) translate3d(0,0,0) rotate(0deg) scale(1,1); }
+    22%     { transform:translateZ(0) translate3d(-1px,-2px,0) rotate(-.22deg) scale(1.004,1.008); }
+    50%     { transform:translateZ(0) translate3d(0,-5px,0) rotate(0deg) scale(1.008,1.016); }
+    76%     { transform:translateZ(0) translate3d(1px,-2px,0) rotate(.18deg) scale(1.004,1.008); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #boxer { animation:none !important; }
+  }
+  body.reduce-flash #boxer { animation:none !important; }
+
   /* ── BOSS SKILL PULSE ── เด้งภาพบอสสั้น ๆ ตอนปล่อย Overdrive (ท่าไม้ตายของบอส)
      transform/opacity เท่านั้น + คง translateZ(0) ของ #boxer ไว้ ไม่ชน transform ของ #fighter */
   @keyframes bossSkillPulse {
