@@ -29,6 +29,8 @@ jobs:
         run: npm run combat-vfx-audit
       - name: Click VFX timing audit (impact cadence + reward readability)
         run: npm run click-vfx-timing-audit
+      - name: Premium procedural VFX audit (organic silhouettes + layered lighting)
+        run: npm run premium-vfx-audit
       - name: Reveal fakeout audit (probabilities + drop-rate/save safety)
         run: npm run reveal-audit
       - name: Reveal timing audit (timeline + min-skip / suspense floor)
