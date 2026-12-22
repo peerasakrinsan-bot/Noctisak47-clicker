@@ -1509,18 +1509,27 @@ function _start() {
 function _tick(ts) {
   _raf = 0;
   if (_hidden || !_ctx) return;
-  const dt = _last ? Math.min((ts - _last) / 1000, MAX_DT) : 0.016;
+  const rawDt = _last ? (ts - _last) / 1000 : 0.016;
+  // A long frame can happen when the browser throttles a background tab or the
+  // device briefly stalls. Do not let that single spike poison the FPS EMA or
+  // instantly age every active particle to its death.
+  const dt = Math.min(Math.max(rawDt, 0.001), MAX_DT);
   _last = ts;
 
-  // ── FPS auto-downscale: ตรวจ FPS เฉลี่ยผ่าน EMA; ถ้าตำกว่า 30 ติดต่อ 3 วิ → ลด level อัตโนมัติ
-  if (dt > 0 && !_autoDownscaled && _intensity > 0.4) {
-    _smoothFps = _smoothFps * 0.92 + (1 / dt) * 0.08;
+  // ── FPS auto-downscale: measure only real, visible frames ─────────────────
+  if (rawDt > 0 && rawDt <= 0.1 && !_autoDownscaled && _intensity > 0.4) {
+    const instantFps = 1 / rawDt;
+    _smoothFps = _smoothFps * 0.92 + instantFps * 0.08;
     if (_smoothFps < 30) {
       if (!_lowFpsStart) _lowFpsStart = ts;
       else if (ts - _lowFpsStart > 3000) _autoDownscaleFps();
     } else {
       _lowFpsStart = 0;
     }
+  } else if (rawDt > 0.1) {
+    // Treat a major stall as a sampling gap; restart the low-FPS timer so a
+    // hidden-tab wake-up cannot trigger a false quality downgrade.
+    _lowFpsStart = 0;
   }
 
   _ctx.clearRect(0, 0, _cw, _ch);
