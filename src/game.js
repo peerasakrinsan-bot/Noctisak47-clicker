@@ -1113,7 +1113,9 @@ let _bCurrentImg = null;   // HTMLImageElement ที่กำลังแสด
 let _bRafId = null;
 
 function _bSetSize() {
-  const dpr = window.devicePixelRatio || 1;
+  // Cap the backing-store resolution: rendering at the full 3x–4x phone DPR
+  // multiplies canvas pixels without a proportional gameplay benefit.
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const rect = boxer.getBoundingClientRect();
   const cssW = rect.width  || boxer.offsetWidth  || 546;
   const cssH = rect.height || boxer.offsetHeight || 780;
@@ -1130,10 +1132,11 @@ function _bSetSize() {
 function _bDraw() {
   _bRafId = null;
   if(!_bCurrentImg || !_bCurrentImg.complete || !_bCurrentImg.naturalWidth) return;
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const cW = boxer.width / dpr;
   const cH = boxer.height / dpr;
-  _bCtx.clearRect(0, 0, boxer.width, boxer.height);
+  // Canvas context is scaled by DPR; clear in CSS pixels, not backing pixels.
+  _bCtx.clearRect(0, 0, cW, cH);
   // รักษา aspect ratio ของภาพ วาดให้พอดีใน canvas (contain)
   const iW = _bCurrentImg.naturalWidth, iH = _bCurrentImg.naturalHeight;
   const scale = Math.min(cW/iW, cH/iH);
@@ -1161,7 +1164,10 @@ function boxerSetImg(img) {
 }
 
 // ปรับ canvas size เมื่อ window resize
-window.addEventListener('resize', () => { _bSetSize(); _bScheduleDraw(); });
+window.addEventListener('resize', () => {
+  _bSetSize();
+  if (_bCurrentImg) _bScheduleDraw();
+}, { passive: true });
 
 // hitImgs เปลี่ยนแปลงตาม skin — ใช้ฟังก์ชัน getter แทน const
 function getHitImgs() { return getActiveSkin().files.hits; }
