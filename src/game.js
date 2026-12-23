@@ -1,4 +1,5 @@
 // ── NOCTISAK47: OVERDRIVE RAMPAGE — game module (Stage 2A) ──────────────────
+import { normalizeCardFusionState, getCardStarBonus, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from './cardFusion.js';
 // ยกโค้ดเกมทั้งหมด (เดิม classic inline <script> 2 บล็อก: เกมหลัก + Card Mastery)
 // มาเป็น ES module เดียวแบบ verbatim — ไม่แก้ logic. โหลดผ่าน src/main.js.
 // inline onclick= ใน index.html ยังเรียกฟังก์ชันแบบ global ได้ผ่าน window bridge ท้ายไฟล์.
@@ -430,6 +431,7 @@ function defaultSave() {
            ownedSkins:['default'], ownedArenas:['default'],
            activeSkin:'default', activeArena:'default',
            quitPenalty:false, savedCards:null,
+           cardCopies:{}, cardStars:{},
            unlockedCards:['po','lu','fa','co','pp'],
            gamesCompleted:0,
            ocaTickets:{ standard:0, premium:0, elite:0 },
@@ -480,6 +482,7 @@ function normalizeSaveData(d) {
   // cardRuns: { [cardId]: number } — default to {} for old saves, values clamped to 0
   if (!d.cardRuns || typeof d.cardRuns !== 'object' || Array.isArray(d.cardRuns)) d.cardRuns = {};
   Object.keys(d.cardRuns).forEach(k => { d.cardRuns[k] = Math.max(0, Math.floor(Number(d.cardRuns[k]) || 0)); });
+  normalizeCardFusionState(d, CARD_POOL.map(card => card.id));
   // ── preRunState: persists rerollCount between navigations; cleared on run end ──
   if (!d.preRunState || typeof d.preRunState !== 'object' || !d.preRunState.sessionId) {
     d.preRunState = null;
@@ -1393,14 +1396,12 @@ function confirmOCA() {
   for(const t of tiers){ r-=weights[t]; if(r<=0){tier=t;break;} }
   const pool = CARD_POOL.filter(c=>c.rarity===tier);
   const card = pool.length ? pool[Math.floor(Math.random()*pool.length)] : CARD_POOL[0];
-  const unlocked = getUnlockedCards();
-  const isDupe = unlocked.includes(card.id);
-  const dupeCoins = isDupe ? (CARD_DUPE_COINS[card.rarity]||50) : 0;
+  const reward = _prepareCardReward(card);
 
   // เปิด OCA draw screen แยกต่างหาก — ไม่เล่น BGM ใหม่
   const returnTo = shopReturnTo;
   _openOcaDraw(
-    { card, tier, isDupe, dupeCoins },
+    { card, tier, ...reward },
     ()=>{
       updateShopCoinUI();
       openShop(returnTo);
@@ -3823,6 +3824,7 @@ function _csConfirmClick() {
   _csOsirisUsed = false;
   const cs = {};
   card.apply(cs);
+  cs.cardStarDamageBonus = getCardStarBonus(getCardStar(card.id));
   window._csState = cs;
   _csRefreshVolatileCardEffects(cs);
   // Elite/Mythic VFX: ตั้ง aura ถาวรของการ์ดที่เลือก (cosmetic, no-op สำหรับ tier อื่น)
@@ -5694,6 +5696,105 @@ function isCardUnlocked(id) {
   return getUnlockedCards().includes(id);
 }
 
+
+function _cardFusionEnsureState() {
+  normalizeCardFusionState(save, CARD_POOL.map(card => card.id));
+  return save;
+}
+function getCardStar(id) {
+  _cardFusionEnsureState();
+  return Math.max(0, Math.min(5, Number(save.cardStars[id]) || 0));
+}
+function getCardFusionCopies(id) {
+  _cardFusionEnsureState();
+  return Math.max(0, Number(save.cardCopies[id]) || 0);
+}
+function _prepareCardReward(card) {
+  const isDupe = isCardUnlocked(card.id);
+  if (!isDupe) return { isDupe:false, dupeCopies:0, dupeCoins:0 };
+  const maxed = getCardStar(card.id) >= 5;
+  return { isDupe:true, dupeCopies:maxed ? 0 : 1, dupeCoins:maxed ? getMaxStarDuplicateZeny(card.rarity) : 0 };
+}
+function _awardCardDuplicate(card, result) {
+  if (result.dupeCoins > 0) {
+    save.coins = (save.coins || 0) + result.dupeCoins;
+    return 'zeny';
+  }
+  if (result.dupeCopies > 0 && getCardStar(card.id) < 5) {
+    save.cardCopies[card.id] = getCardFusionCopies(card.id) + result.dupeCopies;
+    return 'copy';
+  }
+  return 'none';
+}
+function renderCardFusionPanel(card) {
+  const panel = $('cardFusionPanel');
+  if (!panel || !card) return;
+  const star = getCardStar(card.id);
+  const copies = getCardFusionCopies(card.id);
+  const required = star < 5 ? getCardFusionRequirement(star + 1) : 0;
+  const cost = star < 5 ? getCardFusionCost(star + 1, card.rarity) : 0;
+  const bonus = Math.round(getCardStarBonus(star) * 100);
+  const nextBonus = star < 5 ? Math.round(getCardStarBonus(star + 1) * 100) : bonus;
+  const canUpgrade = star < 5 && copies >= required && save.coins >= cost;
+  const stars = Array.from({length:5}, (_,i) => i < star ? '★' : '☆').join('');
+  const nextNames = ['SHADOW','ENHANCED','RADIANT','ASCENDANT','PRISMATIC'];
+  panel.className = 'card-fusion-panel card-star-' + star + (star === 5 ? ' card-fusion-max' : '');
+  let body = '<div class="cf-heading"><span>CARD AWAKENING</span><span class="cf-rank">' + star + '/5</span></div>';
+  body += '<div class="cf-stars" aria-label="' + star + ' of 5 stars">' + stars + '</div>';
+  body += '<div class="cf-bonus">TAP DAMAGE BONUS <strong>+' + bonus + '%</strong>' + (star < 5 ? ' <span>→ +' + nextBonus + '%</span>' : '') + '</div>';
+  if (star < 5) {
+    body += '<div class="cf-materials"><div><small>DUPLICATE COPIES</small><strong>' + copies + ' / ' + required + '</strong></div><div><small>ZENY COST</small><strong>' + formatNum(cost) + '</strong></div></div>';
+    let buttonText = canUpgrade ? 'AWAKEN TO ' + (star + 1) + ' ★' : copies < required ? 'NEED ' + (required - copies) + ' MORE COPY' : 'NOT ENOUGH ZENY';
+    body += '<button class="cf-upgrade-btn" type="button" onclick="upgradeCardStar(\\'' + card.id + '\\')" ' + (canUpgrade ? '' : 'disabled') + '>' + buttonText + '</button>';
+    body += '<div class="cf-next-hint">NEXT: ' + nextNames[star] + '</div>';
+  } else {
+    body += '<div class="cf-max-title">✦ PRISMATIC AWAKENED ✦</div>';
+    body += '<div class="cf-max-copy">Additional duplicates convert to ' + formatNum(getMaxStarDuplicateZeny(card.rarity)) + ' Zeny each.</div>';
+  }
+  panel.innerHTML = body;
+}
+function _cardFusionRefreshUI(cardId) {
+  const card = CARD_POOL.find(item => item.id === cardId);
+  if (!card) return;
+  if ($('cardModal') && $('cardModal').style.display !== 'none') renderCardFusionPanel(card);
+  if ($('cardCollectionScreen') && $('cardCollectionScreen').style.display !== 'none') renderCardCollection();
+  if ($('menuCoinNum')) $('menuCoinNum').textContent = formatNum(save.coins);
+  if ($('shopCoinNum')) $('shopCoinNum').textContent = formatNum(save.coins);
+}
+function upgradeCardStar(cardId) {
+  const card = CARD_POOL.find(item => item.id === cardId);
+  if (!card || !isCardUnlocked(cardId)) return false;
+  const star = getCardStar(cardId);
+  if (star >= 5) return false;
+  const required = getCardFusionRequirement(star + 1);
+  const cost = getCardFusionCost(star + 1, card.rarity);
+  const copies = getCardFusionCopies(cardId);
+  if (copies < required || save.coins < cost) { renderCardFusionPanel(card); return false; }
+  save.cardCopies[cardId] = copies - required;
+  save.coins -= cost;
+  save.cardStars[cardId] = star + 1;
+  markSaveDirty('card_star_upgrade');
+  doSave('card_star_upgrade');
+  scheduleCloudSync('card_star_upgrade');
+  const content = $('cardModalContent');
+  if (content) {
+    content.classList.remove('card-awakening');
+    void content.offsetWidth;
+    content.classList.add('card-awakening');
+    setTimeout(() => content.classList.remove('card-awakening'), 1100);
+  }
+  if (navigator.vibrate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    try { navigator.vibrate(star === 4 ? [24,35,55] : 18); } catch(e) {}
+  }
+  _cardFusionRefreshUI(cardId);
+  if (star === 4) {
+    const frame = $('cardDetailFrame');
+    if (frame) { frame.classList.remove('card-prismatic-burst'); void frame.offsetWidth; frame.classList.add('card-prismatic-burst'); }
+  }
+  return true;
+}
+
+
 function unlockCard(id) {
   const uc = getUnlockedCards();
   // Note: doSave() is NOT called here — collectCard() calls doSave() right after.
@@ -5754,10 +5855,9 @@ function rollCardDrop() {
   if(!pool.length) { pool = CARD_POOL; tier = 'standard'; }
 
   const card = pool[Math.floor(Math.random()*pool.length)];
-  const isDupe = unlocked.includes(card.id);
-  const dupeCoins = isDupe ? (CARD_DUPE_COINS[card.rarity] || 50) : 0;
+  const reward = _prepareCardReward(card);
 
-  return { card, tier, isPity: !!pityType, pityType, isDupe, dupeCoins };
+  return { card, tier, isPity: !!pityType, pityType, ...reward };
 }
 
 // ── Open Card Draw Screen ──
@@ -6271,9 +6371,9 @@ function _populateRevealedCard(result, tier) {
 function _showDupeBanner(result) {
   const dupeBanner = $('cardDrawDupeBanner');
   if(result && result.isDupe) {
-    dupeBanner.innerHTML =
-      '<div class="dupe-label">DUPLICATE</div>' +
-      '<div class="dupe-amount">+' + result.dupeCoins.toLocaleString() + ' ZENY</div>';
+    const rewardText = result.dupeCopies > 0 ? '+1 FUSION COPY' : '+' + Number(result.dupeCoins || 0).toLocaleString() + ' ZENY';
+    const rewardLabel = result.dupeCopies > 0 ? 'DUPLICATE — FUSION MATERIAL' : '5-STAR DUPLICATE';
+    dupeBanner.innerHTML = '<div class="dupe-label">' + rewardLabel + '</div>' + '<div class="dupe-amount">' + rewardText + '</div>';
     dupeBanner.style.display = 'block';
     dupeBanner.style.animation = 'none';
     requestAnimationFrame(() => { dupeBanner.style.animation = ''; });
@@ -6638,7 +6738,7 @@ function collectCard() {
 
   if(result && result.card) {
     if(result.isDupe) {
-      save.coins = (save.coins||0) + result.dupeCoins;
+      _awardCardDuplicate(result.card, result);
     } else {
       unlockCard(result.card.id);
       _csLastCards = null; save.savedCards = null;
@@ -6807,6 +6907,13 @@ function closeCardCollection() {
 
 function renderCardCollection() {
   const grid = $('cardCollectionGrid');
+  const albumSummary = $('cardFusionAlbumSummary');
+  if (albumSummary) {
+    const owned = getUnlockedCards().length;
+    const maxed = CARD_POOL.filter(card => isCardUnlocked(card.id) && getCardStar(card.id) === 5).length;
+    const copies = Object.values(_cardFusionEnsureState().cardCopies).reduce((sum,n)=>sum+n,0);
+    albumSummary.textContent = 'COLLECTED ' + owned + '/' + CARD_POOL.length + '  •  5-STAR ' + maxed + '  •  FUSION COPIES ' + copies;
+  }
 
   // PERF R2: disconnect old observer before clearing grid (avoids observing stale nodes)
   _ccDisconnectShimmerObserver();
@@ -6829,7 +6936,8 @@ function renderCardCollection() {
   for (const card of sorted) {
     const div = document.createElement('div');
     const isUnlocked = unlocked.includes(card.id);
-    div.className = 'cc-card' + (isUnlocked ? ' unlocked rarity-' + card.rarity : ' locked');
+    const starRank = isUnlocked ? getCardStar(card.id) : 0;
+    div.className = 'cc-card' + (isUnlocked ? ' unlocked rarity-' + card.rarity + ' card-star-' + starRank : ' locked');
 
     if (isUnlocked) {
       // Only unlocked slots carry the real card id — locked ? slots must not leak
@@ -6843,6 +6951,13 @@ function renderCardCollection() {
       img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
       img.onerror = () => { img.style.opacity = '0'; };
       div.appendChild(img);
+      if (starRank > 0) {
+        const starBadge = document.createElement('span');
+        starBadge.className = 'cc-star-badge';
+        starBadge.textContent = '★'.repeat(starRank);
+        starBadge.setAttribute('aria-label', starRank + ' stars');
+        div.appendChild(starBadge);
+      }
       // Card Mastery visual overlay (no save/cloud calls)
       cmDecorateCollectionCard(div, card);
       applyCardRarityVfx(div, card.rarity);
@@ -7034,6 +7149,7 @@ function openCardModal(card) {
   }
   _cdBuildParticles(card.rarity, themeColor);
 
+  renderCardFusionPanel(card);
   $('cardModal').style.display = 'flex';
 
   // Open choreography: modal fades in → hero card rises → aura/shimmer activate
@@ -9252,6 +9368,8 @@ function applyBossDamage(amount, source) {
 }
 
 function applyDamage(dmg,e,isCrit,fxWeight) {
+  const _cardStarBonus = window._csState && Number(window._csState.cardStarDamageBonus) || 0;
+  if (_cardStarBonus > 0) dmg = Math.round(dmg * (1 + _cardStarBonus));
   const pos=getPos(e);
   const _fw = fxWeight==null ? 1 : fxWeight;
   // Weak-Point collect passes -1: its bespoke cyan pierce + AK47 popup (showWpHitFX)
@@ -11580,12 +11698,10 @@ function useOcaTicket(type) {
     // Pick random card from tier pool
     var pool = CARD_POOL.filter(function(c) { return c.rarity === tier; });
     var card = pool.length ? pool[Math.floor(Math.random() * pool.length)] : CARD_POOL[0];
-    var unlocked  = getUnlockedCards();
-    var isDupe    = unlocked.includes(card.id);
-    var dupeCoins = isDupe ? (CARD_DUPE_COINS[card.rarity] || 50) : 0;
+    var reward = _prepareCardReward(card);
 
     _openOcaDraw(
-      { card: card, tier: tier, isDupe: isDupe, dupeCoins: dupeCoins },
+      Object.assign({ card: card, tier: tier }, reward),
       function() {
         _ocaTicketInProgress = false;
         openCardCollection();
@@ -12262,7 +12378,7 @@ Object.assign(window, {
   // ── OCA ──
   buyOCA, confirmOCA, cancelOCA, useOcaTicket,
   // ── cards ──
-  openCardCollection, closeCardCollection, closeCardModal,
+  openCardCollection, closeCardCollection, closeCardModal, upgradeCardStar,
   collectCard, revealCard,
   // ── pre-run reroll (card slot) ──
   _csBack, _csConfirmClick, _csRerollClick,
