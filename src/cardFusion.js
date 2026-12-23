@@ -2,11 +2,11 @@
 export const CARD_FUSION = Object.freeze({
   maxStars: 5,
   // Copies required for each next star (1→5); progressive but front-loaded.
-  duplicateRequirements: Object.freeze([1, 2, 4, 7, 12]),
+  duplicateRequirements: Object.freeze([5, 10, 20, 35, 60]),
   // Base Zeny cost for each next star, before rarity multiplier.
-  zenyCosts: Object.freeze([250, 700, 1800, 4500, 10000]),
+  zenyCosts: Object.freeze([2500, 7000, 18000, 45000, 100000]),
   // Cumulative universal tap-damage bonus at each star.
-  starBonusPct: Object.freeze([0, 0.02, 0.04, 0.07, 0.11, 0.15]),
+  starBonusPct: Object.freeze([0, 0.05, 0.15, 0.25, 0.375, 0.50]),
   rarityCostMultiplier: Object.freeze({ standard: 1, premium: 1.5, elite: 2.5, mythic: 4 }),
   maxStarDuplicateZeny: Object.freeze({ standard: 100, premium: 800, elite: 3000, mythic: 10000 }),
 });
