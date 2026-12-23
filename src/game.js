@@ -482,7 +482,7 @@ function normalizeSaveData(d) {
   // cardRuns: { [cardId]: number } — default to {} for old saves, values clamped to 0
   if (!d.cardRuns || typeof d.cardRuns !== 'object' || Array.isArray(d.cardRuns)) d.cardRuns = {};
   Object.keys(d.cardRuns).forEach(k => { d.cardRuns[k] = Math.max(0, Math.floor(Number(d.cardRuns[k]) || 0)); });
-  normalizeCardFusionState(d, CARD_POOL.map(card => card.id));
+  normalizeCardFusionState(d);
   // ── preRunState: persists rerollCount between navigations; cleared on run end ──
   if (!d.preRunState || typeof d.preRunState !== 'object' || !d.preRunState.sessionId) {
     d.preRunState = null;
@@ -7126,7 +7126,7 @@ function openCardModal(card) {
   const themeColor = (window.CardVFX && window.CardVFX.pickColor) ? window.CardVFX.pickColor(card.id) : null;
   const themeStyle = (window.CardVFX && window.CardVFX.VFX_MAP && window.CardVFX.VFX_MAP[card.id] && window.CardVFX.VFX_MAP[card.id].aura)
     ? window.CardVFX.VFX_MAP[card.id].aura[0] : '';
-  content.className = 'card-detail-vfx card-detail-vfx--' + card.rarity;
+  content.className = 'card-detail-vfx card-detail-vfx--' + card.rarity + ' card-star-' + getCardStar(card.id);
   content.classList.remove('opened', 'active', 'triggered');
   // Per-rarity colour:
   //  • Premium → fixed cyan rarity frame (CSS --rarity-*); the curated two-tone
