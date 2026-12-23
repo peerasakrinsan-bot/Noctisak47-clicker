@@ -1667,10 +1667,11 @@ const VFX_MAP = {
   // → ครบ 5 (CONTRACT SEALED) = DEVIL BET จ่าย: ยันต์ทอง + วงช็อกเลือด-ดำ + ระเบิดทองต้องสาป
   // + ไฟนรก. SIN Stack 0–5 (สะสมตอน DEVIL BET, ไม่รีเซ็ตกลางรัน = buildup ดาเมจ) → pip ต่อ sin
   // จริง; affects=enemy (สาปดาเมจลงศัตรู).
-  bh:  { rarity: 'mythic', theme: 'demonContract', affects: 'enemy', world: 'demon', stack: { gain: 'sinstack', max: 5 }, aura: ['infernal', '#cc0000'], on: {
-           break:    [['contractRing', '#aa0000'], ['cursedFlame', '#ff4400'], ['slash', '#ff2233', 3]],
-           sinstack: [['sinEmber', '#ff5522', 6], ['demonSigil', '#cc0011']],
-           sinmax:   [['demonSigil', '#ffcc33'], ['bloodShock', '#cc0011'], ['devilBetBurst', '#ffcc33'], ['cursedFlame', '#ff3300']],
+  bh:  { rarity: 'mythic', theme: 'demonContract', affects: 'zeny', world: 'demon', aura: ['infernal', '#cc0000'], on: {
+           // Blood Money: fires on the real AK47 payout; Devil Tax is the actual collection payoff.
+           bloodmoney: [['cursedCoin', '#d4af37'], ['sinEmber', '#ff5522', 4], ['demonSigil', '#cc0011']],
+           break:      [['contractRing', '#aa0000'], ['cursedFlame', '#ff4400'], ['slash', '#ff2233', 3]],
+           deviltax:   [['demonSigil', '#ffcc33'], ['bloodShock', '#cc0011'], ['devilBetBurst', '#ffcc33'], ['cursedFlame', '#ff3300']],
          } },
   // EDGEGA — Lv2 Burst เสือ (claw rake): ไม่ใช่ไฟพุ่งกลางแล้ว — เป็น "รอยเล็บเสือปะทุ"
   // (วาบ + กรงเล็บ 4 รอยขนานราดข้าม + สะเก็ดคม) ตอน Lv2 Burst เปิด ทุก 15 วิ. ต่างชัด

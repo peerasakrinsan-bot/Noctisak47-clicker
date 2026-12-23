@@ -166,6 +166,21 @@ if (!badTheme)   ok('every card has a known theme');
 if (!badAffects) ok('every card targets a known gameplay element (affects)');
 if (!badStack)   ok('every stack-card binds gain to a real on-context');
 
+// ── 3d) every advertised VFX context must be connected to a real game hook ────
+let unwiredContexts = 0;
+for (const [id, entry] of Object.entries(VFX_MAP)) {
+  for (const context of Object.keys(entry.on || {})) {
+    const genericHook = src.includes("_cardFx('" + context + "'") || src.includes('_cardFx("' + context + '"');
+    const cardHook = src.includes("CardVFX.trigger('" + id + "', '" + context + "'")
+      || src.includes('CardVFX.trigger("' + id + '", "' + context + '"');
+    if (!genericHook && !cardHook) {
+      bad('card "' + id + '" advertises context "' + context + '" but game.js never triggers it');
+      unwiredContexts++;
+    }
+  }
+}
+if (!unwiredContexts) ok('every VFX_MAP context is wired to a real _cardFx/CardVFX gameplay hook');
+
 // ── 3c) the .game-vfx-* reusable class layer + reduced-motion exist in CSS ────
 {
   const css2 = readFileSync(join(root, 'src/styles.css'), 'utf8');
@@ -219,10 +234,10 @@ try {
   api.setActiveCard('os', 'mythic');                 // NOSIRIS soul stack 0–5
   api.trigger('os', 'soulstack', { stack: 5, max: 5 });
   api.trigger('os', 'judgment', {});                 // expire at 5
-  api.setActiveCard('bh', 'mythic');                 // BAPHOBET sin stack (no reset) — demonContract
-  api.trigger('bh', 'break', {});                    // DEVIL BET wager: contract ring + cursed flame + claw
-  api.trigger('bh', 'sinstack', { stack: 3, max: 5, tier: 2 }); // sin gained: ember pull + sigil + aura tier
-  api.trigger('bh', 'sinmax', {});                   // CONTRACT SEALED payoff: sigil + blood shock + burst
+  api.setActiveCard('bh', 'mythic');                 // BAPHOBET — SOUL CONTRACT
+  api.trigger('bh', 'bloodmoney', { stack: 3 });      // real AK47 payout: cursed coins + ember + sigil
+  api.trigger('bh', 'break', {});                    // generic BREAK feedback
+  api.trigger('bh', 'deviltax', {});                 // real Devil Tax collection payoff
   api.setActiveCard('dtl', 'mythic');                // DETAILED analysis stack 0–8
   api.trigger('dtl', 'analysis', { stack: 8, max: 8 });
   api.setStack('dtl', 6, 8);                          // WP-miss decrement path

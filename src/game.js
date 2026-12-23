@@ -2282,6 +2282,8 @@ function triggerBombExplosion() {
     _bapCs._baphChain = (_bapCs._baphChain || 0) + 1;
     const _bloodMult = BAPH_CHAIN_BASE + _bapCs._baphChain * BAPH_CHAIN_STEP;
     totalBombCoins = Math.min(BAPH_BOMB_CAP, Math.round(totalBombCoins * _bloodMult));
+    // BAPHOBET — BLOOD MONEY payoff: trigger only when the real AK47 payout is awarded.
+    _cardFx('bloodmoney', { stack: _bapCs._baphChain });
   }
 
   roundCoins += totalBombCoins;
@@ -5148,7 +5150,7 @@ function _baphometDevilTax() {
 
   setTimeout(() => {
     // devil burst at center — reuse demonContract canvas primitives (cosmetic)
-    try { if(window.CardVFX) window.CardVFX.trigger('bh', 'sinmax', { x: cx, y: cy }); } catch(e){}
+    try { if(window.CardVFX) window.CardVFX.trigger('bh', 'deviltax', { x: cx, y: cy }); } catch(e){}
     // persona "voice"/slam — reuse the existing SFX pool (guaranteed assets)
     try { if(typeof _playSfx === 'function') _playSfx('wk' + (1 + Math.floor(Math.random()*5)), Math.min(0.85, 0.5 * persona.shake), true); } catch(e){}
     // physically vacuum the money toward the Devil
