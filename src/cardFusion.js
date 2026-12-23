@@ -72,7 +72,7 @@ const CARD_ABILITY_SCALABLE_KEYS = Object.freeze([
   'cs_odCoinBonus', 'cs_critChanceBonus', 'cs_odChargeBonus',
   'cs_koOdCharge', 'cs_breakDuration', 'cs_breakPower',
   'cs_ak47DuplicateChance', 'cs_bossDmgBonus', 'cs_bossCoinPct',
-  'cs_wpDuration', 'cs_odTimerOnClick'
+  'cs_wpDuration', 'cs_odTimerOnClick', 'cs_ocaDropBonus'
 ]);
 
 // Scale only positive numeric card benefits. Boolean mechanics remain unchanged,
