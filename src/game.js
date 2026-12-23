@@ -5782,9 +5782,8 @@ function _getCardStarAbilityPreview(card, star, nextStar) {
     : type === 'seconds'
       ? '+' + value.toFixed(2).replace(/\.?0+$/, '') + 's'
       : '+' + value.toFixed(2).replace(/\.?0+$/, '');
-  return Object.keys(labels).filter(key => typeof base[key] === 'number' && base[key] > 0 && current[key] !== next[key])
-    .map(key => ({ label: labels[key][0], current: fmt(current[key] || 0, labels[key][1]), next: fmt(next[key] || 0, labels[key][1]) }))
-    .slice(0, 3);
+  return Object.keys(labels).filter(key => typeof base[key] === 'number' && base[key] > 0 && ((Number(current[key]) || 0) > 0 || (Number(next[key]) || 0) > 0))
+    .map(key => ({ label: labels[key][0], current: fmt(current[key] || 0, labels[key][1]), next: fmt(next[key] || 0, labels[key][1]) }));
 }
 
 function renderCardFusionPanel(card) {
@@ -5803,12 +5802,13 @@ function renderCardFusionPanel(card) {
   panel.className = 'card-fusion-panel card-star-' + star + (star === 5 ? ' card-fusion-max' : '');
   let body = '<div class="cf-heading"><span>CARD AWAKENING</span><span class="cf-rank">' + star + '/5</span></div>';
   body += '<div class="cf-stars" aria-label="' + star + ' of 5 stars">' + stars + '</div>';
-  body += '<div class="cf-bonus"><span>PERMANENT PASSIVE</span><strong>+' + Math.round(abilityMultiplier * 100) + '%</strong>' + (star < 5 ? ' <span>→ +' + Math.round(nextAbilityMultiplier * 100) + '%</span>' : '') + '</div>';
   if (abilityPreview.length) {
+    body += '<div class="cf-bonus"><span>PERMANENT PASSIVE EFFECTS</span></div>';
     body += '<div class="cf-ability-preview">' + abilityPreview.map(item => '<div><span>' + item.label + '</span><strong>' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>').join('') + '</div>';
-    body += '<div class="cf-next-hint">ALWAYS ACTIVE · CONTRIBUTION FROM THIS CARD\'S STAR RANK</div>';
+    body += '<div class="cf-next-hint">ALWAYS ACTIVE · BONUS FROM THIS CARD\'S STAR RANK</div>';
   } else {
-    body += '<div class="cf-next-hint">UNIQUE TRIGGER MECHANIC · ACTIVE CARD ONLY</div>';
+    body += '<div class="cf-bonus"><span>NO PERMANENT PASSIVE</span></div>';
+    body += '<div class="cf-next-hint">UNIQUE TRIGGER EFFECT · ACTIVE CARD ONLY</div>';
   }
   if (star < 5) {
     body += '<div class="cf-materials"><div><small>DUPLICATE COPIES</small><strong>' + copies + ' / ' + required + '</strong></div><div><small>ZENY COST</small><strong>' + formatNum(cost) + '</strong></div></div>';
