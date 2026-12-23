@@ -9153,9 +9153,10 @@ function processHit(e, now) {
     const _rushStillActive = window._csState._goldRushEndTime && _grNow < window._csState._goldRushEndTime;
     const _rushOnCooldown  = window._csState._goldRushCooldownUntil && _grNow < window._csState._goldRushCooldownUntil;
     if(!_rushStillActive && !_rushOnCooldown) {
-      window._csState._goldRushEndTime       = _grNow + 12000;
-      window._csState._goldRushCooldownUntil = _grNow + 14000; // CD > Duration — no chain overlap
-      showBigSplash('GOLD RUSH', 'ZENY x9 — 12s', '#ffcc00', false);
+      const _gbAw = getSpecialAwakening('gb', getCardStar('gb'));
+      window._csState._goldRushEndTime       = _grNow + _gbAw.rushDurationMs;
+      window._csState._goldRushCooldownUntil = _grNow + _gbAw.rushCooldownMs; // cooldown remains longer than duration
+      showBigSplash('GOLD RUSH', 'ZENY ×' + _gbAw.rushZenyMultiplier.toFixed(1) + ' — 12s', '#ffcc00', false);
       _cardFx('combo'); // GOLDEN BRUH — gold coin explosion ตอน GOLD RUSH เปิดจริง (cosmetic)
     }
   }
