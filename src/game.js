@@ -6938,12 +6938,30 @@ function renderCardCollection() {
   const RARITY_ORDER = { standard:0, premium:1, elite:2, mythic:3 };
   const unlocked = getUnlockedCards();
   const sorted = [...CARD_POOL].sort((a,b) => RARITY_ORDER[a.rarity] - RARITY_ORDER[b.rarity]);
+  const filterRoot = $('cardFilterTabs');
+  const activeFilter = filterRoot?.dataset.filter || 'all';
+  const searchTerm = ($('cardCollectionSearch')?.value || '').trim().toLocaleLowerCase();
+  const rarityFilter = $('cardCollectionRarity')?.value || 'all';
+  const visibleCards = sorted.filter(card => {
+    const owned = unlocked.includes(card.id);
+    const copies = owned ? getCardFusionCopies(card.id) : 0;
+    const needed = owned && getCardStar(card.id) < 5 ? getCardFusionRequirement(getCardStar(card.id) + 1) : Infinity;
+    if (activeFilter === 'owned' && !owned) return false;
+    if (activeFilter === 'missing' && owned) return false;
+    if (activeFilter === 'ready' && (!owned || getCardStar(card.id) >= 5 || copies < needed)) return false;
+    if (rarityFilter !== 'all' && card.rarity !== rarityFilter) return false;
+    if (searchTerm && !card.name.toLocaleLowerCase().includes(searchTerm)) return false;
+    return true;
+  });
+  const progressText = $('cardAlbumProgressText'), progressFill = $('cardAlbumProgressFill');
+  if (progressText) progressText.textContent = unlocked.length + ' / ' + CARD_POOL.length;
+  if (progressFill) progressFill.style.width = (CARD_POOL.length ? unlocked.length / CARD_POOL.length * 100 : 0) + '%';
 
   // PERF R2: build all cards into a DocumentFragment — single DOM insertion
   const frag = document.createDocumentFragment();
 
   // Store card data on the DOM node so delegation can retrieve it cheaply
-  for (const card of sorted) {
+  for (const card of visibleCards) {
     const div = document.createElement('div');
     const isUnlocked = unlocked.includes(card.id);
     const starRank = isUnlocked ? getCardStar(card.id) : 0;
@@ -6968,6 +6986,12 @@ function renderCardCollection() {
         starBadge.setAttribute('aria-label', starRank + ' stars');
         div.appendChild(starBadge);
       }
+      const meta = document.createElement('div'); meta.className = 'cc-card-meta';
+      const name = document.createElement('span'); name.className = 'cc-card-name'; name.textContent = card.name;
+      const progress = document.createElement('span'); progress.className = 'cc-card-progress';
+      if (starRank >= 5) progress.textContent = '★ MAX';
+      else { const required = getCardFusionRequirement(starRank + 1), copies = getCardFusionCopies(card.id); progress.textContent = '★ ' + starRank + ' · ' + copies + '/' + required; if (copies >= required) div.classList.add('fusion-ready'); }
+      meta.append(name, progress); div.appendChild(meta);
       // Card Mastery visual overlay (no save/cloud calls)
       cmDecorateCollectionCard(div, card);
       applyCardRarityVfx(div, card.rarity);
@@ -6985,6 +7009,19 @@ function renderCardCollection() {
   // NOTE: shimmer observer setup moved to openCardCollection() inside requestAnimationFrame
   // to avoid race where IntersectionObserver root is display:none at creation time.
   // renderCardCollection() only builds DOM; observer wiring happens after screen is visible.
+
+  const filterTabs = $('cardFilterTabs');
+  if (filterTabs && !filterTabs._albumListener) {
+    filterTabs._albumListener = true;
+    filterTabs.addEventListener('click', e => {
+      const button = e.target.closest('[data-card-filter]'); if (!button) return;
+      filterTabs.dataset.filter = button.dataset.cardFilter;
+      filterTabs.querySelectorAll('[data-card-filter]').forEach(node => node.classList.toggle('is-active', node === button));
+      renderCardCollection();
+    });
+    $('cardCollectionSearch')?.addEventListener('input', () => renderCardCollection());
+    $('cardCollectionRarity')?.addEventListener('change', () => renderCardCollection());
+  }
 
   // PERF R2: single delegated tap listener on grid (avoids N listeners for N cards)
   // Guard: only attach once per grid element lifetime (innerHTML='' doesn't remove grid listeners)
