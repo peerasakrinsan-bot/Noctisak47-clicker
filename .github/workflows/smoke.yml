@@ -25,6 +25,8 @@ jobs:
         run: npm run card-vfx-audit
       - name: Card Fusion audit (5-star progression + save safety)
         run: npm run card-fusion-audit
+      - name: Special Card Awakening audit (unique mechanics + risk preservation)
+        run: npm run special-card-awakening-audit
       - name: VFX frame-time governor audit
         run: npm run vfx-frame-audit
       - name: Combat VFX composition audit
