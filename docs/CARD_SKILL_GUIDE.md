@@ -60,15 +60,18 @@ Every card in `CARD_POOL` is **obtainable**. Two ways to *own* a card, one way t
 ### How `apply(s)` → `cs_*` flags → game logic works (the read path)
 This is the single most important pipeline. **All cards follow it:**
 
-1. On run start, the engine builds a fresh state object and calls the card's `apply`:
+1. On run start, the engine builds a fresh state object and calls the selected card's `apply`:
    ```js
    const cs = {};
-   card.apply(cs);          // writes cs_* flags onto cs
-   window._csState = cs;    // game.js:3695
+   card.apply(cs); // full base ability of the selected card
+   applyOwnedCardStarPassives(cs, CARD_POOL, getUnlockedCards(), save.cardStars);
+   window._csState = cs;
    ```
-2. `apply(s)` only ever does `s.cs_xxx = value` (additive accumulators like `s.cs_dmgBonus = (s.cs_dmgBonus||0)+0.12`, or boolean markers like `s.cs_thanatos = true`).
-3. **Game logic reads `window._csState.cs_xxx`** at the relevant mechanic. There is no central switch — each system reads the flags it cares about. Trace any flag with a plain text search of `src/game.js`.
-4. **Complex cards** (booleans like `cs_thanatos`, `cs_eddga`, `cs_orcBaddy`, `cs_gloomUnderSide`) start timers/intervals at run start via a dispatch block around `game.js:3761` (`_csStartThanatosTimer`, `_csStartEddga`, …) and keep per-run sub-state on `window._csState` (e.g. `_thanatosPhaseEndTime`, `_hydraHeads`).
+2. `apply(s)` writes `cs_*` flags. The selected card contributes its full base ability; every unlocked card with stars contributes a permanent star passive based on its own positive numeric ability.
+3. Permanent star passives are calculated by `src/cardFusion.js` using the existing star progression (0 / 5 / 15 / 25 / 37.5 / 50%). They apply regardless of which card is selected. The selected card's star bonus is included in this same aggregate, so it is never applied twice.
+4. Only the explicitly supported positive numeric flags are eligible for the global passive layer. Negative trade-offs and boolean/trigger mechanics are intentionally excluded: automatically merging those could activate dozens of mutually exclusive timers or special mechanics at once. Such mechanics remain tied to the selected Active Card unless they receive a separately designed passive mapping.
+5. **Game logic reads `window._csState.cs_xxx`** at the relevant mechanic. There is no central switch — each system reads the flags it cares about. Trace any flag with a plain text search of `src/game.js`.
+6. **Complex cards** (booleans like `cs_thanatos`, `cs_eddga`, `cs_orcBaddy`, `cs_gloomUnderSide`) start timers/intervals at run start via `_csRefreshVolatileCardEffects` and keep per-run sub-state on `window._csState`. They must not be globally merged as permanent passives without dedicated safe designs.
 
 **Shared "simple stat" read sites** (most Standard/Premium cards funnel through these):
 
