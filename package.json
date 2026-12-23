@@ -16,7 +16,8 @@
     "vfx-frame-audit": "node scripts/vfx-frame-audit.mjs",
     "combat-vfx-audit": "node scripts/combat-vfx-audit.mjs",
     "click-vfx-timing-audit": "node scripts/click-vfx-timing-audit.mjs",
-    "premium-vfx-audit": "node scripts/premium-vfx-audit.mjs"
+    "premium-vfx-audit": "node scripts/premium-vfx-audit.mjs",
+    "card-fusion-audit": "node scripts/card-fusion-audit.mjs"
   },
   "devDependencies": {
     "vite": "^8.0.16"
