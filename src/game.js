@@ -5782,8 +5782,18 @@ function _getCardStarAbilityPreview(card, star, nextStar) {
     : type === 'seconds'
       ? '+' + value.toFixed(2).replace(/\.?0+$/, '') + 's'
       : '+' + value.toFixed(2).replace(/\.?0+$/, '');
+  const categories = {
+    cs_coinPct: 'economy', cs_comboMilestoneCoin: 'combo', cs_critDmgBonus: 'damage',
+    cs_comboDecaySlow: 'combo', cs_comboNoReset: 'combo', cs_enemyHpReduce: 'defense',
+    cs_extraTime: 'survival', cs_dmgBonus: 'damage', cs_critOdCharge: 'overdrive',
+    cs_combo20Dmg: 'combo', cs_odCoinBonus: 'economy', cs_critChanceBonus: 'damage',
+    cs_odChargeBonus: 'overdrive', cs_koOdCharge: 'overdrive', cs_breakDuration: 'damage',
+    cs_breakPower: 'damage', cs_ak47DuplicateChance: 'drop', cs_bossDmgBonus: 'damage',
+    cs_bossCoinPct: 'economy', cs_wpDuration: 'damage', cs_odTimerOnClick: 'overdrive',
+    cs_ocaDropBonus: 'drop'
+  };
   return Object.keys(labels).filter(key => typeof base[key] === 'number' && base[key] > 0 && ((Number(current[key]) || 0) > 0 || (Number(next[key]) || 0) > 0))
-    .map(key => ({ label: labels[key][0], current: fmt(current[key] || 0, labels[key][1]), next: fmt(next[key] || 0, labels[key][1]) }));
+    .map(key => ({ key, category: categories[key] || 'utility', label: labels[key][0], current: fmt(current[key] || 0, labels[key][1]), next: fmt(next[key] || 0, labels[key][1]) }));
 }
 
 function renderCardFusionPanel(card) {
@@ -5804,7 +5814,7 @@ function renderCardFusionPanel(card) {
   body += '<div class="cf-stars" aria-label="' + star + ' of 5 stars">' + stars + '</div>';
   if (abilityPreview.length) {
     body += '<div class="cf-bonus"><span>PERMANENT PASSIVE EFFECTS</span></div>';
-    body += '<div class="cf-ability-preview">' + abilityPreview.map(item => '<div><span>' + item.label + '</span><strong>' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>').join('') + '</div>';
+    body += '<div class="cf-ability-preview">' + abilityPreview.map(item => '<div class="cf-stat cf-stat--' + item.category + '"><span>' + item.label + '</span><strong>' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>').join('') + '</div>';
     body += '<div class="cf-next-hint">ALWAYS ACTIVE · BONUS FROM THIS CARD\'S STAR RANK</div>';
   } else {
     body += '<div class="cf-bonus"><span>NO PERMANENT PASSIVE</span></div>';
