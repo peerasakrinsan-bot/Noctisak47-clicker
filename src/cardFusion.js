@@ -12,12 +12,12 @@ export const CARD_FUSION = Object.freeze({
 });
 
 export function normalizeCardFusionState(save, validCardIds) {
-  const ids = validCardIds instanceof Set ? validCardIds : new Set(validCardIds || []);
+  const ids = validCardIds == null ? null : (validCardIds instanceof Set ? validCardIds : new Set(validCardIds));
   for (const key of ['cardCopies', 'cardStars']) {
     if (!save[key] || typeof save[key] !== 'object' || Array.isArray(save[key])) save[key] = {};
     for (const id of Object.keys(save[key])) {
       const value = Math.max(0, Math.floor(Number(save[key][id]) || 0));
-      if (!ids.has(id)) delete save[key][id];
+      if (ids && !ids.has(id)) delete save[key][id];
       else save[key][id] = key === 'cardStars' ? Math.min(CARD_FUSION.maxStars, value) : value;
     }
   }
