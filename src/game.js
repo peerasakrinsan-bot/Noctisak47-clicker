@@ -1,5 +1,5 @@
 // ── NOCTISAK47: OVERDRIVE RAMPAGE — game module (Stage 2A) ──────────────────
-import { normalizeCardFusionState, getCardStarBonus, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from './cardFusion.js';
+import { normalizeCardFusionState, getCardStarAbilityBonus, applyCardStarAbilityBonus, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from './cardFusion.js';
 // ยกโค้ดเกมทั้งหมด (เดิม classic inline <script> 2 บล็อก: เกมหลัก + Card Mastery)
 // มาเป็น ES module เดียวแบบ verbatim — ไม่แก้ logic. โหลดผ่าน src/main.js.
 // inline onclick= ใน index.html ยังเรียกฟังก์ชันแบบ global ได้ผ่าน window bridge ท้ายไฟล์.
@@ -3832,7 +3832,7 @@ function _csConfirmClick() {
   _csOsirisUsed = false;
   const cs = {};
   card.apply(cs);
-  cs.cardStarDamageBonus = getCardStarBonus(getCardStar(card.id));
+  applyCardStarAbilityBonus(cs, getCardStar(card.id));
   window._csState = cs;
   _csRefreshVolatileCardEffects(cs);
   // Elite/Mythic VFX: ตั้ง aura ถาวรของการ์ดที่เลือก (cosmetic, no-op สำหรับ tier อื่น)
@@ -5734,6 +5734,52 @@ function _awardCardDuplicate(card, result) {
   }
   return 'none';
 }
+function _getCardStarAbilityPreview(card, star, nextStar) {
+  if (!card || typeof card.apply !== 'function') return [];
+  const base = {}, current = {}, next = {};
+  try {
+    card.apply(base);
+    Object.assign(current, base);
+    Object.assign(next, base);
+    applyCardStarAbilityBonus(current, star);
+    applyCardStarAbilityBonus(next, Math.min(5, nextStar));
+  } catch (error) {
+    console.warn('[Card Awakening] Unable to preview card ability:', card.id, error);
+    return [];
+  }
+  const labels = {
+    cs_coinPct: ['ZENY BONUS', 'percent'],
+    cs_comboMilestoneCoin: ['COMBO ZENY', 'number'],
+    cs_critDmgBonus: ['CRIT DAMAGE', 'percent'],
+    cs_comboDecaySlow: ['COMBO DECAY REDUCTION', 'percent'],
+    cs_comboNoReset: ['COMBO SAVE CHANCE', 'percent'],
+    cs_enemyHpReduce: ['ENEMY HP REDUCTION', 'percent'],
+    cs_extraTime: ['STARTING TIME', 'seconds'],
+    cs_dmgBonus: ['DAMAGE BONUS', 'percent'],
+    cs_critOdCharge: ['CRIT OD CHARGE', 'percent'],
+    cs_combo20Dmg: ['COMBO DAMAGE', 'percent'],
+    cs_odCoinBonus: ['OVERDRIVE ZENY', 'number'],
+    cs_critChanceBonus: ['CRIT CHANCE', 'percent'],
+    cs_odChargeBonus: ['OD CHARGE', 'percent'],
+    cs_koOdCharge: ['KO OD CHARGE', 'percent'],
+    cs_breakDuration: ['BREAK DURATION', 'seconds'],
+    cs_breakPower: ['BREAK POWER', 'percent'],
+    cs_ak47DuplicateChance: ['AK47 DUPLICATE CHANCE', 'percent'],
+    cs_bossDmgBonus: ['BOSS DAMAGE', 'percent'],
+    cs_bossCoinPct: ['BOSS ZENY', 'percent'],
+    cs_wpDuration: ['WEAK POINT DURATION', 'seconds'],
+    cs_odTimerOnClick: ['OD TIMER PER CLICK', 'seconds']
+  };
+  const fmt = (value, type) => type === 'percent'
+    ? (value * 100).toFixed(2).replace(/\\.?0+$/, '') + '%'
+    : type === 'seconds'
+      ? '+' + value.toFixed(2).replace(/\\.?0+$/, '') + 's'
+      : '+' + value.toFixed(2).replace(/\\.?0+$/, '');
+  return Object.keys(labels).filter(key => typeof base[key] === 'number' && base[key] > 0 && current[key] !== next[key])
+    .map(key => ({ label: labels[key][0], current: fmt(current[key], labels[key][1]), next: fmt(next[key], labels[key][1]) }))
+    .slice(0, 3);
+}
+
 function renderCardFusionPanel(card) {
   const panel = $('cardFusionPanel');
   if (!panel || !card) return;
@@ -5741,15 +5787,19 @@ function renderCardFusionPanel(card) {
   const copies = getCardFusionCopies(card.id);
   const required = star < 5 ? getCardFusionRequirement(star + 1) : 0;
   const cost = star < 5 ? getCardFusionCost(star + 1, card.rarity) : 0;
-  const bonus = Math.round(getCardStarBonus(star) * 100);
-  const nextBonus = star < 5 ? Math.round(getCardStarBonus(star + 1) * 100) : bonus;
+  const abilityMultiplier = getCardStarAbilityBonus(star);
+  const nextAbilityMultiplier = star < 5 ? getCardStarAbilityBonus(star + 1) : abilityMultiplier;
+  const abilityPreview = _getCardStarAbilityPreview(card, star, star + 1);
   const canUpgrade = star < 5 && copies >= required && save.coins >= cost;
   const stars = Array.from({length:5}, (_,i) => i < star ? '★' : '☆').join('');
   const nextNames = ['SHADOW','ENHANCED','RADIANT','ASCENDANT','PRISMATIC'];
   panel.className = 'card-fusion-panel card-star-' + star + (star === 5 ? ' card-fusion-max' : '');
   let body = '<div class="cf-heading"><span>CARD AWAKENING</span><span class="cf-rank">' + star + '/5</span></div>';
   body += '<div class="cf-stars" aria-label="' + star + ' of 5 stars">' + stars + '</div>';
-  body += '<div class="cf-bonus">TAP DAMAGE BONUS <strong>+' + bonus + '%</strong>' + (star < 5 ? ' <span>→ +' + nextBonus + '%</span>' : '') + '</div>';
+  body += '<div class="cf-bonus"><span>CARD ABILITY</span><strong>+' + Math.round(abilityMultiplier * 100) + '%</strong>' + (star < 5 ? ' <span>→ +' + Math.round(nextAbilityMultiplier * 100) + '%</span>' : '') + '</div>';
+  if (abilityPreview.length) {
+    body += '<div class="cf-ability-preview">' + abilityPreview.map(item => '<div><span>' + item.label + '</span><strong>' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>').join('') + '</div>';
+  }
   if (star < 5) {
     body += '<div class="cf-materials"><div><small>DUPLICATE COPIES</small><strong>' + copies + ' / ' + required + '</strong></div><div><small>ZENY COST</small><strong>' + formatNum(cost) + '</strong></div></div>';
     let buttonText = canUpgrade ? 'AWAKEN TO ' + (star + 1) + ' ★' : copies < required ? 'NEED ' + (required - copies) + ' MORE COPY' : 'NOT ENOUGH ZENY';
@@ -9383,8 +9433,6 @@ function applyBossDamage(amount, source) {
 }
 
 function applyDamage(dmg,e,isCrit,fxWeight) {
-  const _cardStarBonus = window._csState && Number(window._csState.cardStarDamageBonus) || 0;
-  if (_cardStarBonus > 0) dmg = Math.round(dmg * (1 + _cardStarBonus));
   const pos=getPos(e);
   const _fw = fxWeight==null ? 1 : fxWeight;
   // Weak-Point collect passes -1: its bespoke cyan pierce + AK47 popup (showWpHitFX)
