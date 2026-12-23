@@ -7712,3 +7712,19 @@ body.low-vfx #cardModalContent.card-star-3 .card-detail-frame-glow,body.low-vfx 
 @media(prefers-reduced-motion:reduce){
   #cardModalContent.card-detail-vfx--mythic{animation:none}
 }
+
+/* Actual description markup uses .card-modal-section-header. */
+#cardModalContent .card-modal-section-header{
+  display:inline-block;
+  color:var(--cd-theme2,var(--cd-theme,#8fdcff));
+  text-shadow:0 0 9px color-mix(in srgb,var(--cd-theme,#79caff) 35%,transparent);
+}
+#cardModalContent .card-modal-section-header.ability-vfx{
+  border-left:2px solid currentColor;
+  padding-left:7px;
+}
+#cardModalContent.card-detail-vfx--elite .card-modal-section-header{color:#ffd36b}
+#cardModalContent.card-detail-vfx--mythic .card-modal-section-header{
+  background:linear-gradient(90deg,#ff668c,#ffd76d,#78f5d4,#70aaff,#d78cff);
+  background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
