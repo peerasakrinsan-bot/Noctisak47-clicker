@@ -45,7 +45,7 @@ for (const [pattern,label] of [
   [/dupeCopies/,'duplicate card copy reward'],
   [/cardStars/,'persistent star ranks'],
   [/cardCopies/,'persistent duplicate inventory'],
-  [/getCardStarBonus\(/,'star damage bonus wiring'],
+  [/getCardStarAbilityBonus\(/,'star damage bonus wiring'],
   [/upgradeCardStar/,'global UI handler bridge'],
 ]) assert.match(game,pattern,label);
 assert.match(html,/id="cardFusionPanel"/);
