@@ -7570,7 +7570,7 @@ body.low-vfx #cardModalContent.card-star-3 .card-detail-frame-glow,body.low-vfx 
   grid-template-areas:"art name" "art tier" "art desc" "art fusion" "art close";
   align-items:start; justify-items:stretch; column-gap:18px; row-gap:8px;
   width:min(900px,94vw); max-width:900px; padding:clamp(14px,2vw,24px);
-  overflow:hidden; box-sizing:border-box;
+  overflow:visible; box-sizing:border-box;
   background:var(--panel-bg,rgba(10,12,20,.97));
   border-radius:14px;
 }
