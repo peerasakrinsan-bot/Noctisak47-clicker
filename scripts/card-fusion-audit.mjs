@@ -72,13 +72,14 @@ for (const [pattern,label] of [
   [/dupeCopies/,'duplicate card copy reward'],
   [/cardStars/,'persistent star ranks'],
   [/cardCopies/,'persistent duplicate inventory'],
-  [/getCardStarAbilityBonus\(/,'star damage bonus wiring'],
+  [/applyOwnedCardStarPassives\(/,'permanent owned-card star passive wiring'],
+  [/getCardStarPassivePreview\(/,'permanent passive preview wiring'],
   [/upgradeCardStar/,'global UI handler bridge'],
 ]) assert.match(game,pattern,label);
 assert.match(html,/id="cardFusionPanel"/);
 assert.match(css,/\.card-star-5/);
 assert.match(game,/PERMANENT PASSIVE/);
-assert.doesNotMatch(game,/applyCardStarAbilityBonus\\(cs, getCardStar\\(card.id\\)\\)/,'active-only star scaling must not replace the permanent passive layer');
+assert.doesNotMatch(game,/applyCardStarAbilityBonus\(cs, getCardStar\(card.id\)\)/,'active-only star scaling must not replace the permanent passive layer');
 assert.match(game,/ZENY BONUS/);
 assert.doesNotMatch(game,/cardStarDamageBonus|TAP DAMAGE BONUS/);
 console.log('Card Fusion audit passed: progression, migration, rewards, permanent owned-card star passives, UI and trade-off safety.');
