@@ -7599,3 +7599,21 @@ body.low-vfx #cardModalContent.card-star-3 .card-detail-frame-glow,body.low-vfx 
   .cf-materials strong{font-size:14px}
   .cf-upgrade-btn{min-height:36px;font-size:10px}
 }
+
+/* CARD AWAKENING — semantic passive colors (meaningful accents, not rainbow UI). */
+.cf-ability-preview .cf-stat{padding:2px 5px;border-radius:3px;background:rgba(255,255,255,.018)}
+.cf-ability-preview .cf-stat>span{color:#a0a5b2}
+.cf-ability-preview .cf-stat>strong{color:var(--cf-stat-color,#e9edf5)}
+.cf-ability-preview .cf-stat>strong i{color:var(--cf-stat-color,#8effc2)}
+.cf-stat--economy{--cf-stat-color:#f2c65d}
+.cf-stat--damage{--cf-stat-color:#ff806f}
+.cf-stat--drop{--cf-stat-color:#65d99a}
+.cf-stat--combo{--cf-stat-color:#63d8ed}
+.cf-stat--defense{--cf-stat-color:#83aef5}
+.cf-stat--survival{--cf-stat-color:#8bc9f2}
+.cf-stat--overdrive{--cf-stat-color:#c49aff}
+.cf-stat--utility{--cf-stat-color:#c4cbd8}
+.cf-bonus:has(+.cf-ability-preview) span{color:#b8c4d8}
+.cf-bonus:not(:has(+.cf-ability-preview)) span{color:#777}
+.cf-ability-preview .cf-stat>strong i{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--cf-stat-color) 35%,transparent))}
+@media(prefers-reduced-motion:reduce){.cf-ability-preview .cf-stat>strong i{filter:none}}
