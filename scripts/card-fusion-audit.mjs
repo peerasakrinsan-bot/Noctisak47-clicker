@@ -4,7 +4,7 @@ import { CARD_FUSION, normalizeCardFusionState, getCardStarAbilityBonus, applyCa
 
 assert.equal(CARD_FUSION.maxStars, 5);
 assert.deepEqual(CARD_FUSION.duplicateRequirements, [5,10,15,20,30]);
-assert.deepEqual(CARD_FUSION.abilityBonusPct, [0,.05,.15,.25,.375,.50]);
+assert.deepEqual(CARD_FUSION.abilityBonusPct, [0,.01,.02,.03,.04,.05]);\nassert.equal(CARD_FUSION.passiveStatCapPct, .10);
 for (let star=1; star<=5; star++) {
   assert.ok(getCardFusionRequirement(star)>0);
   assert.ok(getCardFusionCost(star,'standard')>0);
@@ -46,16 +46,16 @@ applyOwnedCardStarPassives(
   ['coin','crit','trade','mechanic'],
   { coin:1, crit:3, trade:5, mechanic:5 }
 );
-assert.ok(Math.abs(passiveState.cs_coinPct - .056) < 1e-12, 'owned coin card contributes 5% of its +12% base ability');
-assert.ok(Math.abs(passiveState.cs_critDmgBonus - .05) < 1e-12, 'owned crit card contributes 25% of its +20% base ability');
-assert.ok(Math.abs(passiveState.cs_dmgBonus - .05) < 1e-12, 'positive trade-card benefit contributes at 5-star');
+assert.ok(Math.abs(passiveState.cs_coinPct - .0512) < 1e-12, 'owned coin card contributes 1% of its +12% base ability at 1★');
+assert.ok(Math.abs(passiveState.cs_critDmgBonus - .056) < 1e-12, 'owned crit card contributes 3% of its +20% base ability at 3★');
+assert.ok(Math.abs(passiveState.cs_dmgBonus - .005) < 1e-12, 'positive trade-card benefit contributes 5% of its +10% base ability at 5★');
 assert.equal(passiveState.cs_enemyHpReduce, undefined, 'negative trade-offs never become permanent passives');
 assert.equal(passiveState.cs_hydra, undefined, 'boolean trigger mechanics never auto-activate as passives');
 const lockedState = {};
 applyOwnedCardStarPassives(lockedState, passiveCards, ['coin'], { coin:5, crit:5 });
-assert.equal(lockedState.cs_coinPct, .06, 'unowned cards never contribute');
-assert.equal(lockedState.cs_critDmgBonus, undefined, 'locked cards never contribute');
-assert.equal(getCardStarPassivePreview(passiveCards[0], 5).cs_coinPct, .06);
+assert.equal(lockedState.cs_coinPct, .056, 'unowned cards never contribute');
+assert.equal(lockedState.cs_critDmgBonus, undefined, 'locked cards never contribute');\nconst stackedCoins = Array.from({length: 100}, (_, i) => ({ id:'coin'+i, apply(s) { s.cs_coinPct = .12; } }));\nconst cappedState = {};\napplyOwnedCardStarPassives(cappedState, stackedCoins, stackedCoins.map(card => card.id), Object.fromEntries(stackedCoins.map(card => [card.id, 5])));\nassert.ok(Math.abs(cappedState.cs_coinPct - .012) < 1e-12, '100 max-star cards sharing a stat are capped at 10% of the strongest card base');
+assert.equal(getCardStarPassivePreview(passiveCards[0], 5).cs_coinPct, .006);
 assert.deepEqual(getCardStarPassivePreview(passiveCards[3], 5), {}, 'boolean-only cards have no numeric passive preview');
 assert.equal(getCardFusionCost(1,'standard'),2500);
 assert.equal(getCardFusionCost(5,'standard'),100000);
@@ -82,4 +82,4 @@ assert.match(game,/PERMANENT PASSIVE/);
 assert.doesNotMatch(game,/applyCardStarAbilityBonus\(cs, getCardStar\(card.id\)\)/,'active-only star scaling must not replace the permanent passive layer');
 assert.match(game,/ZENY BONUS/);
 assert.doesNotMatch(game,/cardStarDamageBonus|TAP DAMAGE BONUS/);
-console.log('Card Fusion audit passed: progression, migration, rewards, permanent owned-card star passives, UI and trade-off safety.');
+console.log('Card Fusion audit passed: progression, migration, rewards, small capped permanent passives, UI and trade-off safety.');
