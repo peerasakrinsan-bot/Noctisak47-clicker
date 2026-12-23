@@ -85,7 +85,8 @@ export function applyCardStarAbilityBonus(state, star) {
 export function applyOwnedCardStarPassives(state, cards, unlockedCardIds, cardStars) {
   if (!state || typeof state !== 'object' || !Array.isArray(cards)) return state;
   const unlocked = new Set(Array.isArray(unlockedCardIds) ? unlockedCardIds : []);
-  const passiveTotals = Object.create(null);\n  const strongestBaseByKey = Object.create(null);
+  const passiveTotals = Object.create(null);
+  const strongestBaseByKey = Object.create(null);
 
   for (const card of cards) {
     if (!card || !unlocked.has(card.id) || typeof card.apply !== 'function') continue;
@@ -103,13 +104,16 @@ export function applyOwnedCardStarPassives(state, cards, unlockedCardIds, cardSt
     for (const key of CARD_ABILITY_SCALABLE_KEYS) {
       const value = base[key];
       if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) continue;
-      passiveTotals[key] = (passiveTotals[key] || 0) + value * bonusPct;\n      strongestBaseByKey[key] = Math.max(strongestBaseByKey[key] || 0, value);
+      passiveTotals[key] = (passiveTotals[key] || 0) + value * bonusPct;
+      strongestBaseByKey[key] = Math.max(strongestBaseByKey[key] || 0, value);
     }
   }
 
   for (const [key, bonus] of Object.entries(passiveTotals)) {
     if (bonus > 0 && Number.isFinite(bonus)) {
-      const cap = strongestBaseByKey[key] * CARD_FUSION.passiveStatCapPct;\n      const cappedBonus = Math.min(bonus, cap);\n      state[key] = (typeof state[key] === 'number' ? state[key] : 0) + cappedBonus;
+      const cap = strongestBaseByKey[key] * CARD_FUSION.passiveStatCapPct;
+      const cappedBonus = Math.min(bonus, cap);
+      state[key] = (typeof state[key] === 'number' ? state[key] : 0) + cappedBonus;
     }
   }
   return state;
