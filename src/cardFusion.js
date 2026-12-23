@@ -72,3 +72,59 @@ export function applyCardStarAbilityBonus(state, star) {
   }
   return state;
 }
+
+
+// Permanent star passives: every owned card contributes only the star-scaled
+// portion of its positive numeric ability. The card's full base ability remains
+// tied to the normal Active Card selection. Boolean/trigger mechanics and
+// negative trade-offs are deliberately excluded to avoid starting 90 card
+// timers or activating mutually exclusive mechanics at once.
+export function applyOwnedCardStarPassives(state, cards, unlockedCardIds, cardStars) {
+  if (!state || typeof state !== 'object' || !Array.isArray(cards)) return state;
+  const unlocked = new Set(Array.isArray(unlockedCardIds) ? unlockedCardIds : []);
+  const passiveTotals = Object.create(null);
+
+  for (const card of cards) {
+    if (!card || !unlocked.has(card.id) || typeof card.apply !== 'function') continue;
+    const star = cardStars && cardStars[card.id];
+    const bonusPct = getCardStarAbilityBonus(star);
+    if (bonusPct <= 0) continue;
+
+    const base = {};
+    try {
+      card.apply(base);
+    } catch {
+      continue;
+    }
+
+    for (const key of CARD_ABILITY_SCALABLE_KEYS) {
+      const value = base[key];
+      if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) continue;
+      passiveTotals[key] = (passiveTotals[key] || 0) + value * bonusPct;
+    }
+  }
+
+  for (const [key, bonus] of Object.entries(passiveTotals)) {
+    if (bonus > 0 && Number.isFinite(bonus)) {
+      state[key] = (typeof state[key] === 'number' ? state[key] : 0) + bonus;
+    }
+  }
+  return state;
+}
+
+// Preview the permanent contribution granted by one card's current/next star.
+export function getCardStarPassivePreview(card, star) {
+  if (!card || typeof card.apply !== 'function') return {};
+  const bonusPct = getCardStarAbilityBonus(star);
+  if (bonusPct <= 0) return {};
+  const base = {};
+  try { card.apply(base); } catch { return {}; }
+  const preview = {};
+  for (const key of CARD_ABILITY_SCALABLE_KEYS) {
+    const value = base[key];
+    if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+      preview[key] = value * bonusPct;
+    }
+  }
+  return preview;
+}
