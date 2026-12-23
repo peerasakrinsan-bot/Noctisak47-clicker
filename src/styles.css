@@ -7728,3 +7728,89 @@ body.low-vfx #cardModalContent.card-star-3 .card-detail-frame-glow,body.low-vfx 
   background:linear-gradient(90deg,#ff668c,#ffd76d,#78f5d4,#70aaff,#d78cff);
   background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
 }
+
+
+/* CARD DETAIL — align with Collection / Shop charcoal UI.
+   Rarity and passive semantic colors remain independent accents. */
+#cardModalContent.card-detail-vfx{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(105,112,126,.075),transparent 52%),
+    linear-gradient(165deg,#191a1d 0%,#111214 54%,#0c0d0f 100%);
+  border-color:rgba(145,150,160,.24);
+  box-shadow:0 18px 54px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.035);
+}
+#cardModalName{
+  color:#ededed;
+  text-shadow:0 2px 10px rgba(0,0,0,.45);
+}
+#cardModalEffect{
+  color:#d2d2d2;
+  text-shadow:none;
+}
+#cardModalEffect strong,#cardModalEffect b{color:#f4f4f4}
+#cardModalTradeoff{color:#ff8585}
+#cardModalContent .card-ability-section,
+#cardModalContent .card-detail-ability,
+#cardModalContent .card-effect-section{
+  border-color:rgba(150,155,165,.18);
+  background:linear-gradient(145deg,rgba(38,40,44,.72),rgba(18,19,22,.94));
+}
+#cardModalContent .card-ability-section h3,
+#cardModalContent .card-detail-ability h3,
+#cardModalContent .card-effect-section h3{
+  color:var(--cd-theme2,var(--cd-theme,#c8cbd1));
+  text-shadow:0 0 8px color-mix(in srgb,var(--cd-theme,#c8cbd1) 18%,transparent);
+}
+#cardModalContent .card-modal-section-header{
+  color:var(--cd-theme2,var(--cd-theme,#d0d2d6));
+  text-shadow:0 0 7px color-mix(in srgb,var(--cd-theme,#c8cbd1) 18%,transparent);
+}
+#cardModalContent .cf-heading{color:#b8b8bc}
+#cardModalContent .cf-rank{color:#f1f1f1;text-shadow:0 0 8px rgba(255,255,255,.12)}
+#cardModalContent .cf-ability-preview>div{
+  background:rgba(255,255,255,.025);
+  border-color:rgba(155,160,170,.13);
+}
+#cardModalContent .cf-ability-preview>div>span{color:#a9aaae}
+#cardModalContent .cf-next-hint{color:#929398}
+#cardModalContent .cf-materials>div{
+  background:linear-gradient(145deg,rgba(49,50,54,.58),rgba(22,23,26,.92));
+  border-color:rgba(145,150,160,.2);
+}
+#cardModalContent .cf-materials small{color:#a5a5a8}
+#cardModalContent .cf-materials strong{color:#ededed}
+#cardModalContent .cf-upgrade-btn:not(:disabled){
+  border-color:rgba(0,232,154,.62);
+  color:#07150f;
+  background:linear-gradient(110deg,#69f3bd,#00d995 58%,#00b77d);
+  box-shadow:0 0 12px rgba(0,232,154,.12);
+}
+#cardModalContent .cf-upgrade-btn:disabled{
+  border-color:rgba(135,138,145,.2);
+  background:linear-gradient(110deg,rgba(60,61,65,.22),rgba(24,25,28,.82));
+  color:#85868b;
+}
+/* Keep rarity identity: Premium cyan, Elite gold, Legendary/Mythic prismatic. */
+#cardModalContent.card-detail-vfx--premium{
+  border-color:rgba(47,184,255,.38);
+  background:
+    linear-gradient(165deg,#191a1d 0%,#111214 54%,#0c0d0f 100%) padding-box,
+    linear-gradient(135deg,rgba(47,184,255,.55),rgba(47,184,255,.08)) border-box;
+}
+#cardModalContent.card-detail-vfx--elite{
+  border-color:rgba(255,204,65,.4);
+  background:
+    linear-gradient(165deg,#191a1d 0%,#111214 54%,#0c0d0f 100%) padding-box,
+    linear-gradient(135deg,rgba(255,204,65,.58),rgba(255,204,65,.08)) border-box;
+}
+#cardModalContent.card-detail-vfx--mythic{
+  border-color:transparent;
+  background:
+    linear-gradient(165deg,#191a1d 0%,#111214 54%,#0c0d0f 100%) padding-box,
+    linear-gradient(115deg,#ff668c,#ffd76d,#78f5d4,#70aaff,#d78cff,#ff668c) border-box;
+  background-size:auto,240% 240%;
+  animation:cardModalPrismaticPage 9s linear infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  #cardModalContent.card-detail-vfx--mythic{animation:none}
+}
