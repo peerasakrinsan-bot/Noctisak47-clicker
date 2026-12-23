@@ -1,5 +1,5 @@
 // ── NOCTISAK47: OVERDRIVE RAMPAGE — game module (Stage 2A) ──────────────────
-import { normalizeCardFusionState, getCardStarAbilityBonus, applyCardStarAbilityBonus, applyOwnedCardStarPassives, getCardStarPassivePreview, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from './cardFusion.js';
+import { normalizeCardFusionState, getCardStarAbilityBonus, applyOwnedCardStarPassives, getCardStarPassivePreview, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from './cardFusion.js';
 // ยกโค้ดเกมทั้งหมด (เดิม classic inline <script> 2 บล็อก: เกมหลัก + Card Mastery)
 // มาเป็น ES module เดียวแบบ verbatim — ไม่แก้ logic. โหลดผ่าน src/main.js.
 // inline onclick= ใน index.html ยังเรียกฟังก์ชันแบบ global ได้ผ่าน window bridge ท้ายไฟล์.
@@ -5777,7 +5777,7 @@ function _getCardStarAbilityPreview(card, star, nextStar) {
       ? '+' + value.toFixed(2).replace(/\.?0+$/, '') + 's'
       : '+' + value.toFixed(2).replace(/\.?0+$/, '');
   return Object.keys(labels).filter(key => typeof base[key] === 'number' && base[key] > 0 && current[key] !== next[key])
-    .map(key => ({ label: labels[key][0], current: fmt(current[key], labels[key][1]), next: fmt(next[key], labels[key][1]) }))
+    .map(key => ({ label: labels[key][0], current: fmt(current[key] || 0, labels[key][1]), next: fmt(next[key] || 0, labels[key][1]) }))
     .slice(0, 3);
 }
 
