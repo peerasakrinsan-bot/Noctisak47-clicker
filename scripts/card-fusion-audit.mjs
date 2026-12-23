@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CARD_FUSION, normalizeCardFusionState, getCardStarAbilityBonus, applyCardStarAbilityBonus, applyOwnedCardStarPassives, getCardStarPassivePreview, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from '../src/cardFusion.js';
+import { CARD_FUSION, normalizeCardFusionState, getCardStarAbilityBonus, applyCardStarAbilityBonus, applyOwnedCardStarPassives, getCardStarPassivePreview, CARD_STAR_PASSIVE_OVERRIDES, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from '../src/cardFusion.js';
 
 assert.equal(CARD_FUSION.maxStars, 5);
 assert.deepEqual(CARD_FUSION.duplicateRequirements, [5,10,15,20,30]);
@@ -62,6 +62,21 @@ applyOwnedCardStarPassives(cappedState, stackedCoins, stackedCoins.map(card => c
 assert.ok(Math.abs(cappedState.cs_coinPct - .012) < 1e-12, '100 max-star cards sharing a stat are capped at 10% of the strongest card base');
 assert.equal(getCardStarPassivePreview(passiveCards[0], 5).cs_coinPct, .006);
 assert.deepEqual(getCardStarPassivePreview(passiveCards[3], 5), {}, 'boolean-only cards have no numeric passive preview');
+const treasureCard = { id:'treasure', apply(s) { s.cs_ocaDropBonus = .20; } };
+const treasureState = {};
+applyOwnedCardStarPassives(treasureState, [treasureCard], ['treasure'], { treasure:5 });
+assert.ok(Math.abs(treasureState.cs_ocaDropBonus - .01) < 1e-12, '5-star treasure card contributes a permanent OCA chance bonus');
+assert.equal(getCardStarPassivePreview(treasureCard, 5).cs_ocaDropBonus, .01, 'OCA passive is previewable in Awakening');
+
+assert.deepEqual(Object.keys(CARD_STAR_PASSIVE_OVERRIDES).sort(), ['al','dp','ew','hg','jk','orb','sw','tg','vr','zo']);
+for (const [id, stats] of Object.entries(CARD_STAR_PASSIVE_OVERRIDES)) {
+  assert.ok(Object.keys(stats).length > 0, id + ' must define at least one permanent passive stat');
+  for (const [key, value] of Object.entries(stats)) {
+    assert.ok(Number.isFinite(value) && value > 0, id + ' passive ' + key + ' must be a positive numeric benefit');
+    assert.ok(['cs_coinPct','cs_comboMilestoneCoin','cs_critDmgBonus','cs_comboDecaySlow','cs_comboNoReset','cs_enemyHpReduce','cs_extraTime','cs_dmgBonus','cs_critOdCharge','cs_combo20Dmg','cs_odCoinBonus','cs_critChanceBonus','cs_odChargeBonus','cs_koOdCharge','cs_breakDuration','cs_breakPower','cs_ak47DuplicateChance','cs_bossDmgBonus','cs_bossCoinPct','cs_wpDuration','cs_odTimerOnClick','cs_ocaDropBonus'].includes(key), id + ' passive ' + key + ' must use a supported scalable stat');
+  }
+}
+
 assert.equal(getCardFusionCost(1,'standard'),2500);
 assert.equal(getCardFusionCost(5,'standard'),100000);
 assert.equal(getCardFusionCost(5,'mythic'),400000);

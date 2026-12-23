@@ -51,6 +51,20 @@ export function getMaxStarDuplicateZeny(rarity) {
 }
 
 
+// Numeric permanent-passive equivalents for trigger/boolean-only cards.
+export const CARD_STAR_PASSIVE_OVERRIDES = Object.freeze({
+  zo: Object.freeze({ cs_extraTime: 0.05 }),
+  sw: Object.freeze({ cs_dmgBonus: 0.08 }),
+  tg: Object.freeze({ cs_dmgBonus: 0.45 }),
+  ew: Object.freeze({ cs_odChargeBonus: 0.50 }),
+  hg: Object.freeze({ cs_dmgBonus: 0.20 }),
+  jk: Object.freeze({ cs_critChanceBonus: 0.20, cs_critDmgBonus: 0.15 }),
+  dp: Object.freeze({ cs_odChargeBonus: 0.08 }),
+  al: Object.freeze({ cs_coinPct: 0.15 }),
+  vr: Object.freeze({ cs_dmgBonus: 0.08 }),
+  orb: Object.freeze({ cs_dmgBonus: 0.12 }),
+});
+
 const CARD_ABILITY_SCALABLE_KEYS = Object.freeze([
   'cs_coinPct', 'cs_comboMilestoneCoin', 'cs_critDmgBonus',
   'cs_comboDecaySlow', 'cs_comboNoReset', 'cs_enemyHpReduce',
@@ -58,7 +72,7 @@ const CARD_ABILITY_SCALABLE_KEYS = Object.freeze([
   'cs_odCoinBonus', 'cs_critChanceBonus', 'cs_odChargeBonus',
   'cs_koOdCharge', 'cs_breakDuration', 'cs_breakPower',
   'cs_ak47DuplicateChance', 'cs_bossDmgBonus', 'cs_bossCoinPct',
-  'cs_wpDuration', 'cs_odTimerOnClick'
+  'cs_wpDuration', 'cs_odTimerOnClick', 'cs_ocaDropBonus'
 ]);
 
 // Scale only positive numeric card benefits. Boolean mechanics remain unchanged,
@@ -77,6 +91,25 @@ export function applyCardStarAbilityBonus(state, star) {
 }
 
 
+export function getCardStarPassiveBase(card) {
+  if (!card) return {};
+  const base = {};
+  try {
+    if (typeof card.apply === 'function') card.apply(base);
+  } catch {
+    return {};
+  }
+  const overrides = CARD_STAR_PASSIVE_OVERRIDES[card.id];
+  if (overrides) {
+    for (const [key, value] of Object.entries(overrides)) {
+      if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+        base[key] = Math.max(typeof base[key] === 'number' ? base[key] : 0, value);
+      }
+    }
+  }
+  return base;
+}
+
 // Permanent star passives: every owned card contributes only the star-scaled
 // portion of its positive numeric ability. The card's full base ability remains
 // tied to the normal Active Card selection. Boolean/trigger mechanics and
@@ -94,12 +127,7 @@ export function applyOwnedCardStarPassives(state, cards, unlockedCardIds, cardSt
     const bonusPct = getCardStarAbilityBonus(star);
     if (bonusPct <= 0) continue;
 
-    const base = {};
-    try {
-      card.apply(base);
-    } catch {
-      continue;
-    }
+    const base = getCardStarPassiveBase(card);
 
     for (const key of CARD_ABILITY_SCALABLE_KEYS) {
       const value = base[key];
@@ -124,8 +152,7 @@ export function getCardStarPassivePreview(card, star) {
   if (!card || typeof card.apply !== 'function') return {};
   const bonusPct = getCardStarAbilityBonus(star);
   if (bonusPct <= 0) return {};
-  const base = {};
-  try { card.apply(base); } catch { return {}; }
+  const base = getCardStarPassiveBase(card);
   const preview = {};
   for (const key of CARD_ABILITY_SCALABLE_KEYS) {
     const value = base[key];
