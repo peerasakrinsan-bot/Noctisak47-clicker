@@ -5771,7 +5771,7 @@ function _getCardStarAbilityPreview(card, star, nextStar) {
     cs_odTimerOnClick: ['OD TIMER PER CLICK', 'seconds']
   };
   const fmt = (value, type) => type === 'percent'
-    ? (value * 100).toFixed(2).replace(/\\.?0+$/, '') + '%'
+    ? (value * 100).toFixed(2).replace(/\.?0+$/, '') + '%'
     : type === 'seconds'
       ? '+' + value.toFixed(2).replace(/\\.?0+$/, '') + 's'
       : '+' + value.toFixed(2).replace(/\\.?0+$/, '');
