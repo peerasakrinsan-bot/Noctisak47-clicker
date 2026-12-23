@@ -4,7 +4,8 @@ import { CARD_FUSION, normalizeCardFusionState, getCardStarAbilityBonus, applyCa
 
 assert.equal(CARD_FUSION.maxStars, 5);
 assert.deepEqual(CARD_FUSION.duplicateRequirements, [5,10,15,20,30]);
-assert.deepEqual(CARD_FUSION.abilityBonusPct, [0,.01,.02,.03,.04,.05]);\nassert.equal(CARD_FUSION.passiveStatCapPct, .10);
+assert.deepEqual(CARD_FUSION.abilityBonusPct, [0,.01,.02,.03,.04,.05]);
+assert.equal(CARD_FUSION.passiveStatCapPct, .10);
 for (let star=1; star<=5; star++) {
   assert.ok(getCardFusionRequirement(star)>0);
   assert.ok(getCardFusionCost(star,'standard')>0);
@@ -54,7 +55,11 @@ assert.equal(passiveState.cs_hydra, undefined, 'boolean trigger mechanics never 
 const lockedState = {};
 applyOwnedCardStarPassives(lockedState, passiveCards, ['coin'], { coin:5, crit:5 });
 assert.equal(lockedState.cs_coinPct, .006, 'owned max-star card contributes 5% of its base ability');
-assert.equal(lockedState.cs_critDmgBonus, undefined, 'locked cards never contribute');\nconst stackedCoins = Array.from({length: 100}, (_, i) => ({ id:'coin'+i, apply(s) { s.cs_coinPct = .12; } }));\nconst cappedState = {};\napplyOwnedCardStarPassives(cappedState, stackedCoins, stackedCoins.map(card => card.id), Object.fromEntries(stackedCoins.map(card => [card.id, 5])));\nassert.ok(Math.abs(cappedState.cs_coinPct - .012) < 1e-12, '100 max-star cards sharing a stat are capped at 10% of the strongest card base');
+assert.equal(lockedState.cs_critDmgBonus, undefined, 'locked cards never contribute');
+const stackedCoins = Array.from({length: 100}, (_, i) => ({ id:'coin'+i, apply(s) { s.cs_coinPct = .12; } }));
+const cappedState = {};
+applyOwnedCardStarPassives(cappedState, stackedCoins, stackedCoins.map(card => card.id), Object.fromEntries(stackedCoins.map(card => [card.id, 5])));
+assert.ok(Math.abs(cappedState.cs_coinPct - .012) < 1e-12, '100 max-star cards sharing a stat are capped at 10% of the strongest card base');
 assert.equal(getCardStarPassivePreview(passiveCards[0], 5).cs_coinPct, .006);
 assert.deepEqual(getCardStarPassivePreview(passiveCards[3], 5), {}, 'boolean-only cards have no numeric passive preview');
 assert.equal(getCardFusionCost(1,'standard'),2500);
