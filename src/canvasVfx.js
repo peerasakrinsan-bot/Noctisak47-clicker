@@ -25,7 +25,7 @@
 
 // ── caps (กันไม่ให้ particle/หน่วยความจำพุ่งบนมือถือ) ────────────────────────
 const MAX_PARTICLES = 340;   // global hard pool ceiling — array/pool never exceed this
-const MAX_DPR       = 2.5;   // cap devicePixelRatio (เลี่ยง buffer ใหญ่เกินบนจอ 3x+)
+const MAX_DPR       = 2.0;   // cap backing-store scale: reduces mobile canvas pixels by up to 36% vs 2.5x
 const MAX_DT        = 0.05;  // clamp dt (กันกระโดดหลังสลับแท็บ/เฟรมหล่น)
 
 // ── dynamic particle budget (heavy-combat detection) ─────────────────────────
