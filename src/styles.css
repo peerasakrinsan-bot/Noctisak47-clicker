@@ -7499,10 +7499,10 @@ body.low-vfx .card-star-5 .cc-star-badge,body.low-vfx #cardModalContent.card-sta
 
 /* Star rank changes the actual card frame, not only the upgrade panel. */
 #cardModalContent.card-star-1 .card-detail-frame{filter:drop-shadow(0 2px 5px rgba(230,235,255,.18))}
-#cardModalContent.card-star-2 .card-detail-frame{filter:drop-shadow(0 0 7px rgba(65,205,255,.28))}
-#cardModalContent.card-star-3 .card-detail-frame-glow{opacity:.72;box-shadow:0 0 0 1px rgba(170,115,255,.6),0 0 15px rgba(170,115,255,.28);animation:cf-radiant 3.2s ease-in-out infinite}
-#cardModalContent.card-star-4 .card-detail-frame-glow{opacity:.95;box-shadow:0 0 0 2px rgba(255,197,86,.72),0 0 18px rgba(255,173,56,.38),inset 0 0 15px rgba(255,218,125,.12);animation:cf-ascendant 2.5s ease-in-out infinite}
-#cardModalContent.card-star-5 #cardModalImg{border:2px solid transparent;background:linear-gradient(#0d0d0d,#0d0d0d) padding-box,linear-gradient(130deg,#ff628a,#ffe08a,#75f7dc,#83aaff,#d58aff) border-box;animation:cf-prismatic 5s linear infinite}
+#cardModalContent.card-star-2 .card-detail-frame{filter:drop-shadow(0 0 7px var(--cd-theme,rgba(65,205,255,.28)))}
+#cardModalContent.card-star-3 .card-detail-frame-glow{opacity:.72;box-shadow:0 0 0 1px var(--cd-theme,rgba(170,115,255,.6)),0 0 15px var(--cd-theme,rgba(170,115,255,.28));animation:cf-radiant 3.2s ease-in-out infinite}
+#cardModalContent.card-star-4 .card-detail-frame-glow{opacity:.95;box-shadow:0 0 0 2px var(--cd-theme,rgba(255,197,86,.72)),0 0 18px var(--cd-theme,rgba(255,173,56,.38)),inset 0 0 15px rgba(255,218,125,.12);animation:cf-ascendant 2.5s ease-in-out infinite}
+#cardModalContent.card-star-5 #cardModalImg{border:2px solid transparent;background:linear-gradient(#0d0d0d,#0d0d0d) padding-box,linear-gradient(130deg,#ff628a,#ffe08a,#75f7dc,#83aaff,#d58aff) border-box;box-shadow:0 0 12px var(--cd-theme,rgba(150,220,255,.35)),0 0 24px rgba(130,210,255,.2);animation:cf-prismatic 5s linear infinite}
 #cardModalContent.card-star-5 .card-detail-frame::after{content:"";position:absolute;inset:-4px;border:2px solid transparent;border-radius:9px;background:linear-gradient(130deg,#ff628a,#ffe08a,#75f7dc,#83aaff,#d58aff) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:4;animation:cf-prismatic 5s linear infinite}
 @keyframes cf-radiant{0%,100%{opacity:.45}50%{opacity:1}}
 @keyframes cf-ascendant{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
