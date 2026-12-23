@@ -53,14 +53,9 @@
   #bg {
     position: absolute; top:0; left:0; right:0; bottom:0; z-index: 0;
     background:
-      radial-gradient(ellipse at 50% 80%, rgba(26,0,0,0.15), rgba(0,0,0,0.22));
-    background-image:
       radial-gradient(ellipse at 50% 80%, rgba(26,0,0,0.15), rgba(0,0,0,0.22)),
-      url("/default_bg.webp");
-    background-position: center, center;
-    background-size: cover, cover;
-    background-repeat: no-repeat, no-repeat;
-    /* background-image is static; will-change would waste compositor memory. */
+      url("/default_bg.webp") center/cover no-repeat;
+    /* Static background: do not reserve a compositor layer for background-image. */
   }
   #bg::after { content:''; position:absolute; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.02); }
 
