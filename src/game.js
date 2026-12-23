@@ -1,5 +1,5 @@
 // ── NOCTISAK47: OVERDRIVE RAMPAGE — game module (Stage 2A) ──────────────────
-import { normalizeCardFusionState, getCardStarAbilityBonus, applyCardStarAbilityBonus, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from './cardFusion.js';
+import { normalizeCardFusionState, getCardStarAbilityBonus, applyCardStarAbilityBonus, applyOwnedCardStarPassives, getCardStarPassivePreview, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from './cardFusion.js';
 // ยกโค้ดเกมทั้งหมด (เดิม classic inline <script> 2 บล็อก: เกมหลัก + Card Mastery)
 // มาเป็น ES module เดียวแบบ verbatim — ไม่แก้ logic. โหลดผ่าน src/main.js.
 // inline onclick= ใน index.html ยังเรียกฟังก์ชันแบบ global ได้ผ่าน window bridge ท้ายไฟล์.
@@ -3831,8 +3831,10 @@ function _csConfirmClick() {
   _csOdUseCount = 0;
   _csOsirisUsed = false;
   const cs = {};
+  // The selected card keeps its full base ability. Star ranks from ALL
+  // unlocked cards contribute a separate permanent numeric passive layer.
   card.apply(cs);
-  applyCardStarAbilityBonus(cs, getCardStar(card.id));
+  applyOwnedCardStarPassives(cs, CARD_POOL, getUnlockedCards(), save.cardStars);
   window._csState = cs;
   _csRefreshVolatileCardEffects(cs);
   // Elite/Mythic VFX: ตั้ง aura ถาวรของการ์ดที่เลือก (cosmetic, no-op สำหรับ tier อื่น)
@@ -5443,6 +5445,7 @@ function _csValkyrieRandgrisSwap() {
   const newCard = elitePool[Math.floor(Math.random()*elitePool.length)];
   const cs = { cs_valkyrieRandgris:true };
   newCard.apply(cs);
+  applyOwnedCardStarPassives(cs, CARD_POOL, getUnlockedCards(), save.cardStars);
   window._csState = cs;
   _csRefreshVolatileCardEffects(window._csState);
   _csDebugLog('VALKYRIZZ swap applied', newCard.id);
@@ -5739,10 +5742,8 @@ function _getCardStarAbilityPreview(card, star, nextStar) {
   const base = {}, current = {}, next = {};
   try {
     card.apply(base);
-    Object.assign(current, base);
-    Object.assign(next, base);
-    applyCardStarAbilityBonus(current, star);
-    applyCardStarAbilityBonus(next, Math.min(5, nextStar));
+    Object.assign(current, getCardStarPassivePreview(card, star));
+    Object.assign(next, getCardStarPassivePreview(card, Math.min(5, nextStar)));
   } catch (error) {
     console.warn('[Card Awakening] Unable to preview card ability:', card.id, error);
     return [];
@@ -5796,9 +5797,12 @@ function renderCardFusionPanel(card) {
   panel.className = 'card-fusion-panel card-star-' + star + (star === 5 ? ' card-fusion-max' : '');
   let body = '<div class="cf-heading"><span>CARD AWAKENING</span><span class="cf-rank">' + star + '/5</span></div>';
   body += '<div class="cf-stars" aria-label="' + star + ' of 5 stars">' + stars + '</div>';
-  body += '<div class="cf-bonus"><span>CARD ABILITY</span><strong>+' + Math.round(abilityMultiplier * 100) + '%</strong>' + (star < 5 ? ' <span>→ +' + Math.round(nextAbilityMultiplier * 100) + '%</span>' : '') + '</div>';
+  body += '<div class="cf-bonus"><span>PERMANENT PASSIVE</span><strong>+' + Math.round(abilityMultiplier * 100) + '%</strong>' + (star < 5 ? ' <span>→ +' + Math.round(nextAbilityMultiplier * 100) + '%</span>' : '') + '</div>';
   if (abilityPreview.length) {
     body += '<div class="cf-ability-preview">' + abilityPreview.map(item => '<div><span>' + item.label + '</span><strong>' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>').join('') + '</div>';
+    body += '<div class="cf-next-hint">ALWAYS ACTIVE · CONTRIBUTION FROM THIS CARD\'S STAR RANK</div>';
+  } else {
+    body += '<div class="cf-next-hint">UNIQUE TRIGGER MECHANIC · ACTIVE CARD ONLY</div>';
   }
   if (star < 5) {
     body += '<div class="cf-materials"><div><small>DUPLICATE COPIES</small><strong>' + copies + ' / ' + required + '</strong></div><div><small>ZENY COST</small><strong>' + formatNum(cost) + '</strong></div></div>';
