@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { SPECIAL_AWAKENING_CARDS, getSpecialAwakening, scaleLordOfDebtPositiveEffects } from '../src/cardSpecialAwakening.js';
+assert.deepEqual(SPECIAL_AWAKENING_CARDS, ['hy','dk','bh','os','gb','ld']);
+for (const id of SPECIAL_AWAKENING_CARDS) {
+  assert.ok(getSpecialAwakening(id, 0));
+  assert.ok(getSpecialAwakening(id, 5));
+  assert.equal(getSpecialAwakening(id, 99) && Object.keys(getSpecialAwakening(id, 99)).length > 0, true);
+}
+assert.equal(getSpecialAwakening('hy', 0).breakPerHead, .10);
+assert.equal(getSpecialAwakening('hy', 5).breakPerHead, .15);
+assert.equal(getSpecialAwakening('dk', 5).bossBurstPct, .20);
+assert.equal(getSpecialAwakening('dk', 5).treasureWindowMs, 2700);
+assert.equal(getSpecialAwakening('bh', 5).bloodChainStep, 2);
+assert.equal(getSpecialAwakening('bh', 5).bombCap, 30000);
+assert.equal(getSpecialAwakening('bh', 5).devilTaxMin, .40);
+assert.equal(getSpecialAwakening('bh', 5).devilTaxMax, .60);
+assert.equal(getSpecialAwakening('os', 5).stackZeny, 50);
+assert.equal(getSpecialAwakening('os', 5).judgmentDamageMultiplier, 2.25);
+assert.equal(getSpecialAwakening('os', 5).deathDefySeconds, 20);
+assert.equal(getSpecialAwakening('gb', 5).baseZenyMultiplier, 3.5);
+assert.equal(getSpecialAwakening('gb', 5).rushZenyMultiplier, 10);
+assert.equal(getSpecialAwakening('gb', 5).rushClickZeny, 10);
+assert.equal(getSpecialAwakening('gb', 5).rushCooldownMs > getSpecialAwakening('gb', 5).rushDurationMs, true);
+assert.equal(getSpecialAwakening('ld', 5).contractDurationMs, 9000);
+const debt = {_lod_bossDmg:.6,_lod_zenyBonus:.8,_lod_dmgPenalty:.2,_lod_bossDmgCut:.25,_lod_timerDrain:.3,_lod_corruption:true};
+scaleLordOfDebtPositiveEffects(debt, 1.2);
+assert.equal(debt._lod_bossDmg,.72);
+assert.equal(debt._lod_zenyBonus,.96);
+assert.equal(debt._lod_dmgPenalty,.2);
+assert.equal(debt._lod_bossDmgCut,.25);
+assert.equal(debt._lod_timerDrain,.3);
+assert.equal(debt._lod_corruption,true);
+const game = (await import('node:fs')).readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
+for (const id of SPECIAL_AWAKENING_CARDS) assert.ok(game.includes("getSpecialAwakening('" + id + "'"), 'missing runtime hook: ' + id);
+assert.ok(game.includes('SPECIAL AWAKENING'));
+assert.ok(game.includes('scaleLordOfDebtPositiveEffects(cs'));
+console.log('Special Card Awakening audit passed: six unique mechanics, star caps, risk preservation, UI and runtime hooks.');
