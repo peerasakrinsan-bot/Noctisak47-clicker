@@ -5232,7 +5232,7 @@ function csOnBreakSuccess() {
     const hydraBonus = _hydraAwakening.burstScore;
     score += hydraBonus;
     _cardFx('burst'); // HYDRA BURST payoff + head-pip reset (cosmetic)
-    showBigSplash('HYDRA BURST', 'BREAK EXPLOSION + AK47 FAST 4s', '#44ff88', false);
+    showBigSplash('HYDRA BURST', 'BREAK EXPLOSION + AK47 FAST ' + (_hydraAwakening.burstDurationMs / 1000).toFixed(1) + 's', '#44ff88', false);
   }
   // MAYA PROBLEM: 5s boss dmg window, once per boss
   if(cs.cs_mayaProblem && isBoss) {
@@ -5631,7 +5631,7 @@ function csOnTimeUp() {
   if(cs.cs_osiris && !_csOsirisUsed && (cs._osirisStacks || 0) >= 3) {
     _csOsirisUsed = true;
     timeLeft = getSpecialAwakening('os', getCardStar('os')).deathDefySeconds;
-    showBigSplash('ปฏิเสธความตาย','NOSIRIS — +15 วิ (Soul Stack ถูกล้าง)','#cc88ff',true);
+    showBigSplash('ปฏิเสธความตาย','NOSIRIS — +' + getSpecialAwakening('os', getCardStar('os')).deathDefySeconds + ' วิ (Soul Stack ถูกล้าง)','#cc88ff',true);
     cs._osirisStacks = 0;
     _cardFx('judgment'); // soul-stack expire flourish on death-defy clear (cosmetic)
     return true; // prevent game end
@@ -5792,10 +5792,10 @@ function _getCardSpecialAwakeningPreview(cardId, star) {
   if (!current) return [];
   const next = getSpecialAwakening(cardId, Math.min(5, star + 1)) || current;
   const definitions = {
-    hy: [['BREAK DMG / HEAD',v=>Math.round(v*100)+'%','breakPerHead'],['HYDRA BURST SCORE',v=>Math.round(v).toLocaleString(),'burstScore'],['BURST WINDOW',v=>(v/1000).toFixed(1)+'s','burstDurationMs']],
+    hy: [['BREAK DMG / HEAD',v=>Math.round(v*100)+'%','breakPerHead'],['WEAK POINT / HEAD',v=>Math.round(v*100)+'%','wpPerHead'],['HYDRA BURST SCORE',v=>Math.round(v).toLocaleString(),'burstScore'],['BURST WINDOW',v=>(v/1000).toFixed(1)+'s','burstDurationMs']],
     dk: [['BOSS PLUNDER',v=>Math.round(v*100)+'% MAX HP','bossBurstPct'],['TREASURE WINDOW',v=>(v/1000).toFixed(1)+'s','treasureWindowMs'],['PLUNDER ZENY',v=>'+'+Math.round((v-1)*100)+'%','plunderZenyMultiplier']],
     bh: [['BLOOD MONEY CHAIN',v=>'+'+v.toFixed(1)+'× / chain','bloodChainStep'],['PER-BOMB ZENY CAP',v=>v.toLocaleString(),'bombCap']],
-    os: [['SOUL STACK ZENY',v=>'+'+v+' / stack','stackZeny'],['JUDGMENT DAMAGE',v=>'×'+v.toFixed(2),'judgmentDamageMultiplier'],['JUDGMENT DURATION',v=>(v/1000).toFixed(1)+'s','judgmentDurationMs']],
+    os: [['SOUL STACK ZENY',v=>'+'+v+' / stack','stackZeny'],['JUDGMENT DAMAGE',v=>'×'+v.toFixed(2),'judgmentDamageMultiplier'],['JUDGMENT ZENY',v=>'×'+v.toFixed(2),'judgmentZenyMultiplier'],['JUDGMENT DURATION',v=>(v/1000).toFixed(1)+'s','judgmentDurationMs'],['DEATH DEFY',v=>'+'+v+'s','deathDefySeconds']],
     gb: [['BASE ZENY',v=>'×'+v.toFixed(1),'baseZenyMultiplier'],['GOLD RUSH ZENY',v=>'×'+v.toFixed(1),'rushZenyMultiplier'],['RUSH CLICK BONUS',v=>'+'+v.toFixed(1),'rushClickZeny']],
     ld: [['CONTRACT POWER',v=>'+'+Math.round((v-1)*100)+'%','positiveEffectMultiplier'],['CONTRACT DURATION',v=>(v/1000).toFixed(1)+'s','contractDurationMs'],['DEBT STACK LIMIT',v=>String(v),'maxDebtStacks']]
   };
