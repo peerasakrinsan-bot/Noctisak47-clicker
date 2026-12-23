@@ -921,25 +921,18 @@ function hasStat(id, key) {
 // ASSET PRELOADER
 // ══════════════════════════════════════════
 const ASSETS = {
+  // Only assets needed for the first screen/menu are startup-blocking.
+  // Fight sprites, card art, shop icons and alternate skins load on demand and
+  // are cached by the browser/service worker after first use.
   images: [
-    // backgrounds / title first-screen (default + menu only).
-    // Purchasable arena bgs (one_bg / colosseum_bg) are NOT eagerly preloaded —
-    // they lazily load on-demand when the arena shop opens (_drawArenaPreview) or
-    // the arena is equipped (_applyArenaBg, CSS url), and the SW caches them then.
-    'title_bg.png','default_bg.webp',
-    // default skin — the only skin every player has by default; the currently
-    // EQUIPPED skin (whichever it is) is always freshly preloaded on demand by
-    // initState()/applySkin() regardless of this list, so purchasable skins
-    // (XUANG/JAKKADUN/SORNSIT SPIRIT/etc.) don't need an unconditional eager
-    // preload here — they behave the same as the other purchasable skins already do.
-    'boxer.png','boxer_hit1.png','boxer_hit2.png','boxer_hit3.png','boxer_hit4.png',
-    // game UI critical
-    'ak47.png','noobak47.png','wp5.png','break_core.png','break_barrier.png','weak.webp',
-    'transfer.png','card.png','shop.png','play.png','arena.png','pause.png',
-    'void_main.png','best_main.png',
-    CARD_HIDDEN_IMG,'card_back.png','logo.png',
-    // shop/OCA item art (optional, non-blocking; preload keeps renamed assets warm)
-    ...Object.values(ITEM_IMGS),
+    'title_bg.png',
+    'logo.png',
+    'play.png',
+    'shop.png',
+    'transfer.png',
+    'card.png',
+    'arena.png',
+    'pause.png',
   ],
   audio: [] // audio loaded on-demand via Web Audio API
 };
