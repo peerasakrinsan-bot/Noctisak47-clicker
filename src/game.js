@@ -823,6 +823,12 @@ function computeStableSaveHash(d) {
   const sortedCardRuns = d.cardRuns
     ? Object.keys(d.cardRuns).sort().map(k => k + ':' + d.cardRuns[k]).join(',')
     : '';
+  const sortedCardCopies = d.cardCopies
+    ? Object.keys(d.cardCopies).sort().map(k => k + ':' + d.cardCopies[k]).join(',')
+    : '';
+  const sortedCardStars = d.cardStars
+    ? Object.keys(d.cardStars).sort().map(k => k + ':' + d.cardStars[k]).join(',')
+    : '';
   // Card mastery: only mastery tier per card (the persistent advancement level)
   const sortedMastery = d.cardMastery
     ? Object.keys(d.cardMastery).sort().map(k => {
@@ -868,6 +874,8 @@ function computeStableSaveHash(d) {
     sortedItems,
     sortedOca,
     sortedCardRuns,
+    sortedCardCopies,
+    sortedCardStars,
     sortedMastery,
     dqKey,
     dqStreak,
@@ -5745,13 +5753,15 @@ function renderCardFusionPanel(card) {
   if (star < 5) {
     body += '<div class="cf-materials"><div><small>DUPLICATE COPIES</small><strong>' + copies + ' / ' + required + '</strong></div><div><small>ZENY COST</small><strong>' + formatNum(cost) + '</strong></div></div>';
     let buttonText = canUpgrade ? 'AWAKEN TO ' + (star + 1) + ' ★' : copies < required ? 'NEED ' + (required - copies) + ' MORE COPY' : 'NOT ENOUGH ZENY';
-    body += '<button class="cf-upgrade-btn" type="button" onclick="upgradeCardStar(\\'' + card.id + '\\')" ' + (canUpgrade ? '' : 'disabled') + '>' + buttonText + '</button>';
+    body += '<button class="cf-upgrade-btn" type="button" data-card-upgrade="' + card.id + '" ' + (canUpgrade ? '' : 'disabled') + '>' + buttonText + '</button>';
     body += '<div class="cf-next-hint">NEXT: ' + nextNames[star] + '</div>';
   } else {
     body += '<div class="cf-max-title">✦ PRISMATIC AWAKENED ✦</div>';
     body += '<div class="cf-max-copy">Additional duplicates convert to ' + formatNum(getMaxStarDuplicateZeny(card.rarity)) + ' Zeny each.</div>';
   }
   panel.innerHTML = body;
+  const upgradeButton = panel.querySelector('[data-card-upgrade]');
+  if (upgradeButton) upgradeButton.addEventListener('click', () => upgradeCardStar(card.id));
 }
 function _cardFusionRefreshUI(cardId) {
   const card = CARD_POOL.find(item => item.id === cardId);
