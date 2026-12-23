@@ -7508,3 +7508,54 @@ body.low-vfx .card-star-5 .cc-star-badge,body.low-vfx #cardModalContent.card-sta
 @keyframes cf-ascendant{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
 @media(prefers-reduced-motion:reduce){#cardModalContent.card-star-3 .card-detail-frame-glow,#cardModalContent.card-star-4 .card-detail-frame-glow,#cardModalContent.card-star-5 #cardModalImg,#cardModalContent.card-star-5 .card-detail-frame::after{animation:none!important}}
 body.low-vfx #cardModalContent.card-star-3 .card-detail-frame-glow,body.low-vfx #cardModalContent.card-star-4 .card-detail-frame-glow,body.low-vfx #cardModalContent.card-star-5 #cardModalImg,body.low-vfx #cardModalContent.card-star-5 .card-detail-frame::after{animation:none!important}
+
+
+/* Card Album layout refresh — retain the existing NOCTISAK47 theme. */
+#cardCollectionScreen { align-items:stretch; padding:clamp(10px,2vw,22px); gap:12px; box-sizing:border-box; }
+#cardCollectionScreen .shop-header,#ocaTicketSection { width:100%; max-width:1180px; margin-left:auto; margin-right:auto; }
+.card-album-toolbar { width:100%; max-width:1180px; margin:0 auto; display:flex; flex-direction:column; gap:12px; padding:14px; box-sizing:border-box; border:1px solid rgba(255,255,255,.16); border-radius:12px; background:rgba(8,10,18,.78); backdrop-filter:blur(10px); }
+.card-album-progress { display:flex; flex-direction:column; gap:7px; }
+.card-album-progress-copy { display:flex; justify-content:space-between; gap:12px; color:var(--ui-text,#fff); font-size:13px; }
+.card-album-progress-copy strong { letter-spacing:1.2px; }
+.card-album-progress-track { height:8px; overflow:hidden; border-radius:99px; background:rgba(255,255,255,.14); }
+.card-album-progress-track span { display:block; width:0; height:100%; border-radius:inherit; background:var(--ui-accent,#ff2233); transition:width .25s ease; }
+.card-album-stats { color:var(--ui-muted,#b8b8c4); font-size:11px; letter-spacing:.5px; }
+.card-album-controls { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+.card-album-filter-tabs { display:flex; gap:6px; flex-wrap:wrap; }
+.card-album-filter-tabs button,#cardCollectionRarity,.card-album-search { min-height:36px; border:1px solid rgba(255,255,255,.2); border-radius:8px; background:rgba(255,255,255,.06); color:inherit; }
+.card-album-filter-tabs button { padding:0 12px; font:600 11px 'Oswald',sans-serif; letter-spacing:.7px; cursor:pointer; }
+.card-album-filter-tabs button.is-active { border-color:var(--ui-accent,#ff2233); background:rgba(255,34,51,.14); color:#fff; }
+.card-album-search { display:flex; align-items:center; gap:7px; padding:0 10px; flex:1 1 180px; }
+.card-album-search span { font-size:20px; opacity:.7; }
+.card-album-search input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:inherit; font:12px 'Sarabun',sans-serif; }
+#cardCollectionRarity { padding:0 10px; font:600 11px 'Oswald',sans-serif; }
+#cardCollectionGrid { width:100%; max-width:1180px; margin:0 auto; padding:4px 0 24px; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:12px; align-content:start; }
+.cc-card { aspect-ratio:3/4; border-radius:9px; overflow:hidden; }
+.cc-card-meta { position:absolute; z-index:8; left:0; right:0; bottom:0; display:flex; flex-direction:column; gap:2px; padding:20px 6px 6px; background:linear-gradient(transparent,rgba(0,0,0,.9)); color:#fff; text-align:left; pointer-events:none; }
+.cc-card-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:600 11px 'Sarabun',sans-serif; }
+.cc-card-progress { color:rgba(255,255,255,.78); font:10px 'Sarabun',sans-serif; }
+.cc-card.fusion-ready { outline:2px solid var(--ui-accent,#ff2233); outline-offset:1px; }
+#cardModalContent.card-detail-vfx { display:grid; grid-template-columns:minmax(150px,min(32%,230px)) minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto auto; grid-template-areas:"art name" "art tier" "art desc" "art fusion" "art close"; align-items:start; justify-items:stretch; column-gap:18px; row-gap:8px; width:min(900px,94vw); max-width:900px; padding:clamp(14px,2vw,24px); overflow:visible; box-sizing:border-box; background:var(--panel-bg,rgba(10,12,20,.97)); border-radius:14px; }
+#cardModalContent.card-detail-vfx #cardDetailFrame { grid-area:art; width:100%; max-width:none; align-self:center; }
+#cardModalContent.card-detail-vfx #cardModalName { grid-area:name; text-align:left; font-size:clamp(18px,2vw,25px); letter-spacing:1px; }
+#cardModalContent.card-detail-vfx #cardModalTier { grid-area:tier; text-align:left; }
+#cardModalContent.card-detail-vfx #cardModalDescWrap { grid-area:desc; width:100%; min-height:90px; }
+#cardModalContent.card-detail-vfx #cardModalDescScroll { max-height:min(34dvh,300px); align-items:flex-start; padding:8px 0; }
+#cardModalContent.card-detail-vfx #cardModalEffect,#cardModalContent.card-detail-vfx #cardModalTradeoff { text-align:left; width:100%; }
+#cardModalContent.card-detail-vfx #cardFusionPanel { grid-area:fusion; width:100%; min-width:0; }
+#cardModalContent.card-detail-vfx > .back-btn { grid-area:close; justify-self:end; margin-top:2px !important; }
+@media(max-width:620px) {
+ #cardCollectionScreen { padding:8px; gap:9px; } .card-album-toolbar { padding:10px; gap:9px; }
+ .card-album-controls { align-items:stretch; } .card-album-filter-tabs { width:100%; overflow-x:auto; flex-wrap:nowrap; padding-bottom:2px; }
+ .card-album-filter-tabs button { flex:0 0 auto; padding:0 10px; } .card-album-search,#cardCollectionRarity { flex:1 1 100%; }
+ #cardCollectionGrid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .cc-card-name { font-size:10px; }
+ #cardModalContent.card-detail-vfx { display:flex; flex-direction:column; align-items:center; gap:7px; width:min(460px,94vw); max-width:460px; max-height:92dvh; overflow-y:auto; padding:12px; }
+ #cardModalContent.card-detail-vfx #cardDetailFrame { width:min(42vw,170px); max-width:170px; flex:0 0 auto; }
+ #cardModalContent.card-detail-vfx #cardModalName,#cardModalContent.card-detail-vfx #cardModalTier { text-align:center; }
+ #cardModalContent.card-detail-vfx #cardModalDescWrap { min-height:0; width:100%; }
+ #cardModalContent.card-detail-vfx #cardModalDescScroll { max-height:22dvh; padding:6px 8px; }
+ #cardModalContent.card-detail-vfx #cardModalEffect,#cardModalContent.card-detail-vfx #cardModalTradeoff { text-align:left; }
+ #cardModalContent.card-detail-vfx #cardFusionPanel { width:100%; } #cardModalContent.card-detail-vfx > .back-btn { align-self:center; }
+}
+@media(max-width:360px) { #cardCollectionGrid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(prefers-reduced-motion:reduce) { .card-album-progress-track span { transition:none; } }
