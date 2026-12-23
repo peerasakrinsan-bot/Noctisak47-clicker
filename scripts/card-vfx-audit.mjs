@@ -167,17 +167,14 @@ if (!badAffects) ok('every card targets a known gameplay element (affects)');
 if (!badStack)   ok('every stack-card binds gain to a real on-context');
 
 // ── 3d) every advertised VFX context must be connected to a real game hook ────
-const escapeRe = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\if (!badTheme)   ok('every card has a known theme');
-if (!badAffects) ok('every card targets a known gameplay element (affects)');
-if (!badStack)   ok('every stack-card binds gain to a real on-context');');
 let unwiredContexts = 0;
 for (const [id, entry] of Object.entries(VFX_MAP)) {
   for (const context of Object.keys(entry.on || {})) {
-    const c = escapeRe(context);
-    const genericHook = new RegExp(`_cardFx\\(\\s*['"]${c}['"]`).test(src);
-    const cardHook = new RegExp(`CardVFX\\.trigger\\(\\s*['"]${escapeRe(id)}['"]\\s*,\\s*['"]${c}['"]`).test(src);
+    const genericHook = src.includes("_cardFx('" + context + "'") || src.includes('_cardFx("' + context + '"');
+    const cardHook = src.includes("CardVFX.trigger('" + id + "', '" + context + "'")
+      || src.includes('CardVFX.trigger("' + id + '", "' + context + '"');
     if (!genericHook && !cardHook) {
-      bad(`card "${id}" advertises context "${context}" but game.js never triggers it`);
+      bad('card "' + id + '" advertises context "' + context + '" but game.js never triggers it');
       unwiredContexts++;
     }
   }
