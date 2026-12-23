@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { CARD_FUSION, normalizeCardFusionState, getCardStarBonus, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from '../src/cardFusion.js';
 
 assert.equal(CARD_FUSION.maxStars, 5);
-assert.deepEqual(CARD_FUSION.duplicateRequirements, [5,10,20,35,60]);
+assert.deepEqual(CARD_FUSION.duplicateRequirements, [5,10,15,20,30]);
 assert.deepEqual(CARD_FUSION.starBonusPct, [0,.05,.15,.25,.375,.50]);
 for (let star=1; star<=5; star++) {
   assert.ok(getCardFusionRequirement(star)>0);
