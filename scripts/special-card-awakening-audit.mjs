@@ -7,10 +7,10 @@ for (const id of SPECIAL_AWAKENING_CARDS) {
   assert.equal(getSpecialAwakening(id, 99) && Object.keys(getSpecialAwakening(id, 99)).length > 0, true);
 }
 assert.equal(getSpecialAwakening('hy', 0).breakPerHead, .10);
-assert.equal(getSpecialAwakening('hy', 5).breakPerHead, .15);
-assert.equal(getSpecialAwakening('dk', 5).bossBurstPct, .20);
+assert.ok(Math.abs(getSpecialAwakening('hy', 5).breakPerHead - .15) < 1e-9);
+assert.ok(Math.abs(getSpecialAwakening('dk', 5).bossBurstPct - .20) < 1e-9);
 assert.equal(getSpecialAwakening('dk', 5).treasureWindowMs, 2700);
-assert.equal(getSpecialAwakening('bh', 5).bloodChainStep, 2);
+assert.ok(Math.abs(getSpecialAwakening('bh', 5).bloodChainStep - 2) < 1e-9);
 assert.equal(getSpecialAwakening('bh', 5).bombCap, 30000);
 assert.equal(getSpecialAwakening('bh', 5).devilTaxMin, .40);
 assert.equal(getSpecialAwakening('bh', 5).devilTaxMax, .60);
