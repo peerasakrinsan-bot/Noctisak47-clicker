@@ -5,8 +5,8 @@ export const CARD_FUSION = Object.freeze({
   duplicateRequirements: Object.freeze([5, 10, 15, 20, 30]),
   // Base Zeny cost for each next star, before rarity multiplier.
   zenyCosts: Object.freeze([2500, 7000, 18000, 45000, 100000]),
-  // Cumulative universal tap-damage bonus at each star.
-  starBonusPct: Object.freeze([0, 0.05, 0.15, 0.25, 0.375, 0.50]),
+  // Cumulative card-specific ability scaling at each star (not global tap damage).
+  abilityBonusPct: Object.freeze([0, 0.05, 0.15, 0.25, 0.375, 0.50]),
   rarityCostMultiplier: Object.freeze({ standard: 1, premium: 1.5, elite: 2.5, mythic: 4 }),
   maxStarDuplicateZeny: Object.freeze({ standard: 100, premium: 800, elite: 3000, mythic: 10000 }),
 });
@@ -24,9 +24,9 @@ export function normalizeCardFusionState(save, validCardIds) {
   return save;
 }
 
-export function getCardStarBonus(star) {
+export function getCardStarAbilityBonus(star) {
   const rank = Math.max(0, Math.min(CARD_FUSION.maxStars, Math.floor(Number(star) || 0)));
-  return CARD_FUSION.starBonusPct[rank];
+  return CARD_FUSION.abilityBonusPct[rank];
 }
 
 export function getCardFusionCost(nextStar, rarity = 'standard') {
@@ -45,4 +45,30 @@ export function getCardFusionRequirement(nextStar) {
 
 export function getMaxStarDuplicateZeny(rarity) {
   return CARD_FUSION.maxStarDuplicateZeny[rarity] || CARD_FUSION.maxStarDuplicateZeny.standard;
+}
+
+
+const CARD_ABILITY_SCALABLE_KEYS = Object.freeze([
+  'cs_coinPct', 'cs_comboMilestoneCoin', 'cs_critDmgBonus',
+  'cs_comboDecaySlow', 'cs_comboNoReset', 'cs_enemyHpReduce',
+  'cs_extraTime', 'cs_dmgBonus', 'cs_critOdCharge', 'cs_combo20Dmg',
+  'cs_odCoinBonus', 'cs_critChanceBonus', 'cs_odChargeBonus',
+  'cs_koOdCharge', 'cs_breakDuration', 'cs_breakPower',
+  'cs_ak47DuplicateChance', 'cs_bossDmgBonus', 'cs_bossCoinPct',
+  'cs_wpDuration', 'cs_odTimerOnClick'
+]);
+
+// Scale only positive numeric card benefits. Boolean mechanics remain unchanged,
+// while negative values used as trade-offs are deliberately never amplified.
+export function applyCardStarAbilityBonus(state, star) {
+  if (!state || typeof state !== 'object') return state;
+  const multiplier = 1 + getCardStarAbilityBonus(star);
+  if (multiplier === 1) return state;
+  for (const key of CARD_ABILITY_SCALABLE_KEYS) {
+    const value = state[key];
+    if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+      state[key] = value * multiplier;
+    }
+  }
+  return state;
 }
