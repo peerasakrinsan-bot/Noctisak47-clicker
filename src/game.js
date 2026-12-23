@@ -5773,8 +5773,8 @@ function _getCardStarAbilityPreview(card, star, nextStar) {
   const fmt = (value, type) => type === 'percent'
     ? (value * 100).toFixed(2).replace(/\.?0+$/, '') + '%'
     : type === 'seconds'
-      ? '+' + value.toFixed(2).replace(/\\.?0+$/, '') + 's'
-      : '+' + value.toFixed(2).replace(/\\.?0+$/, '');
+      ? '+' + value.toFixed(2).replace(/\.?0+$/, '') + 's'
+      : '+' + value.toFixed(2).replace(/\.?0+$/, '');
   return Object.keys(labels).filter(key => typeof base[key] === 'number' && base[key] > 0 && current[key] !== next[key])
     .map(key => ({ label: labels[key][0], current: fmt(current[key], labels[key][1]), next: fmt(next[key], labels[key][1]) }))
     .slice(0, 3);
