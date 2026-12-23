@@ -2658,7 +2658,7 @@ const CARD_POOL = [
     apply(s){ s.cs_turtleShogun = true; }
   },
   { id:'dk',      name:'DRAKE CARD',         img:'cards/drake.png',       rarity:'elite',
-    effect:'ทุก 3 AK47: <strong>X MARKS THE SPOT</strong><br><br>จุดอ่อน “สมบัติ” สีทองโผล่ในชุดถัดไป (หน้าต่าง ~2.2 วิ)<br>แตะทัน → <strong>DRAKE PLUNDER</strong>:<br>• เบิร์สต์ดาเมจก้อนใหญ่<br>• ปล้น Zeny ก้อนโต (ตาม Combo)<br>• OD <strong>+12%</strong><br><br>พลาดหน้าต่าง = สมบัติหลุดมือ (ไม่มีโทษ)', tradeoff:null,
+    effect:'OCA Drop Chance <strong>+15%</strong><br>ทุก 3 AK47: <strong>X MARKS THE SPOT</strong><br><br>จุดอ่อน “สมบัติ” สีทองโผล่ในชุดถัดไป (หน้าต่าง ~2.2 วิ)<br>แตะทัน → <strong>DRAKE PLUNDER</strong>:<br>• เบิร์สต์ดาเมจก้อนใหญ่<br>• ปล้น Zeny ก้อนโต (ตาม Combo)<br>• OD <strong>+12%</strong><br><br>พลาดหน้าต่าง = สมบัติหลุดมือ (ไม่มีโทษ)', tradeoff:null,
     shortDescription:'ทุก 3 AK47 → จุดอ่อนสมบัติทองโผล่\nแตะทันปล้น DRAKE PLUNDER (เบิร์สต์ + Zeny ก้อนโต)',
     fullDescription:'[X MARKS THE SPOT]\nเก็บ AK47 ครบ 3 ชุด → จุดอ่อน “สมบัติ” สีทองจะโผล่ในชุดถัดไป (หน้าต่าง ~2.2 วิ — โจรสลัดรอจังหวะปล้นครั้งใหญ่)\n\n[DRAKE PLUNDER] แตะจุดสมบัติทันเวลา:\n• เบิร์สต์ดาเมจก้อนใหญ่ใส่ศัตรู\n• ปล้น Zeny ก้อนโต (มากขึ้นตาม Combo)\n• OD +12%\n\nพลาดหน้าต่าง = สมบัติหลุดมือ (ไม่มีโทษ) ต้องสะสม AK47 ใหม่อีก 3 ชุด',
     balanceNote:'REWORK - ลบ HP threshold เดิม (เด้งทุกไฟต์) เปลี่ยนเป็นโอกาสปล้นครั้งใหญ่ทุก 3 AK47',
@@ -2710,7 +2710,7 @@ const CARD_POOL = [
   },
   { id:'gb',  name:'GOLDEN BRUH CARD',    img:'cards/golden_bruh.png',  rarity:'mythic',
     shortDescription:'คอมโบเร่ง Zeny และปลด GOLD RUSH เมื่อ Max Combo\n[GOLD RUSH ไม่ซ้อนกันได้]',
-    effect:'คลิก = Combo <strong>+1</strong><br>Zeny <strong>×3</strong><br>Max Combo (47): <strong>GOLD RUSH</strong> 12 วิ<br>Zeny ×9 & คลิก = +8 Zeny<br>Cooldown <strong>14 วิ</strong>', tradeoff:'OD ชาร์จไม่ได้',
+    effect:'คลิก = Combo <strong>+1</strong><br>Zeny <strong>×3</strong><br>OCA Drop Chance <strong>+12%</strong><br>Max Combo (47): <strong>GOLD RUSH</strong> 12 วิ<br>Zeny ×9 & คลิก = +8 Zeny<br>Cooldown <strong>14 วิ</strong>', tradeoff:'OD ชาร์จไม่ได้',
     fullDescription:'[PASSIVE]\nทุกคลิก: Combo +1\nZeny ×3\n\n[GOLD RUSH]\nเมื่อ Combo เต็ม (47)\nเปิด 12 วิ (CD 14 วิ)\n\n• Zeny ×9\n• คลิก = Zeny +8\n\n(Gold Rush ใหม่จะไม่ทับ Rush ที่ยังเปิดอยู่)',
     balanceNote:'FIXED - CD 14s > Duration 12s ป้องกัน Rush chain loop ที่เคยเกิดได้',
     apply(s){ s.cs_goldenbug = true; s.cs_ocaDropBonus=(s.cs_ocaDropBonus||0)+0.12; }
@@ -2732,7 +2732,7 @@ const CARD_POOL = [
 
   // ── COMMON ใหม่ ──
   { id:'dr',      name:'DRIPZ CARD',         img:'cards/dripz.png',       rarity:'standard',
-    effect:'Zeny <strong>+8%</strong> & Crit <strong>+5%</strong>', tradeoff:null,
+    effect:'Zeny <strong>+8%</strong> & Crit <strong>+5%</strong> & OCA Drop Chance <strong>+5%</strong>', tradeoff:null,
     shortDescription:'Zeny +8% & Crit +5% ตลอดรอบ',
     fullDescription:'[PASSIVE]\nZeny +8%\nCrit +5%\n(ใช้ตลอดรอบ)',
     balanceNote:'OK - ค่าเหมาะสมกับ Standard แก้ไขเฉพาะ description',
@@ -2746,7 +2746,7 @@ const CARD_POOL = [
     apply(s){ s.cs_comboDecaySlow=(s.cs_comboDecaySlow||0)+0.20; s.cs_comboMilestoneCoin=(s.cs_comboMilestoneCoin||0)+6; }
   },
   { id:'ro',     name:'BROCKER CARD',         img:'cards/brocker.png',      rarity:'standard',
-    effect:'ทุก 10 Combo: Zeny <strong>+10</strong>', tradeoff:null,
+    effect:'ทุก 10 Combo: Zeny <strong>+10</strong> & OCA Drop Chance <strong>+5%</strong>', tradeoff:null,
     shortDescription:'ทุก 10 Combo ได้ Zeny +10',
     fullDescription:'[PASSIVE]\nทุกครั้งที่ Combo เป็นทวีคูณ 10:\nZeny +10',
     balanceNote:'OK - ค่าเหมาะสมกับ Standard แก้ไขเฉพาะ description',
@@ -2832,7 +2832,7 @@ const CARD_POOL = [
     apply(s){ s.cs_elderWillow = true; }
   },
   { id:'si',      name:'STONK CARD',          img:'cards/stonk.png',       rarity:'premium',
-    effect:'DMG <strong>+8%</strong> | BREAK: DMG <strong>+20%</strong> เพิ่ม', tradeoff:'Combo decay เร็วขึ้น <strong>20%</strong>',
+    effect:'DMG <strong>+8%</strong> | BREAK: DMG <strong>+20%</strong> เพิ่ม | OCA Drop Chance <strong>+8%</strong>', tradeoff:'Combo decay เร็วขึ้น <strong>20%</strong>',
     shortDescription:'DMG +8% & ระหว่าง BREAK: DMG +20%\n[TRADE-OFF: Combo ร่วงเร็วขึ้น 20%]',
     fullDescription:'[PASSIVE]\nDMG +8%\n\n[ระหว่าง BREAK]\nDMG +20% เพิ่ม',
     balanceNote:'OK - ค่าเหมาะสมกับ Premium แก้ไขเฉพาะ description',
@@ -2927,7 +2927,7 @@ const CARD_POOL = [
     apply(s){ s.cs_odChargeBonus = (s.cs_odChargeBonus||0) + 0.07; }
   },
   { id:'ms',  name:'MASTER BLING CARD',     img:'cards/master_bling.png',   rarity:'standard',
-    effect:'ทุก 10 Combo: Zeny <strong>+15</strong> & เวลา <strong>+0.3 วิ</strong> (สูงสุด +3 วิ)', tradeoff:null,
+    effect:'OCA Drop Chance <strong>+5%</strong> & ทุก 10 Combo: Zeny <strong>+15</strong> & เวลา <strong>+0.3 วิ</strong> (สูงสุด +3 วิ)', tradeoff:null,
     shortDescription:'เอฟเฟกต์ตามการ์ดนี้ (เวอร์ชันย่อ)',
     fullDescription:'รายละเอียดเอฟเฟกต์ตามการ์ดนี้แบบเต็ม ใช้งานตามเงื่อนไขที่ระบุในเอฟเฟกต์',
     balanceNote:'REBALANCE - ปรับให้มีเพดานความแรงและลดจุดเสี่ยง abuse',
@@ -2971,7 +2971,7 @@ const CARD_POOL = [
     apply(s){ s.cs_vitata = true; s.cs_dmgBonus=(s.cs_dmgBonus||0)-0.05; }
   },
   { id:'al',  name:'ALLEYGATOR CARD',     img:'cards/alleygator.png',   rarity:'premium',
-    effect:'ทุก 6 KO: Zeny <strong>+1.5%</strong> Stack (สูงสุด +15%) & BREAK: KO นับเร็ว <strong>×2</strong>', tradeoff:null,
+    effect:'OCA Drop Chance <strong>+10%</strong> & ทุก 6 KO: Zeny <strong>+1.5%</strong> Stack (สูงสุด +15%) & BREAK: KO นับเร็ว <strong>×2</strong>', tradeoff:null,
     shortDescription:'เอฟเฟกต์ตามการ์ดนี้ (เวอร์ชันย่อ)',
     fullDescription:'รายละเอียดเอฟเฟกต์ตามการ์ดนี้แบบเต็ม ใช้งานตามเงื่อนไขที่ระบุในเอฟเฟกต์',
     balanceNote:'REBALANCE - ปรับให้มีเพดานความแรงและลดจุดเสี่ยง abuse',
@@ -3117,7 +3117,7 @@ const CARD_POOL = [
 
   // ── PREMIUM NEW (v2) ──
   { id:'als', name:'A-LIST CARD',          img:'cards/alist_card.png',          rarity:'premium',
-    effect:'Boss KO: Zeny <strong>+12%</strong> | BREAK: <strong>Sponsor Rush</strong> 5 วิ (Zeny +25%)', tradeoff:'Cooldown 20 วิ',
+    effect:'OCA Drop Chance <strong>+8%</strong> | Boss KO: Zeny <strong>+12%</strong> | BREAK: <strong>Sponsor Rush</strong> 5 วิ (Zeny +25%)', tradeoff:'Cooldown 20 วิ',
     shortDescription:'Boss KO: Zeny +12%\nBREAK: Sponsor Rush 5 วิ (Zeny +25%) [CD 20 วิ]',
     fullDescription:'[Boss KO]\nZeny +12%\n\n[BREAK สำเร็จ]\nเปิด Sponsor Rush 5 วิ\nZeny +25%\n\n[Cooldown]\n20 วิ ระหว่าง Sponsor Rush',
     balanceNote:'OK - ค่าเหมาะสมกับ Premium แก้ไขเฉพาะ description',
@@ -3184,7 +3184,7 @@ const CARD_POOL = [
   },
   { id:'dsk', name:'DARK STAKE LORD CARD', img:'cards/dark_stake_lord_card.png', rarity:'mythic',
     shortDescription:'BREAK ลุ้น Jackpot เพิ่ม Zeny และ OCA chance',
-    effect:'BREAK:<br>Jackpot <strong>15%</strong><br><br>พลาด:<br>Jackpot +10%<br>(สูงสุด 75%)<br><br>Jackpot:<br>Zeny ×2.5<br>OCA chance ×10<br><br>ได้รับแล้ว reset กลับ 15%', tradeoff:'Zeny <strong>-10%</strong>',
+    effect:'OCA Drop Chance <strong>+10%</strong><br>BREAK:<br>Jackpot <strong>15%</strong><br><br>พลาด:<br>Jackpot +10%<br>(สูงสุด 75%)<br><br>Jackpot:<br>Zeny ×2.5<br>OCA chance ×10<br><br>ได้รับแล้ว reset กลับ 15%', tradeoff:'Zeny <strong>-10%</strong>',
     fullDescription:'[BREAK สำเร็จ]\nสุ่ม JACKPOT (เริ่ม 15%)\n\nพลาด: โอกาส +10% สะสม (สูงสุด 75%)\n\n[JACKPOT]\n• Zeny ×2.5\n• OCA chance ×10\n• Reset กลับ 15%',
     balanceNote:'REBALANCE - ปรับให้มีเพดานความแรงและลดจุดเสี่ยง abuse',
     apply(s){ s.cs_darkStakeLord=true; s.cs_ocaDropBonus=(s.cs_ocaDropBonus||0)+0.10; }
