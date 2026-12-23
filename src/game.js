@@ -2662,7 +2662,7 @@ const CARD_POOL = [
     shortDescription:'ทุก 3 AK47 → จุดอ่อนสมบัติทองโผล่\nแตะทันปล้น DRAKE PLUNDER (เบิร์สต์ + Zeny ก้อนโต)',
     fullDescription:'[X MARKS THE SPOT]\nเก็บ AK47 ครบ 3 ชุด → จุดอ่อน “สมบัติ” สีทองจะโผล่ในชุดถัดไป (หน้าต่าง ~2.2 วิ — โจรสลัดรอจังหวะปล้นครั้งใหญ่)\n\n[DRAKE PLUNDER] แตะจุดสมบัติทันเวลา:\n• เบิร์สต์ดาเมจก้อนใหญ่ใส่ศัตรู\n• ปล้น Zeny ก้อนโต (มากขึ้นตาม Combo)\n• OD +12%\n\nพลาดหน้าต่าง = สมบัติหลุดมือ (ไม่มีโทษ) ต้องสะสม AK47 ใหม่อีก 3 ชุด',
     balanceNote:'REWORK - ลบ HP threshold เดิม (เด้งทุกไฟต์) เปลี่ยนเป็นโอกาสปล้นครั้งใหญ่ทุก 3 AK47',
-    apply(s){ s.cs_drakeTreasure = true; }
+    apply(s){ s.cs_drakeTreasure = true; s.cs_ocaDropBonus=(s.cs_ocaDropBonus||0)+0.15; }
   },
   { id:'ak',name:'ABYSMELL KNIGHT CARD', img:'cards/abysmell_knight.png', rarity:'elite',
     shortDescription:'คอมโบ 30+ เปิด EXECUTION READY 5 วิ\nต้องคุมคอมโบเพื่อจบงานบอส',
@@ -2713,7 +2713,7 @@ const CARD_POOL = [
     effect:'คลิก = Combo <strong>+1</strong><br>Zeny <strong>×3</strong><br>Max Combo (47): <strong>GOLD RUSH</strong> 12 วิ<br>Zeny ×9 & คลิก = +8 Zeny<br>Cooldown <strong>14 วิ</strong>', tradeoff:'OD ชาร์จไม่ได้',
     fullDescription:'[PASSIVE]\nทุกคลิก: Combo +1\nZeny ×3\n\n[GOLD RUSH]\nเมื่อ Combo เต็ม (47)\nเปิด 12 วิ (CD 14 วิ)\n\n• Zeny ×9\n• คลิก = Zeny +8\n\n(Gold Rush ใหม่จะไม่ทับ Rush ที่ยังเปิดอยู่)',
     balanceNote:'FIXED - CD 14s > Duration 12s ป้องกัน Rush chain loop ที่เคยเกิดได้',
-    apply(s){ s.cs_goldenbug = true; }
+    apply(s){ s.cs_goldenbug = true; s.cs_ocaDropBonus=(s.cs_ocaDropBonus||0)+0.12; }
   },
   { id:'oh',    name:'COKE ZERO CARD',      img:'cards/coke_zero.png',    rarity:'mythic',
     shortDescription:'เร่ง OD charge ×4 และสะสม Stack DMG จากการใช้ OD',
@@ -2736,7 +2736,7 @@ const CARD_POOL = [
     shortDescription:'Zeny +8% & Crit +5% ตลอดรอบ',
     fullDescription:'[PASSIVE]\nZeny +8%\nCrit +5%\n(ใช้ตลอดรอบ)',
     balanceNote:'OK - ค่าเหมาะสมกับ Standard แก้ไขเฉพาะ description',
-    apply(s){ s.cs_coinPct=(s.cs_coinPct||0)+0.08; s.cs_critChanceBonus=(s.cs_critChanceBonus||0)+0.05; }
+    apply(s){ s.cs_coinPct=(s.cs_coinPct||0)+0.08; s.cs_critChanceBonus=(s.cs_critChanceBonus||0)+0.05; s.cs_ocaDropBonus=(s.cs_ocaDropBonus||0)+0.05; }
   },
   { id:'st',    name:'STAYNOR CARD',        img:'cards/staynor.png',     rarity:'standard',
     effect:'Combo decay ช้าลง <strong>20%</strong> & ทุก 10 Combo: Zeny <strong>+6</strong>', tradeoff:null,
@@ -2750,7 +2750,7 @@ const CARD_POOL = [
     shortDescription:'ทุก 10 Combo ได้ Zeny +10',
     fullDescription:'[PASSIVE]\nทุกครั้งที่ Combo เป็นทวีคูณ 10:\nZeny +10',
     balanceNote:'OK - ค่าเหมาะสมกับ Standard แก้ไขเฉพาะ description',
-    apply(s){ s.cs_comboMilestoneCoin = (s.cs_comboMilestoneCoin||0) + 10; }
+    apply(s){ s.cs_comboMilestoneCoin = (s.cs_comboMilestoneCoin||0) + 10; s.cs_ocaDropBonus=(s.cs_ocaDropBonus||0)+0.05; }
   },
   { id:'ca',    name:'CARAMEME CARD',        img:'cards/carameme.png',     rarity:'standard',
     effect:'HP ศัตรู เริ่มต้น <strong>-10%</strong> & เวลา <strong>+1 วิ</strong>', tradeoff:null,
@@ -2836,7 +2836,7 @@ const CARD_POOL = [
     shortDescription:'DMG +8% & ระหว่าง BREAK: DMG +20%\n[TRADE-OFF: Combo ร่วงเร็วขึ้น 20%]',
     fullDescription:'[PASSIVE]\nDMG +8%\n\n[ระหว่าง BREAK]\nDMG +20% เพิ่ม',
     balanceNote:'OK - ค่าเหมาะสมกับ Premium แก้ไขเฉพาะ description',
-    apply(s){ s.cs_dmgBonus=(s.cs_dmgBonus||0)+0.08; s.cs_comboDecayFast=(s.cs_comboDecayFast||0)+0.20; s.cs_stonkBreak=true; }
+    apply(s){ s.cs_dmgBonus=(s.cs_dmgBonus||0)+0.08; s.cs_comboDecayFast=(s.cs_comboDecayFast||0)+0.20; s.cs_stonkBreak=true; s.cs_ocaDropBonus=(s.cs_ocaDropBonus||0)+0.08; }
   },
   { id:'nm',  name:'NIGHTMAYOR CARD',      img:'cards/nightmayor.png',   rarity:'premium',
     effect:'KO: OD charge <strong>+3%</strong>', tradeoff:null,
@@ -2931,7 +2931,7 @@ const CARD_POOL = [
     shortDescription:'เอฟเฟกต์ตามการ์ดนี้ (เวอร์ชันย่อ)',
     fullDescription:'รายละเอียดเอฟเฟกต์ตามการ์ดนี้แบบเต็ม ใช้งานตามเงื่อนไขที่ระบุในเอฟเฟกต์',
     balanceNote:'REBALANCE - ปรับให้มีเพดานความแรงและลดจุดเสี่ยง abuse',
-    apply(s){ s.cs_comboMilestoneCoin=(s.cs_comboMilestoneCoin||0)+15; s.cs_comboTimeBonus=true; }
+    apply(s){ s.cs_comboMilestoneCoin=(s.cs_comboMilestoneCoin||0)+15; s.cs_comboTimeBonus=true; s.cs_ocaDropBonus=(s.cs_ocaDropBonus||0)+0.05; }
   },
 
   // ── PREMIUM ใหม่ ──
@@ -2975,7 +2975,7 @@ const CARD_POOL = [
     shortDescription:'เอฟเฟกต์ตามการ์ดนี้ (เวอร์ชันย่อ)',
     fullDescription:'รายละเอียดเอฟเฟกต์ตามการ์ดนี้แบบเต็ม ใช้งานตามเงื่อนไขที่ระบุในเอฟเฟกต์',
     balanceNote:'REBALANCE - ปรับให้มีเพดานความแรงและลดจุดเสี่ยง abuse',
-    apply(s){ s.cs_alligator = true; }
+    apply(s){ s.cs_alligator = true; s.cs_ocaDropBonus=(s.cs_ocaDropBonus||0)+0.10; }
   },
   { id:'ss',name:'SOLDIER SKELLYTON CARD', img:'cards/soldier_skellyton.png', rarity:'premium',
     effect:'Crit DMG <strong>+25%</strong> & Crit <strong>+4%</strong> & AK47: Crit <strong>+10%</strong> 5 วิ', tradeoff:null,
@@ -3121,7 +3121,7 @@ const CARD_POOL = [
     shortDescription:'Boss KO: Zeny +12%\nBREAK: Sponsor Rush 5 วิ (Zeny +25%) [CD 20 วิ]',
     fullDescription:'[Boss KO]\nZeny +12%\n\n[BREAK สำเร็จ]\nเปิด Sponsor Rush 5 วิ\nZeny +25%\n\n[Cooldown]\n20 วิ ระหว่าง Sponsor Rush',
     balanceNote:'OK - ค่าเหมาะสมกับ Premium แก้ไขเฉพาะ description',
-    apply(s){ s.cs_bossCoinPct=(s.cs_bossCoinPct||0)+0.12; s.cs_aListCard=true; }
+    apply(s){ s.cs_bossCoinPct=(s.cs_bossCoinPct||0)+0.12; s.cs_aListCard=true; s.cs_ocaDropBonus=(s.cs_ocaDropBonus||0)+0.08; }
   },
   { id:'rzw', name:'RIZZWORD CARD',        img:'cards/rizzword_card.png',       rarity:'premium',
     effect:'AK47 active <strong>+0.5 วิ</strong> | เก็บ AK47: OD charge <strong>+3%</strong> (สูงสุด 10×/8 วิ)', tradeoff:null,
@@ -3187,7 +3187,7 @@ const CARD_POOL = [
     effect:'BREAK:<br>Jackpot <strong>15%</strong><br><br>พลาด:<br>Jackpot +10%<br>(สูงสุด 75%)<br><br>Jackpot:<br>Zeny ×2.5<br>OCA chance ×10<br><br>ได้รับแล้ว reset กลับ 15%', tradeoff:'Zeny <strong>-10%</strong>',
     fullDescription:'[BREAK สำเร็จ]\nสุ่ม JACKPOT (เริ่ม 15%)\n\nพลาด: โอกาส +10% สะสม (สูงสุด 75%)\n\n[JACKPOT]\n• Zeny ×2.5\n• OCA chance ×10\n• Reset กลับ 15%',
     balanceNote:'REBALANCE - ปรับให้มีเพดานความแรงและลดจุดเสี่ยง abuse',
-    apply(s){ s.cs_darkStakeLord=true; }
+    apply(s){ s.cs_darkStakeLord=true; s.cs_ocaDropBonus=(s.cs_ocaDropBonus||0)+0.10; }
   },];
 
 const CS_WEIGHTS = { standard:50, premium:25, elite:15, mythic:10 };
@@ -5774,7 +5774,8 @@ function _getCardStarAbilityPreview(card, star, nextStar) {
     cs_bossDmgBonus: ['BOSS DAMAGE', 'percent'],
     cs_bossCoinPct: ['BOSS ZENY', 'percent'],
     cs_wpDuration: ['WEAK POINT DURATION', 'seconds'],
-    cs_odTimerOnClick: ['OD TIMER PER CLICK', 'seconds']
+    cs_odTimerOnClick: ['OD TIMER PER CLICK', 'seconds'],
+    cs_ocaDropBonus: ['OCA DROP CHANCE', 'percent']
   };
   const fmt = (value, type) => type === 'percent'
     ? (value * 100).toFixed(2).replace(/\.?0+$/, '') + '%'
@@ -8321,7 +8322,8 @@ function pressureFinalSummary() {
 function pressureOcaTicketChance() {
   const wins = Math.max(0, PRESSURE.successes || 0);
   if(wins <= 0) return 0;
-  return Math.min(0.50, wins * 0.05);
+  const cardOcaBonus = Math.max(0, Number(window._csState && window._csState.cs_ocaDropBonus) || 0);
+  return Math.min(0.50, wins * 0.05 * (1 + cardOcaBonus));
 }
 
 function pressureTryOcaTicketDrop(x, y) {
@@ -11859,7 +11861,8 @@ function rollOCA(opts) {
   const manualMultiplier = o.multiplier == null ? 1 : o.multiplier;
   const sourceBase = source === 'ak47_complete' ? BASE_OCA_RATE_AK47_COMPLETE : BASE_OCA_RATE_BREAK;
   const breakBoost = allowBreakBoosts ? getOcaKoMultiplier() : 1;
-  const totalMult = Math.max(0, sourceBase * manualMultiplier * breakBoost);
+  const cardOcaBonus = Math.max(0, Number(window._csState && window._csState.cs_ocaDropBonus) || 0);
+  const totalMult = Math.max(0, sourceBase * manualMultiplier * breakBoost * (1 + cardOcaBonus));
 
   const r = Math.random();
   const eliteChance = Math.min(0.0001 * totalMult, 1);
