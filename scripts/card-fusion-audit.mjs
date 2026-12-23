@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CARD_FUSION, normalizeCardFusionState, getCardStarAbilityBonus, applyCardStarAbilityBonus, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from '../src/cardFusion.js';
+import { CARD_FUSION, normalizeCardFusionState, getCardStarAbilityBonus, applyCardStarAbilityBonus, applyOwnedCardStarPassives, getCardStarPassivePreview, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from '../src/cardFusion.js';
 
 assert.equal(CARD_FUSION.maxStars, 5);
 assert.deepEqual(CARD_FUSION.duplicateRequirements, [5,10,15,20,30]);
@@ -30,6 +30,33 @@ assert.equal(familiarutoLike.cs_enemyHpReduce, -.5, 'negative effects must not b
 const maxAbility = { cs_coinPct: .06 };
 applyCardStarAbilityBonus(maxAbility, 5);
 assert.equal(maxAbility.cs_coinPct, .09);
+
+// Permanent star passive layer: owned cards contribute their own star-scaled
+// positive numeric ability even when they are not the Active Card.
+const passiveCards = [
+  { id:'coin', apply(s) { s.cs_coinPct = .12; } },
+  { id:'crit', apply(s) { s.cs_critDmgBonus = .20; } },
+  { id:'trade', apply(s) { s.cs_enemyHpReduce = -.15; s.cs_dmgBonus = .10; } },
+  { id:'mechanic', apply(s) { s.cs_hydra = true; } },
+];
+const passiveState = { cs_coinPct: .05 };
+applyOwnedCardStarPassives(
+  passiveState,
+  passiveCards,
+  ['coin','crit','trade','mechanic'],
+  { coin:1, crit:3, trade:5, mechanic:5 }
+);
+assert.ok(Math.abs(passiveState.cs_coinPct - .056) < 1e-12, 'owned coin card contributes 5% of its +12% base ability');
+assert.ok(Math.abs(passiveState.cs_critDmgBonus - .05) < 1e-12, 'owned crit card contributes 25% of its +20% base ability');
+assert.ok(Math.abs(passiveState.cs_dmgBonus - .05) < 1e-12, 'positive trade-card benefit contributes at 5-star');
+assert.equal(passiveState.cs_enemyHpReduce, undefined, 'negative trade-offs never become permanent passives');
+assert.equal(passiveState.cs_hydra, undefined, 'boolean trigger mechanics never auto-activate as passives');
+const lockedState = {};
+applyOwnedCardStarPassives(lockedState, passiveCards, ['coin'], { coin:5, crit:5 });
+assert.equal(lockedState.cs_coinPct, .06, 'unowned cards never contribute');
+assert.equal(lockedState.cs_critDmgBonus, undefined, 'locked cards never contribute');
+assert.equal(getCardStarPassivePreview(passiveCards[0], 5).cs_coinPct, .06);
+assert.deepEqual(getCardStarPassivePreview(passiveCards[3], 5), {}, 'boolean-only cards have no numeric passive preview');
 assert.equal(getCardFusionCost(1,'standard'),2500);
 assert.equal(getCardFusionCost(5,'standard'),100000);
 assert.equal(getCardFusionCost(5,'mythic'),400000);
@@ -50,7 +77,7 @@ for (const [pattern,label] of [
 ]) assert.match(game,pattern,label);
 assert.match(html,/id="cardFusionPanel"/);
 assert.match(css,/\.card-star-5/);
-assert.match(game,/CARD ABILITY/);
+assert.match(game,/PERMANENT PASSIVE/);
 assert.match(game,/ZENY BONUS/);
 assert.doesNotMatch(game,/cardStarDamageBonus|TAP DAMAGE BONUS/);
-console.log('Card Fusion audit passed: progression, migration, rewards, card-specific ability scaling, UI and trade-off safety.');
+console.log('Card Fusion audit passed: progression, migration, rewards, permanent owned-card star passives, UI and trade-off safety.');
