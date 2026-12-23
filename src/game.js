@@ -1,5 +1,6 @@
 // ── NOCTISAK47: OVERDRIVE RAMPAGE — game module (Stage 2A) ──────────────────
 import { normalizeCardFusionState, getCardStarAbilityBonus, applyCardStarAbilityBonus, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from './cardFusion.js';
+import { getSpecialAwakening, scaleLordOfDebtPositiveEffects } from './cardSpecialAwakening.js';
 // ยกโค้ดเกมทั้งหมด (เดิม classic inline <script> 2 บล็อก: เกมหลัก + Card Mastery)
 // มาเป็น ES module เดียวแบบ verbatim — ไม่แก้ logic. โหลดผ่าน src/main.js.
 // inline onclick= ใน index.html ยังเรียกฟังก์ชันแบบ global ได้ผ่าน window bridge ท้ายไฟล์.
@@ -1951,7 +1952,7 @@ function scheduleWeakPoint() {
   // WHISPER: spawn ช้าลง 2 เท่า
   if(window._csState && window._csState.cs_whisper) delay *= (1 - Math.min(0.40, (window._csState.cs_ak47DuplicateChance||0) * 0.5));
   // HYDRA: burst window speeds AK47 spawn
-  if(window._csState && window._csState.cs_hydra && window._csState._hydraBurstEndTime && performance.now() < window._csState._hydraBurstEndTime) delay *= 0.80;
+  if(window._csState && window._csState.cs_hydra && window._csState._hydraBurstEndTime && performance.now() < window._csState._hydraBurstEndTime) delay *= getSpecialAwakening('hy', getCardStar('hy')).spawnDelayMultiplier;
   if(window._csState && window._csState.cs_incantation && window._csState._incantationContractEndTime && performance.now() < window._csState._incantationContractEndTime) delay *= 0.75;
   // LORD OF DEBT: ANALYZED state — AK47 spawn +35%
   if(window._csState && window._csState.cs_lordofdeath && window._csState._lod_akSpawnFast) delay *= (1 - window._csState._lod_akSpawnFast);
@@ -2115,7 +2116,7 @@ function showWeakPoint() {
     _drakeCs._drakeArmed = false;      // consume the arm — one treasure per cycle
     _drakeCs._drakeWpActive = true;    // this WP carries the plunder reward
     wp.classList.add('wp-treasure');
-    ttl = DRAKE_TREASURE_TTL;          // fair, slightly longer window for the big take
+    ttl = getSpecialAwakening('dk', getCardStar('dk')).treasureWindowMs; // star-scaled but capped at 2.7s
   }
 
   wpTimeout = setTimeout(hideWeakPoint, ttl);
@@ -2289,7 +2290,7 @@ function triggerBombExplosion() {
   const _bapCs = window._csState;
   if(_bapCs && _bapCs.cs_baphomet) {
     _bapCs._baphChain = (_bapCs._baphChain || 0) + 1;
-    const _bloodMult = BAPH_CHAIN_BASE + _bapCs._baphChain * BAPH_CHAIN_STEP;
+    const _bloodMult = getSpecialAwakening('bh', getCardStar('bh')).bloodChainBase + _bapCs._baphChain * getSpecialAwakening('bh', getCardStar('bh')).bloodChainStep;
     totalBombCoins = Math.min(BAPH_BOMB_CAP, Math.round(totalBombCoins * _bloodMult));
     // BAPHOBET — BLOOD MONEY payoff: trigger only when the real AK47 payout is awarded.
     _cardFx('bloodmoney', { stack: _bapCs._baphChain });
@@ -4289,7 +4290,11 @@ function _lodActivateDebtState() {
   if(_prevDebt < 5 && _lodDebtStacks >= 5) _cardFx('debtmax');
 
   // Activate the state
-  try { state.activate(cs); } catch(e) { console.warn('[LOD] state.activate error', e); return; }
+  try {
+    state.activate(cs);
+    const _lodAwakening = getSpecialAwakening('ld', getCardStar('ld'));
+    scaleLordOfDebtPositiveEffects(cs, _lodAwakening.positiveEffectMultiplier);
+  } catch(e) { console.warn('[LOD] state.activate error', e); return; }
   _lodActiveStateName = state.name;
 
   // Update badge on LOD card
@@ -4316,7 +4321,7 @@ function _lodActivateDebtState() {
     if(!window._csState || !window._csState.cs_lordofdeath) return;
     _lodCleanupActiveState();
     _lodDebtFinalHourLock = false;
-  }, 8000);
+  }, getSpecialAwakening('ld', getCardStar('ld')).contractDurationMs);
 }
 
 function _lodStartCorruptionDrain() {
@@ -4573,7 +4578,7 @@ function csApplyDmgMod(baseDmg, isGod) {
   // SALVAGE: during BREAK → dmg +15% additional
   if(cs.cs_salvageBreak && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= 1.15;
   // HYDRA: BREAK DMG +10% per Head (max 3 heads = +30%)
-  if(cs.cs_hydra && cs._hydraHeads && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + cs._hydraHeads * 0.10);
+  if(cs.cs_hydra && cs._hydraHeads && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + cs._hydraHeads * getSpecialAwakening('hy', getCardStar('hy')).breakPerHead);
   // STONK: during BREAK → dmg +20% additional
   if(cs.cs_stonkBreak && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= 1.20;
   // GENERAL GRIEVOUS: during BREAK → dmg +22% additional
@@ -4593,7 +4598,7 @@ function csApplyDmgMod(baseDmg, isGod) {
   // KILL-D01: Execution bonus (x1.5 after 8 Drive Tokens consumed)
   if(cs.cs_killD01 && cs._killD01ExecutionEndTime && performance.now() < cs._killD01ExecutionEndTime) d *= 1.5;
   // NOSIRIS: Judgment phase (x2 dmg)
-  if(cs.cs_osiris && cs._osirisJudgmentEndTime && performance.now() < cs._osirisJudgmentEndTime) d *= 2.0;
+  if(cs.cs_osiris && cs._osirisJudgmentEndTime && performance.now() < cs._osirisJudgmentEndTime) d *= getSpecialAwakening('os', getCardStar('os')).judgmentDamageMultiplier;
   // TAO FUNKA: FUNK FEVER burst
   if(cs.cs_taoFunka && cs._taoFunkFeverEndTime && performance.now() < cs._taoFunkFeverEndTime) d *= 1.45;
   // INCANTATION SCAMURAI: contract burst
@@ -4627,12 +4632,13 @@ function csApplyCoinMod(coins) {
   if(cs._alligatorPct) c *= (1 + cs._alligatorPct);
   // GOLDEN BRUH: Gold Rush x7 when active, x2.5 baseline (no OD)
   if(cs.cs_goldenbug) {
-    if(cs._goldRushEndTime && performance.now() < cs._goldRushEndTime) c *= 9;
-    else c *= 3;
+    const _goldAwakening = getSpecialAwakening('gb', getCardStar('gb'));
+    if(cs._goldRushEndTime && performance.now() < cs._goldRushEndTime) c *= _goldAwakening.rushZenyMultiplier;
+    else c *= _goldAwakening.baseZenyMultiplier;
   }
   // NOSIRIS: Judgment x2 coin
   if(cs.cs_osiris) {
-    if(cs._osirisJudgmentEndTime && performance.now() < cs._osirisJudgmentEndTime) c *= 2;
+    if(cs._osirisJudgmentEndTime && performance.now() < cs._osirisJudgmentEndTime) c *= getSpecialAwakening('os', getCardStar('os')).judgmentZenyMultiplier;
   }
   // BEELZEBRUH: max-corruption discharge coin ×1.5 (8s window)
   if(cs.cs_beelzebub && cs._beelzebubCoinEndTime && performance.now() < cs._beelzebubCoinEndTime) c *= 1.5;
@@ -4777,7 +4783,7 @@ function csOnClick(isGod) {
   }
   // GOLDEN BRUH: +3 coin per click during Gold Rush
   if(cs.cs_goldenbug && cs._goldRushEndTime && performance.now() < cs._goldRushEndTime) {
-    roundCoins += 8;
+    roundCoins += getSpecialAwakening('gb', getCardStar('gb')).rushClickZeny;
   }
   // Mastering: combo milestone time bonus
   if(cs.cs_comboTimeBonus && combo > 0 && combo % 10 === 0) {
@@ -5014,7 +5020,7 @@ function csOnBreakEnd() {
 //     cameraClaim/shake, showBigSplash — no new render loop, no duplicate pools.
 // ═══════════════════════════════════════════════════════════════════════════
 const BAPH_CHAIN_BASE   = 4;       // BLOOD MONEY base multiplier (chain 0)
-const BAPH_CHAIN_STEP   = 1.5;     // +mult per uninterrupted AK47 BOMB
+const BAPH_CHAIN_STEP   = 1.5;     // base chain step; Special Awakening adds up to +0.5
 const BAPH_BOMB_CAP     = 30000;   // per-BOMB Zeny ceiling (anti-runaway)
 const BAPH_TAX_GOAL_BASE= 80000;   // Blood-money-owed pity goal (run-depth scaled)
 const BAPH_TAX_GOAL_KO  = 4000;
@@ -5221,8 +5227,9 @@ function csOnBreakSuccess() {
   // HYDRA: consume 3 heads on BREAK for Hydra Burst
   if(cs.cs_hydra && (cs._hydraHeads || 0) >= 3) {
     cs._hydraHeads = 0;
-    cs._hydraBurstEndTime = performance.now() + 4000;
-    const hydraBonus = 500;
+    const _hydraAwakening = getSpecialAwakening('hy', getCardStar('hy'));
+    cs._hydraBurstEndTime = performance.now() + _hydraAwakening.burstDurationMs;
+    const hydraBonus = _hydraAwakening.burstScore;
     score += hydraBonus;
     _cardFx('burst'); // HYDRA BURST payoff + head-pip reset (cosmetic)
     showBigSplash('HYDRA BURST', 'BREAK EXPLOSION + AK47 FAST 4s', '#44ff88', false);
@@ -5313,15 +5320,15 @@ function csOnBreakSuccess() {
   // NOSIRIS: Soul Stack accumulation → Judgment at 5 stacks
   if(cs.cs_osiris) {
     cs._osirisStacks = Math.min(5, (cs._osirisStacks || 0) + 1);
-    const stackBonus = cs._osirisStacks * 25;
+    const stackBonus = cs._osirisStacks * getSpecialAwakening('os', getCardStar('os')).stackZeny;
     if(stackBonus > 0) { roundCoins += stackBonus; spawnCoinPopup(stackBonus); }
     // NOSIRIS soul-stack pip + aura/world tier escalation from real stack (cosmetic)
     _cardFx('soulstack', { stack: cs._osirisStacks, max: 5, tier: Math.min(3, Math.ceil(cs._osirisStacks * 3 / 5)) });
     if(cs._osirisStacks >= 5) {
-      cs._osirisJudgmentEndTime = performance.now() + 8000;
+      cs._osirisJudgmentEndTime = performance.now() + getSpecialAwakening('os', getCardStar('os')).judgmentDurationMs;
       cs._osirisStacks = 0;
       _cardFx('judgment', { tier: 0 }); // JUDGMENT peak + soul-stack expire + aura decay (cosmetic)
-      showBigSplash('JUDGMENT', 'DMG x2 + ZENY x2 — 8s', '#cc88ff', true);
+      showBigSplash('JUDGMENT', 'DMG ×' + getSpecialAwakening('os', getCardStar('os')).judgmentDamageMultiplier.toFixed(2) + ' + ZENY ×' + getSpecialAwakening('os', getCardStar('os')).judgmentZenyMultiplier.toFixed(2), '#cc88ff', true);
     }
   }
   // IFRIED: Inferno Burst at 10+ stacks
@@ -5571,7 +5578,7 @@ function csOnWpHit(x, y) {
 // (เบิร์สต์ดาเมจ + ปล้น Zeny ตาม Combo + OD +12%). พลาด = สมบัติหลุดมือ
 // (fizzle, ไม่มีโทษเพิ่ม) ต้องสะสม AK47 ใหม่. ไม่มี passive ถาวร, ไม่ใช้ตัวนับ UI.
 const DRAKE_ARM_EVERY      = 3;      // arm after every N completed AK47 chains
-const DRAKE_TREASURE_TTL   = 2200;   // ms — treasure weak-point visible window
+const DRAKE_TREASURE_TTL   = 2200; // base; Special Awakening extends this window   // ms — treasure weak-point visible window
 const DRAKE_PLUNDER_OD     = 12;     // % OD bar gained on a successful plunder
 const DRAKE_PLUNDER_HP_BOSS   = 0.15; // plunder burst = 15% boss max HP
 const DRAKE_PLUNDER_HP_NORMAL = 1.50; // plunder burst = 150% normal-enemy max HP
@@ -5596,18 +5603,18 @@ function drakePlunder(x, y){
   cs._drakeWpActive = false; // consume the treasure
   // ── big plunder burst (a "take", not a full execute) ──
   const burst = isBoss
-    ? Math.round(bossMaxHP * DRAKE_PLUNDER_HP_BOSS)
-    : Math.round(maxHP * DRAKE_PLUNDER_HP_NORMAL);
+    ? Math.round(bossMaxHP * getSpecialAwakening('dk', getCardStar('dk')).bossBurstPct)
+    : Math.round(maxHP * getSpecialAwakening('dk', getCardStar('dk')).normalBurstMultiplier);
   applyBossDamage(burst, 'drake-plunder');
   showWpHitFX(x, y - 60, burst); // offset above the normal WP number so the big take reads clearly
   // ── steal Zeny — bigger the longer you've been building combo ──
-  const plunderCoins = Math.round((40 + combo * 1.5) * (1.25 + (_sc.coinMult || 0)));
+  const plunderCoins = Math.round((40 + combo * 1.5) * (1.25 + (_sc.coinMult || 0)) * getSpecialAwakening('dk', getCardStar('dk')).plunderZenyMultiplier);
   roundCoins += plunderCoins;
   spawnCoinPopup(plunderCoins);
   // ── small OD chip (skip if a card disables OD charging) ──
   if(!cs.cs_goldenbug){
     const cur = parseFloat(_el.godFill.style.width) || 0;
-    _el.godFill.style.width = Math.min(100, cur + DRAKE_PLUNDER_OD) + '%';
+    _el.godFill.style.width = Math.min(100, cur + getSpecialAwakening('dk', getCardStar('dk')).odGain) + '%';
     if(parseFloat(_el.godFill.style.width) >= 100 && canEnterGod) activateGodLevel(1);
   }
   _cardFx('drake', { x, y }); // DRAKE — golden plunder burst (cosmetic)
@@ -5623,7 +5630,7 @@ function csOnTimeUp() {
   const cs = window._csState;
   if(cs.cs_osiris && !_csOsirisUsed && (cs._osirisStacks || 0) >= 3) {
     _csOsirisUsed = true;
-    timeLeft = 15;
+    timeLeft = getSpecialAwakening('os', getCardStar('os')).deathDefySeconds;
     showBigSplash('ปฏิเสธความตาย','NOSIRIS — +15 วิ (Soul Stack ถูกล้าง)','#cc88ff',true);
     cs._osirisStacks = 0;
     _cardFx('judgment'); // soul-stack expire flourish on death-defy clear (cosmetic)
@@ -5780,6 +5787,21 @@ function _getCardStarAbilityPreview(card, star, nextStar) {
     .slice(0, 3);
 }
 
+function _getCardSpecialAwakeningPreview(cardId, star) {
+  const current = getSpecialAwakening(cardId, star);
+  if (!current) return [];
+  const next = getSpecialAwakening(cardId, Math.min(5, star + 1)) || current;
+  const definitions = {
+    hy: [['BREAK DMG / HEAD',v=>Math.round(v*100)+'%','breakPerHead'],['HYDRA BURST SCORE',v=>Math.round(v).toLocaleString(),'burstScore'],['BURST WINDOW',v=>(v/1000).toFixed(1)+'s','burstDurationMs']],
+    dk: [['BOSS PLUNDER',v=>Math.round(v*100)+'% MAX HP','bossBurstPct'],['TREASURE WINDOW',v=>(v/1000).toFixed(1)+'s','treasureWindowMs'],['PLUNDER ZENY',v=>'+'+Math.round((v-1)*100)+'%','plunderZenyMultiplier']],
+    bh: [['BLOOD MONEY CHAIN',v=>'+'+v.toFixed(1)+'× / chain','bloodChainStep'],['PER-BOMB ZENY CAP',v=>v.toLocaleString(),'bombCap']],
+    os: [['SOUL STACK ZENY',v=>'+'+v+' / stack','stackZeny'],['JUDGMENT DAMAGE',v=>'×'+v.toFixed(2),'judgmentDamageMultiplier'],['JUDGMENT DURATION',v=>(v/1000).toFixed(1)+'s','judgmentDurationMs']],
+    gb: [['BASE ZENY',v=>'×'+v.toFixed(1),'baseZenyMultiplier'],['GOLD RUSH ZENY',v=>'×'+v.toFixed(1),'rushZenyMultiplier'],['RUSH CLICK BONUS',v=>'+'+v.toFixed(1),'rushClickZeny']],
+    ld: [['CONTRACT POWER',v=>'+'+Math.round((v-1)*100)+'%','positiveEffectMultiplier'],['CONTRACT DURATION',v=>(v/1000).toFixed(1)+'s','contractDurationMs'],['DEBT STACK LIMIT',v=>String(v),'maxDebtStacks']]
+  };
+  return (definitions[cardId] || []).map(([label,format,key])=>({label,current:format(current[key]),next:format(next[key])}));
+}
+
 function renderCardFusionPanel(card) {
   const panel = $('cardFusionPanel');
   if (!panel || !card) return;
@@ -5790,13 +5812,19 @@ function renderCardFusionPanel(card) {
   const abilityMultiplier = getCardStarAbilityBonus(star);
   const nextAbilityMultiplier = star < 5 ? getCardStarAbilityBonus(star + 1) : abilityMultiplier;
   const abilityPreview = _getCardStarAbilityPreview(card, star, star + 1);
+  const specialPreview = _getCardSpecialAwakeningPreview(card.id, star);
   const canUpgrade = star < 5 && copies >= required && save.coins >= cost;
   const stars = Array.from({length:5}, (_,i) => i < star ? '★' : '☆').join('');
   const nextNames = ['SHADOW','ENHANCED','RADIANT','ASCENDANT','PRISMATIC'];
   panel.className = 'card-fusion-panel card-star-' + star + (star === 5 ? ' card-fusion-max' : '');
   let body = '<div class="cf-heading"><span>CARD AWAKENING</span><span class="cf-rank">' + star + '/5</span></div>';
   body += '<div class="cf-stars" aria-label="' + star + ' of 5 stars">' + stars + '</div>';
-  body += '<div class="cf-bonus"><span>CARD ABILITY</span><strong>+' + Math.round(abilityMultiplier * 100) + '%</strong>' + (star < 5 ? ' <span>→ +' + Math.round(nextAbilityMultiplier * 100) + '%</span>' : '') + '</div>';
+  if (specialPreview.length) {
+    body += '<div class="cf-bonus cf-special-heading"><span>SPECIAL AWAKENING</span><strong>UNIQUE</strong></div>';
+    body += '<div class="cf-ability-preview cf-special-preview">' + specialPreview.map(item => '<div><span>' + item.label + '</span><strong>' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>').join('') + '</div>';
+  } else {
+    body += '<div class="cf-bonus"><span>CARD ABILITY</span><strong>+' + Math.round(abilityMultiplier * 100) + '%</strong>' + (star < 5 ? ' <span>→ +' + Math.round(nextAbilityMultiplier * 100) + '%</span>' : '') + '</div>';
+  }
   if (abilityPreview.length) {
     body += '<div class="cf-ability-preview">' + abilityPreview.map(item => '<div><span>' + item.label + '</span><strong>' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>').join('') + '</div>';
   }
@@ -9297,7 +9325,7 @@ function processHit(e, now) {
   if(isWpHit){
     // HYDRA: WP dmg x3 | KTULLANUX: WP dmg x4 | default: x2
     let wpMult = 2;
-    if(window._csState && window._csState.cs_hydra) wpMult *= (1 + Math.min(3, window._csState._hydraHeads || 0) * 0.20);
+    if(window._csState && window._csState.cs_hydra) wpMult *= (1 + Math.min(3, window._csState._hydraHeads || 0) * getSpecialAwakening('hy', getCardStar('hy')).wpPerHead);
     if(window._csState && window._csState.cs_ktullanux) wpMult = 4;
     // THANATOS: WP dmg x2.5 (OD +1s during Thanatos Phase handled in csOnWpHit)
     const thanatosMult = (window._csState && window._csState.cs_thanatos) ? 2.5 : 1;
