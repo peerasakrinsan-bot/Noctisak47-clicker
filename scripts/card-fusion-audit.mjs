@@ -20,8 +20,8 @@ const migrated = normalizeCardFusionState({cardCopies:{known:3,ghost:99},cardSta
 assert.deepEqual(migrated.cardCopies,{known:3});
 assert.deepEqual(migrated.cardStars,{known:5});
 assert.equal(getCardStarAbilityBonus(0),0);
-assert.equal(getCardStarAbilityBonus(1),.05);
-assert.equal(getCardStarAbilityBonus(5),.50);
+assert.equal(getCardStarAbilityBonus(1),.01);
+assert.equal(getCardStarAbilityBonus(5),.05);
 const familiarutoLike = { cs_coinPct: .06, cs_comboMilestoneCoin: 8, cs_odChargePenalty: .15, cs_enemyHpReduce: -.5 };
 applyCardStarAbilityBonus(familiarutoLike, 1);
 assert.equal(familiarutoLike.cs_coinPct, .0606);
