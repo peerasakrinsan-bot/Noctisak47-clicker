@@ -7493,3 +7493,6 @@ body.flash-off #cvWorldEl.cv-world { animation: none !important; opacity: .42 !i
 @keyframes cf-prismatic-burst{0%{filter:brightness(1)}35%{filter:brightness(2.2) saturate(1.8) drop-shadow(0 0 28px #9ff)}100%{filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){.card-star-5 .cc-star-badge,.card-fusion-panel.card-star-5::after,#cardModalContent.card-star-5::before,.card-awakening #cardDetailFrame,.card-prismatic-burst{animation:none!important}}
 body.low-vfx .card-star-5 .cc-star-badge,body.low-vfx #cardModalContent.card-star-5::before{animation:none!important}
+
+/* Keep the expanded card + awakening controls usable on short mobile screens. */
+#cardModalContent{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
