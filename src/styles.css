@@ -7542,3 +7542,61 @@ body.low-vfx #cardModalContent.card-star-3 .card-detail-frame-glow,body.low-vfx 
  #cardModalContent.card-detail-vfx #cardFusionPanel { width:100%; } #cardModalContent.card-detail-vfx > .back-btn { align-self:center; }
 }
 @media(max-width:360px) { #cardCollectionGrid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+
+/* Compact Card Awakening panel — preserve all fusion logic and interactions. */
+.card-fusion-panel{
+  width:min(100%,360px);
+  margin-top:7px;
+  padding:10px 12px;
+  border-radius:10px;
+  box-shadow:0 4px 16px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.04);
+}
+.cf-heading{min-height:24px;align-items:center;font-size:11px;letter-spacing:1.7px}
+.cf-stars{height:30px;margin:2px 0 3px;font-size:23px;line-height:30px;letter-spacing:5px}
+.cf-bonus{min-height:22px;font-size:11px;letter-spacing:.7px;line-height:22px}
+.cf-bonus strong{font-size:13px}
+.cf-ability-preview{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  gap:3px 12px;margin:2px 0 3px;min-height:16px;
+}
+.cf-ability-preview>div{
+  display:flex;align-items:baseline;justify-content:center;gap:4px;
+  min-width:0;color:#aaa;font:700 11px 'Oswald',sans-serif;white-space:nowrap;
+}
+.cf-ability-preview>div>span{
+  overflow:hidden;text-overflow:ellipsis;color:#8c8c96;
+  font:9px 'Oswald',sans-serif;letter-spacing:.35px;
+}
+.cf-ability-preview>div>strong{color:#f2f2f5;font:700 12px 'Oswald',sans-serif}
+.cf-ability-preview i{color:#8effc2;font-style:normal;font-size:11px}
+.cf-next-hint,.cf-max-copy{margin-top:3px;font-size:8px;letter-spacing:.8px;line-height:14px}
+.cf-materials{gap:8px;margin:7px 0}
+.cf-materials>div{min-width:0;height:54px;padding:6px 7px;display:flex;flex-direction:column;justify-content:center}
+.cf-materials small{font-size:9px;letter-spacing:.8px;line-height:13px}
+.cf-materials strong{margin-top:1px;font-size:16px;line-height:20px}
+.cf-upgrade-btn{min-height:38px;padding:5px 8px;font-size:11px;letter-spacing:1.1px}
+.cf-max-title{margin-top:6px;font-size:12px;line-height:18px}
+.card-fusion-panel.card-fusion-max .cf-max-copy{margin-top:3px}
+@media(max-width:430px){
+  .card-fusion-panel{width:100%;margin-top:6px;padding:9px 10px}
+  .cf-heading{min-height:24px;font-size:10px}
+  .cf-stars{height:30px;font-size:22px;letter-spacing:4px}
+  .cf-ability-preview{gap:2px 9px}
+  .cf-ability-preview>div>span{font-size:8px}
+  .cf-ability-preview>div>strong{font-size:11px}
+  .cf-materials{gap:7px;margin:6px 0}
+  .cf-materials>div{height:54px;padding:5px}
+  .cf-materials small{font-size:8px}
+  .cf-materials strong{font-size:15px}
+}
+@media(max-width:360px){
+  .card-fusion-panel{padding:8px 9px}
+  .cf-stars{font-size:21px;letter-spacing:3px}
+  .cf-bonus{font-size:10px}
+  .cf-ability-preview{gap:2px 6px}
+  .cf-ability-preview>div>span{max-width:94px}
+  .cf-materials>div{height:52px}
+  .cf-materials strong{font-size:14px}
+  .cf-upgrade-btn{min-height:36px;font-size:10px}
+}
