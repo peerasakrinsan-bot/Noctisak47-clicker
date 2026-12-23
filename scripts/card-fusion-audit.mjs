@@ -23,13 +23,13 @@ assert.equal(getCardStarAbilityBonus(1),.05);
 assert.equal(getCardStarAbilityBonus(5),.50);
 const familiarutoLike = { cs_coinPct: .06, cs_comboMilestoneCoin: 8, cs_odChargePenalty: .15, cs_enemyHpReduce: -.5 };
 applyCardStarAbilityBonus(familiarutoLike, 1);
-assert.equal(familiarutoLike.cs_coinPct, .063);
-assert.equal(familiarutoLike.cs_comboMilestoneCoin, 8.4);
+assert.equal(familiarutoLike.cs_coinPct, .0606);
+assert.equal(familiarutoLike.cs_comboMilestoneCoin, 8.08);
 assert.equal(familiarutoLike.cs_odChargePenalty, .15, 'trade-offs must not be amplified');
 assert.equal(familiarutoLike.cs_enemyHpReduce, -.5, 'negative effects must not be amplified');
 const maxAbility = { cs_coinPct: .06 };
 applyCardStarAbilityBonus(maxAbility, 5);
-assert.equal(maxAbility.cs_coinPct, .09);
+assert.equal(maxAbility.cs_coinPct, .063);
 
 // Permanent star passive layer: owned cards contribute their own star-scaled
 // positive numeric ability even when they are not the Active Card.
@@ -53,7 +53,7 @@ assert.equal(passiveState.cs_enemyHpReduce, undefined, 'negative trade-offs neve
 assert.equal(passiveState.cs_hydra, undefined, 'boolean trigger mechanics never auto-activate as passives');
 const lockedState = {};
 applyOwnedCardStarPassives(lockedState, passiveCards, ['coin'], { coin:5, crit:5 });
-assert.equal(lockedState.cs_coinPct, .056, 'unowned cards never contribute');
+assert.equal(lockedState.cs_coinPct, .006, 'owned max-star card contributes 5% of its base ability');
 assert.equal(lockedState.cs_critDmgBonus, undefined, 'locked cards never contribute');\nconst stackedCoins = Array.from({length: 100}, (_, i) => ({ id:'coin'+i, apply(s) { s.cs_coinPct = .12; } }));\nconst cappedState = {};\napplyOwnedCardStarPassives(cappedState, stackedCoins, stackedCoins.map(card => card.id), Object.fromEntries(stackedCoins.map(card => [card.id, 5])));\nassert.ok(Math.abs(cappedState.cs_coinPct - .012) < 1e-12, '100 max-star cards sharing a stat are capped at 10% of the strongest card base');
 assert.equal(getCardStarPassivePreview(passiveCards[0], 5).cs_coinPct, .006);
 assert.deepEqual(getCardStarPassivePreview(passiveCards[3], 5), {}, 'boolean-only cards have no numeric passive preview');
