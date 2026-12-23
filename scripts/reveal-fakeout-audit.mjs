@@ -99,9 +99,9 @@ ok(/_populateRevealedCard\(result,\s*trueTier\)/.test(runBody), 'fakeout reveals
 const collectBody = slice('function collectCard', '\n}\n');
 ok(/result\.isDupe/.test(collectBody), 'collectCard duplicate check reads the FINAL result.isDupe');
 ok(/unlockCard\(result\.card\.id\)/.test(collectBody), 'collectCard unlocks the FINAL card id only');
-ok(/result\.dupeCoins/.test(collectBody), 'duplicate reward (coins) uses the FINAL result');
+ok(/_awardCardDuplicate\(result\.card,\s*result\)/.test(collectBody) && /result\.dupeCoins/.test(src.slice(src.indexOf('function _awardCardDuplicate'), src.indexOf('function renderCardFusionPanel'))), 'duplicate reward uses the FINAL result and routes copies/5-star Zeny safely');
 const rollBody = slice('function rollCardDrop', '\n}\n');
-ok(/isDupe\s*=\s*unlocked\.includes\(card\.id\)/.test(rollBody), 'duplicate flag is decided at roll time from the TRUE card');
+ok(/_prepareCardReward\(card\)/.test(rollBody) && /isDupe\s*=\s*isCardUnlocked\(card\.id\)/.test(src.slice(src.indexOf('function _prepareCardReward'), src.indexOf('function _awardCardDuplicate'))), 'duplicate reward state is decided at roll time from the TRUE card');
 
 // ── 6. SKIP / FINALIZE always resolves to the TRUE tier ───────────────────
 const finBody = slice('function _finalizeReveal', '\n}\n');
