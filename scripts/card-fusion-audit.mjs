@@ -78,6 +78,7 @@ for (const [pattern,label] of [
 assert.match(html,/id="cardFusionPanel"/);
 assert.match(css,/\.card-star-5/);
 assert.match(game,/PERMANENT PASSIVE/);
+assert.doesNotMatch(game,/applyCardStarAbilityBonus\\(cs, getCardStar\\(card.id\\)\\)/,'active-only star scaling must not replace the permanent passive layer');
 assert.match(game,/ZENY BONUS/);
 assert.doesNotMatch(game,/cardStarDamageBonus|TAP DAMAGE BONUS/);
 console.log('Card Fusion audit passed: progression, migration, rewards, permanent owned-card star passives, UI and trade-off safety.');
