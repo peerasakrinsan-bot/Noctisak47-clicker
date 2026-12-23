@@ -293,80 +293,39 @@
 <!-- ══ BOSS LOOP HERO — overlay เต็มจอ (เนื้อหาสร้าง dynamic ใน src/bossLoopHero.js) ══ -->
 <div id="blhRoot" style="display:none"></div>
 
-<!-- ── Save / Transfer Modal ── -->
+<!-- ── LOCAL SAVE / RESTORE MODAL ── -->
 <div id="saveModal">
-  <div class="sv-box">
-    <button class="sv-close" onclick="closeSaveModal()">✕</button>
-    <div class="sv-title">☁️ CLOUD SAVE</div>
-
-    <!-- Tabs -->
-    <div class="sv-tabs">
-      <button class="sv-tab cloud-tab active" id="svTab-cloud" onclick="svSwitchTab('cloud')">☁️ CLOUD</button>
-      <button class="sv-tab" id="svTab-reset"  onclick="svSwitchTab('reset')">RESET</button>
+  <div class="sv-box local-save-box">
+    <button class="sv-close" onclick="closeSaveModal()" aria-label="Close">✕</button>
+    <div class="sv-title">SAVE COPY</div>
+    <section class="local-save-section">
+      <div class="local-save-copy">
+        <strong>Keep your progress</strong>
+        <span>A code (or a file on PC) with your whole save, no cloud needed</span>
+      </div>
+      <button class="sv-btn local-save-primary" onclick="exportLocalSave()">Export save</button>
+    </section>
+    <section class="local-save-section">
+      <div class="local-save-copy">
+        <strong>Bring a save</strong>
+        <span>From another device or a saved copy</span>
+      </div>
+      <button class="sv-btn local-save-secondary" onclick="document.getElementById('localSaveFile').click()">Import save</button>
+      <input id="localSaveFile" type="file" accept=".json,application/json,.txt,text/plain" hidden onchange="previewLocalSaveFile(this)">
+    </section>
+    <div class="local-save-import" id="localSaveImport" hidden>
+      <label for="localSaveCode">Paste save code</label>
+      <textarea id="localSaveCode" rows="3" placeholder="Paste NOCTISAK47 save code here"></textarea>
+      <button class="sv-btn local-save-secondary" onclick="previewLocalSaveCode()">Read save code</button>
+      <div id="localSavePreview" class="local-save-preview" aria-live="polite"></div>
+      <button id="localSaveConfirm" class="sv-btn local-save-primary" onclick="confirmLocalSaveImport()" disabled>Replace current save</button>
+      <div id="localSaveMessage" class="sv-msg" aria-live="polite"></div>
     </div>
-
-    <!-- CLOUD Panel -->
-    <div class="sv-panel active" id="svPanel-cloud">
-      <div class="sv-cloud-hero">
-        <div class="sv-cloud-icon">☁️</div>
-        <div>
-          <div class="sv-cloud-heading">CLOUD</div>
-          <div class="sv-cloud-copy">ตั้ง ID แล้วรับรหัสลับสำหรับย้ายเครื่อง</div>
-        </div>
-      </div>
-
-      <div class="sv-cloud-card">
-        <div class="sv-step-badge">💾 บันทึกลง CLOUD</div>
-        <label class="sv-field-label" for="sv-cloud-id">PLAYER ID — ตั้งชื่อได้เอง (A-Z, 0-9, _)</label>
-        <input class="sv-input sv-cloud-input" id="sv-cloud-id" type="text" maxlength="20"
-          placeholder="" autocomplete="off" autocapitalize="characters"
-          oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9_]/g,''); svCloudOnIdChange()"
-        />
-        <div class="sv-secret-label">รหัสลับ — ระบบสร้างให้อัตโนมัติ</div>
-        <div class="sv-secret-box" id="sv-secret-display" role="button" tabindex="0" onclick="svToggleSecret()" onkeydown="svSecretKeydown(event)">— กรอก ID แล้วกด Cloud Save —</div>
-        <div class="sv-hint">⚠️ จด / screenshot รหัสลับไว้ด้วย — ใช้โหลดในเครื่องใหม่</div>
-        <button class="sv-btn cloud-primary" id="sv-cloud-upload-btn" onclick="svCloudUpload()">
-          ☁️ CLOUD SAVE
-        </button>
-        <div id="sv-cloud-save-msg" class="sv-msg"></div>
-      </div>
-
-      <div class="sv-cloud-card load-card">
-        <div class="sv-step-badge">📥 โหลดจาก CLOUD (เครื่องใหม่)</div>
-        <div class="sv-hint">กรอก ID + รหัสลับ</div>
-        <div class="sv-load-row">
-          <div class="sv-load-field">
-            <label class="sv-field-label" for="sv-cloud-load-id">PLAYER ID</label>
-            <input class="sv-input sv-cloud-input" id="sv-cloud-load-id" type="text" maxlength="20"
-              placeholder="" autocomplete="off" autocapitalize="characters"
-              oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9_]/g,'')"
-            />
-          </div>
-          <div class="sv-load-field">
-            <label class="sv-field-label" for="sv-cloud-load-key">รหัสลับ</label>
-            <div class="sv-password-wrap">
-              <input class="sv-input sv-cloud-input" id="sv-cloud-load-key" type="password" maxlength="12"
-                placeholder="8 หลัก" autocomplete="off" autocapitalize="characters"
-                oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')"
-              />
-              <button class="sv-eye-btn" type="button" onclick="svToggleLoadKey()" aria-label="ดูรหัสลับ">👁</button>
-            </div>
-          </div>
-        </div>
-        <button class="sv-btn cloud-load" onclick="svCloudDownload()">📥 CLOUD LOAD</button>
-        <div id="sv-cloud-msg" class="sv-msg"></div>
-        <div class="sv-hint" style="color:#ff6666">⚠️ save ปัจจุบันจะถูกแทนที่</div>
-      </div>
-
-      <div class="sv-lock-note">🔒 Save นี้ผูกได้เพียง 1 PLAYER ID</div>
-    </div>
-
-    <!-- RESET Panel -->
-    <div class="sv-panel" id="svPanel-reset">
-      <div class="sv-hint" style="color:#ff6600">⚠️ ลบข้อมูลทั้งหมด<br>เหรียญ อัพเกรด การ์ด และสถิติ<br>คืนไม่ได้!</div>
-      <button class="sv-btn danger" onclick="svConfirmReset()" id="sv-reset-btn">🗑️ RESET ACCOUNT</button>
+    <section class="local-save-reset">
+      <span>Reset local progress</span>
+      <button class="sv-btn danger" onclick="svConfirmReset()" id="sv-reset-btn">RESET ACCOUNT</button>
       <div id="sv-reset-msg"></div>
-    </div>
+    </section>
   </div>
 </div>
 <!-- ══ SHOP ══ -->

@@ -12470,3 +12470,134 @@ Object.assign(window, {
   // ── settings ──
   toggleSetting, setSettingVolume, setFlashEffect,
 });
+
+
+/* Local Save Copy — no cloud UI, no remote sync. */
+let _pendingLocalImport = null;
+function _encodeSaveCode(value) {
+  const bytes = new TextEncoder().encode(JSON.stringify(value));
+  let binary = '';
+  bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+  return 'NOCTISAK47-SAVE:' + btoa(binary).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+}
+function _decodeSaveCode(code) {
+  const raw = String(code || '').trim();
+  if (!raw.startsWith('NOCTISAK47-SAVE:')) throw new Error('Save code format not recognized.');
+  const b64 = raw.slice('NOCTISAK47-SAVE:'.length).replace(/-/g,'+').replace(/_/g,'/');
+  const binary = atob(b64 + '='.repeat((4 - b64.length % 4) % 4));
+  const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function _makePortableSave() {
+  const payload = normalizeSaveData(JSON.parse(JSON.stringify(save)));
+  delete payload.cloudPlayerId;
+  delete payload.deviceId;
+  return { format:'NOCTISAK47_SAVE', formatVersion:1, game:'NOCTISAK47: OVERDRIVE RAMPAGE', exportedAt:new Date().toISOString(), payload };
+}
+function exportLocalSave() {
+  try {
+    doSave('export');
+    const portable = _makePortableSave();
+    const json = JSON.stringify(portable, null, 2);
+    const blob = new Blob([json], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'NOCTISAK47_Save_' + new Date().toISOString().slice(0,10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    const code = _encodeSaveCode(portable);
+    const panel = $('localSaveImport');
+    if (panel) panel.hidden = false;
+    const input = $('localSaveCode');
+    if (input) input.value = code;
+    const msg = $('localSaveMessage');
+    if (msg) msg.textContent = 'Save exported. Keep the file or copy the save code below.';
+  } catch (e) {
+    const msg = $('localSaveMessage'); if (msg) msg.textContent = 'Export failed: ' + (e.message || 'Unknown error');
+  }
+}
+function _parsePortableSave(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Invalid save data.');
+  const portable = raw.format === 'NOCTISAK47_SAVE' ? raw : {format:'NOCTISAK47_SAVE',formatVersion:0,payload:raw.payload || raw};
+  if (!portable.payload || typeof portable.payload !== 'object' || Array.isArray(portable.payload)) throw new Error('Save payload is missing.');
+  if (JSON.stringify(portable).length > 2_000_000) throw new Error('Save file is too large.');
+  const forbidden = ['__proto__','prototype','constructor'];
+  const scan = value => {
+    if (!value || typeof value !== 'object') return;
+    Object.keys(value).forEach(key => {
+      if (forbidden.includes(key)) throw new Error('Unsafe save field detected.');
+      scan(value[key]);
+    });
+  };
+  scan(portable.payload);
+  const p = normalizeSaveData(JSON.parse(JSON.stringify(portable.payload)));
+  return {portable,payload:p};
+}
+async function previewLocalSaveFile(input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 2_000_000) throw new Error('Save file is too large.');
+    const parsed = _parsePortableSave(JSON.parse(await file.text()));
+    _pendingLocalImport = parsed.payload;
+    $('localSaveImport').hidden = false;
+    $('localSavePreview').textContent = 'Save preview — ' + (parsed.payload.coins || 0).toLocaleString() + ' Zeny · ' + (parsed.payload.gamesCompleted || 0) + ' runs · ' + Object.keys(parsed.payload.cardCopies || {}).length + ' card types';
+    $('localSaveConfirm').disabled = false;
+    $('localSaveMessage').textContent = 'Save file validated. Confirm to replace current progress.';
+  } catch(e) {
+    _pendingLocalImport = null;
+    $('localSavePreview').textContent = '';
+    $('localSaveConfirm').disabled = true;
+    $('localSaveMessage').textContent = 'Import rejected: ' + (e.message || 'Invalid save');
+  } finally { input.value = ''; }
+}
+function previewLocalSaveCode() {
+  try {
+    const parsed = _parsePortableSave(_decodeSaveCode($('localSaveCode').value));
+    _pendingLocalImport = parsed.payload;
+    $('localSavePreview').textContent = 'Save preview — ' + (parsed.payload.coins || 0).toLocaleString() + ' Zeny · ' + (parsed.payload.gamesCompleted || 0) + ' runs · ' + Object.keys(parsed.payload.cardCopies || {}).length + ' card types';
+    $('localSaveConfirm').disabled = false;
+    $('localSaveMessage').textContent = 'Save code validated. Confirm to replace current progress.';
+  } catch(e) {
+    _pendingLocalImport = null;
+    $('localSavePreview').textContent = '';
+    $('localSaveConfirm').disabled = true;
+    $('localSaveMessage').textContent = 'Import rejected: ' + (e.message || 'Invalid save');
+  }
+}
+function confirmLocalSaveImport() {
+  if (!_pendingLocalImport) return;
+  if (!confirm('Replace current progress with this save? A backup of your current save will be created first.')) return;
+  const current = _safeLocalStorageGet(SAVE_STORAGE_KEY);
+  if (current && !_safeLocalStorageSet(SAVE_STORAGE_KEY + '_pre_import_backup', current)) {
+    $('localSaveMessage').textContent = 'Import cancelled: could not create a backup of the current save.';
+    return;
+  }
+  try {
+    save = normalizeSaveData(JSON.parse(JSON.stringify(_pendingLocalImport)));
+    gameSettings = normalizeSettings(save.settings || gameSettings);
+    save.settings = gameSettings;
+    applyAudioSettings();
+    if (!_storeLocalSave(save)) throw new Error('Could not write imported save to local storage.');
+    _pendingLocalImport = null;
+    $('localSaveMessage').textContent = 'Save imported successfully. Reloading game…';
+    setTimeout(() => location.reload(), 500);
+  } catch(e) {
+    if (current) _safeLocalStorageSet(SAVE_STORAGE_KEY, current);
+    $('localSaveMessage').textContent = 'Import failed. Previous save restored: ' + (e.message || 'Unknown error');
+  }
+}
+window.exportLocalSave = exportLocalSave;
+window.previewLocalSaveFile = previewLocalSaveFile;
+window.previewLocalSaveCode = previewLocalSaveCode;
+window.confirmLocalSaveImport = confirmLocalSaveImport;
+window.openSaveModal = function(){ const el=$('saveModal'); if(el) el.style.display='flex'; };
+window.closeSaveModal = function(){ const el=$('saveModal'); if(el) el.style.display='none'; };
+// Hard-disable all cloud entry points and automatic sync paths.
+scheduleCloudSync = function(){};
+startupCloudRestore = async function(){};
+flushPendingCloudSync = async function(){};
+performCloudSync = async function(){ return false; };
+autoCloudSave = function(){};
+_cpInit = function(){};
