@@ -7599,3 +7599,132 @@ body.low-vfx #cardModalContent.card-star-3 .card-detail-frame-glow,body.low-vfx 
   .cf-materials strong{font-size:14px}
   .cf-upgrade-btn{min-height:36px;font-size:10px}
 }
+
+/* CARD AWAKENING — semantic passive colors (meaningful accents, not rainbow UI). */
+.cf-ability-preview .cf-stat{padding:2px 5px;border-radius:3px;background:rgba(255,255,255,.018)}
+.cf-ability-preview .cf-stat>span{color:#a0a5b2}
+.cf-ability-preview .cf-stat>strong{color:var(--cf-stat-color,#e9edf5)}
+.cf-ability-preview .cf-stat>strong i{color:var(--cf-stat-color,#8effc2)}
+.cf-stat--economy{--cf-stat-color:#f2c65d}
+.cf-stat--damage{--cf-stat-color:#ff806f}
+.cf-stat--drop{--cf-stat-color:#65d99a}
+.cf-stat--combo{--cf-stat-color:#63d8ed}
+.cf-stat--defense{--cf-stat-color:#83aef5}
+.cf-stat--survival{--cf-stat-color:#8bc9f2}
+.cf-stat--overdrive{--cf-stat-color:#c49aff}
+.cf-stat--utility{--cf-stat-color:#c4cbd8}
+.cf-bonus:has(+.cf-ability-preview) span{color:#b8c4d8}
+.cf-bonus:not(:has(+.cf-ability-preview)) span{color:#777}
+.cf-ability-preview .cf-stat>strong i{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--cf-stat-color) 35%,transparent))}
+@media(prefers-reduced-motion:reduce){.cf-ability-preview .cf-stat>strong i{filter:none}}
+
+
+/* CARD DETAIL MODAL — full-page color pass.
+   Keep the dark RPG surface; use rarity accents across the complete content
+   hierarchy, not only the card frame. Legendary/Mythic retains prismatic identity. */
+#cardModalContent.card-detail-vfx{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(77,111,165,.16),transparent 48%),
+    linear-gradient(165deg,#101827 0%,#0b101b 52%,#090d16 100%);
+  border-color:rgba(133,161,204,.28);
+}
+#cardModalName{
+  color:#f4f7ff;
+  text-shadow:0 2px 14px rgba(104,174,255,.22);
+}
+#cardModalTier{
+  font-weight:800;
+  text-shadow:0 0 12px currentColor;
+}
+#cardModalEffect{
+  color:#e0e8f5;
+  text-shadow:0 1px 2px rgba(0,0,0,.55);
+}
+#cardModalEffect strong,#cardModalEffect b{color:#fff}
+#cardModalTradeoff{color:#ff8b98}
+#cardModalContent .card-ability-section,
+#cardModalContent .card-detail-ability,
+#cardModalContent .card-effect-section{
+  border-color:color-mix(in srgb,var(--cd-theme,#79caff) 38%,rgba(255,255,255,.08));
+  background:linear-gradient(135deg,color-mix(in srgb,var(--cd-theme,#79caff) 10%,rgba(15,20,32,.92)),rgba(9,13,22,.88));
+}
+#cardModalContent .card-ability-section h3,
+#cardModalContent .card-detail-ability h3,
+#cardModalContent .card-effect-section h3{
+  color:var(--cd-theme2,var(--cd-theme,#8fdcff));
+  text-shadow:0 0 10px color-mix(in srgb,var(--cd-theme,#79caff) 28%,transparent);
+}
+#cardModalContent .cf-heading{color:#c5d2e6}
+#cardModalContent .cf-rank{color:#fff;text-shadow:0 0 10px rgba(122,190,255,.4)}
+#cardModalContent .cf-bonus span{color:#b7c9e4}
+#cardModalContent .cf-ability-preview>div{
+  background:rgba(255,255,255,.035);
+  border:1px solid rgba(150,177,218,.12);
+  border-radius:4px;
+  padding:3px 6px;
+}
+#cardModalContent .cf-ability-preview>div>span{color:#aebbd0}
+#cardModalContent .cf-ability-preview>div>strong{color:var(--cf-stat-color,#eaf1ff)}
+#cardModalContent .cf-ability-preview i{color:var(--cf-stat-color,#8effc2);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--cf-stat-color,#8effc2) 35%,transparent))}
+#cardModalContent .cf-next-hint{color:#9baac2}
+#cardModalContent .cf-materials>div{
+  background:linear-gradient(145deg,rgba(65,91,132,.17),rgba(255,255,255,.025));
+  border-color:rgba(135,166,214,.22);
+}
+#cardModalContent .cf-materials small{color:#a9bad4}
+#cardModalContent .cf-materials strong{color:#f4f7ff}
+#cardModalContent .cf-upgrade-btn:not(:disabled){
+  border-color:#75b9ef;
+  color:#081522;
+  background:linear-gradient(110deg,#b9e8ff,#66b8ed 52%,#4384d2);
+  box-shadow:0 0 14px rgba(74,164,235,.18);
+}
+#cardModalContent .cf-upgrade-btn:disabled{
+  border-color:rgba(130,151,181,.2);
+  background:linear-gradient(110deg,rgba(67,82,106,.18),rgba(27,35,49,.7));
+  color:#8996aa;
+}
+#cardModalContent .cf-max-title{
+  background:linear-gradient(90deg,#ff668c,#ffd76d,#7dffe0,#7eaeff,#df8aff);
+  background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 8px rgba(135,205,255,.28));
+}
+#cardModalContent .cf-fusion-panel,
+#cardModalContent .card-fusion-panel{
+  border-color:rgba(139,169,214,.24);
+  background:linear-gradient(155deg,rgba(23,31,48,.96),rgba(10,13,22,.98));
+}
+#cardModalContent.card-detail-vfx--premium{border-color:rgba(47,184,255,.42)}
+#cardModalContent.card-detail-vfx--elite{border-color:rgba(255,204,65,.42)}
+#cardModalContent.card-detail-vfx--mythic{
+  border-color:transparent;
+  background:
+    linear-gradient(155deg,rgba(18,15,31,.97),rgba(10,13,22,.98)) padding-box,
+    linear-gradient(115deg,#ff668c,#ffd76d,#78f5d4,#70aaff,#d78cff,#ff668c) border-box;
+  background-size:auto,240% 240%;
+  animation:cardModalPrismaticPage 9s linear infinite;
+}
+#cardModalContent.card-detail-vfx--mythic #cardModalTier{
+  background:linear-gradient(90deg,#ff668c,#ffd76d,#78f5d4,#70aaff,#d78cff);
+  background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+@keyframes cardModalPrismaticPage{to{background-position:0 0,240% 0}}
+@media(prefers-reduced-motion:reduce){
+  #cardModalContent.card-detail-vfx--mythic{animation:none}
+}
+
+/* Actual description markup uses .card-modal-section-header. */
+#cardModalContent .card-modal-section-header{
+  display:inline-block;
+  color:var(--cd-theme2,var(--cd-theme,#8fdcff));
+  text-shadow:0 0 9px color-mix(in srgb,var(--cd-theme,#79caff) 35%,transparent);
+}
+#cardModalContent .card-modal-section-header.ability-vfx{
+  border-left:2px solid currentColor;
+  padding-left:7px;
+}
+#cardModalContent.card-detail-vfx--elite .card-modal-section-header{color:#ffd36b}
+#cardModalContent.card-detail-vfx--mythic .card-modal-section-header{
+  background:linear-gradient(90deg,#ff668c,#ffd76d,#78f5d4,#70aaff,#d78cff);
+  background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
