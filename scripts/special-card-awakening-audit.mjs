@@ -6,7 +6,39 @@ for (const id of SPECIAL_AWAKENING_CARDS) {
   assert.ok(getSpecialAwakening(id, 5));
   assert.equal(getSpecialAwakening(id, 99) && Object.keys(getSpecialAwakening(id, 99)).length > 0, true);
 }
+// Zero-star values must exactly preserve the pre-awakening live behavior.
 assert.equal(getSpecialAwakening('hy', 0).breakPerHead, .10);
+assert.equal(getSpecialAwakening('hy', 0).wpPerHead, .20);
+assert.equal(getSpecialAwakening('hy', 0).burstScore, 500);
+assert.equal(getSpecialAwakening('hy', 0).burstDurationMs, 4000);
+assert.equal(getSpecialAwakening('hy', 0).spawnDelayMultiplier, .80);
+assert.equal(getSpecialAwakening('dk', 0).treasureWindowMs, 2200);
+assert.equal(getSpecialAwakening('dk', 0).bossBurstPct, .15);
+assert.equal(getSpecialAwakening('dk', 0).normalBurstMultiplier, 1.50);
+assert.equal(getSpecialAwakening('dk', 0).odGain, 12);
+assert.equal(getSpecialAwakening('bh', 0).bloodChainBase, 4);
+assert.equal(getSpecialAwakening('bh', 0).bloodChainStep, 1.50);
+assert.equal(getSpecialAwakening('os', 0).stackZeny, 25);
+assert.equal(getSpecialAwakening('os', 0).judgmentDamageMultiplier, 2);
+assert.equal(getSpecialAwakening('os', 0).judgmentZenyMultiplier, 2);
+assert.equal(getSpecialAwakening('os', 0).judgmentDurationMs, 8000);
+assert.equal(getSpecialAwakening('os', 0).deathDefySeconds, 15);
+assert.equal(getSpecialAwakening('gb', 0).baseZenyMultiplier, 3);
+assert.equal(getSpecialAwakening('gb', 0).rushZenyMultiplier, 9);
+assert.equal(getSpecialAwakening('gb', 0).rushClickZeny, 8);
+assert.equal(getSpecialAwakening('ld', 0).contractDurationMs, 8000);
+assert.equal(getSpecialAwakening('ld', 0).positiveEffectMultiplier, 1);
+// Star 5 must strictly improve every scalable numeric benefit.
+for (const [id, keys] of Object.entries({
+  hy: ['breakPerHead','wpPerHead','burstScore','burstDurationMs'],
+  dk: ['treasureWindowMs','bossBurstPct','normalBurstMultiplier','plunderZenyMultiplier','odGain'],
+  bh: ['bloodChainStep'],
+  os: ['stackZeny','judgmentDamageMultiplier','judgmentZenyMultiplier','judgmentDurationMs','deathDefySeconds'],
+  gb: ['baseZenyMultiplier','rushZenyMultiplier','rushClickZeny'],
+  ld: ['contractDurationMs','positiveEffectMultiplier']
+})) for (const key of keys) assert.ok(getSpecialAwakening(id, 5)[key] > getSpecialAwakening(id, 0)[key], id + ' star 5 must buff ' + key);
+assert.equal(getSpecialAwakening('os', 5).deathDefySeconds, 20);
+assert.equal(getSpecialAwakening('ld', 5).maxDebtStacks, getSpecialAwakening('ld', 0).maxDebtStacks);
 assert.ok(Math.abs(getSpecialAwakening('hy', 5).breakPerHead - .15) < 1e-9);
 assert.ok(Math.abs(getSpecialAwakening('dk', 5).bossBurstPct - .20) < 1e-9);
 assert.equal(getSpecialAwakening('dk', 5).treasureWindowMs, 2700);
