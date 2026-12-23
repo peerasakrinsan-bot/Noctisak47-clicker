@@ -6,7 +6,10 @@ export const CARD_FUSION = Object.freeze({
   // Base Zeny cost for each next star, before rarity multiplier.
   zenyCosts: Object.freeze([2500, 7000, 18000, 45000, 100000]),
   // Cumulative card-specific ability scaling at each star (not global tap damage).
-  abilityBonusPct: Object.freeze([0, 0.05, 0.15, 0.25, 0.375, 0.50]),
+  abilityBonusPct: Object.freeze([0, 0.01, 0.02, 0.03, 0.04, 0.05]),
+  // Global passive contribution is capped per stat to prevent 90 owned cards
+  // from stacking into runaway damage/economy/OD. Cap = 10% of strongest card base.
+  passiveStatCapPct: 0.10,
   rarityCostMultiplier: Object.freeze({ standard: 1, premium: 1.5, elite: 2.5, mythic: 4 }),
   maxStarDuplicateZeny: Object.freeze({ standard: 100, premium: 800, elite: 3000, mythic: 10000 }),
 });
@@ -71,4 +74,64 @@ export function applyCardStarAbilityBonus(state, star) {
     }
   }
   return state;
+}
+
+
+// Permanent star passives: every owned card contributes only the star-scaled
+// portion of its positive numeric ability. The card's full base ability remains
+// tied to the normal Active Card selection. Boolean/trigger mechanics and
+// negative trade-offs are deliberately excluded to avoid starting 90 card
+// timers or activating mutually exclusive mechanics at once.
+export function applyOwnedCardStarPassives(state, cards, unlockedCardIds, cardStars) {
+  if (!state || typeof state !== 'object' || !Array.isArray(cards)) return state;
+  const unlocked = new Set(Array.isArray(unlockedCardIds) ? unlockedCardIds : []);
+  const passiveTotals = Object.create(null);
+  const strongestBaseByKey = Object.create(null);
+
+  for (const card of cards) {
+    if (!card || !unlocked.has(card.id) || typeof card.apply !== 'function') continue;
+    const star = cardStars && cardStars[card.id];
+    const bonusPct = getCardStarAbilityBonus(star);
+    if (bonusPct <= 0) continue;
+
+    const base = {};
+    try {
+      card.apply(base);
+    } catch {
+      continue;
+    }
+
+    for (const key of CARD_ABILITY_SCALABLE_KEYS) {
+      const value = base[key];
+      if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) continue;
+      passiveTotals[key] = (passiveTotals[key] || 0) + value * bonusPct;
+      strongestBaseByKey[key] = Math.max(strongestBaseByKey[key] || 0, value);
+    }
+  }
+
+  for (const [key, bonus] of Object.entries(passiveTotals)) {
+    if (bonus > 0 && Number.isFinite(bonus)) {
+      const cap = strongestBaseByKey[key] * CARD_FUSION.passiveStatCapPct;
+      const cappedBonus = Math.min(bonus, cap);
+      state[key] = (typeof state[key] === 'number' ? state[key] : 0) + cappedBonus;
+    }
+  }
+  return state;
+}
+
+// Preview the permanent contribution granted by one card's current/next star.
+export function getCardStarPassivePreview(card, star) {
+  if (!card || typeof card.apply !== 'function') return {};
+  const bonusPct = getCardStarAbilityBonus(star);
+  if (bonusPct <= 0) return {};
+  const base = {};
+  try { card.apply(base); } catch { return {}; }
+  const preview = {};
+  for (const key of CARD_ABILITY_SCALABLE_KEYS) {
+    const value = base[key];
+    if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+      preview[key] = Math.min(value * bonusPct, value * CARD_FUSION.passiveStatCapPct);
+    }
+  }
+  return preview;
 }
