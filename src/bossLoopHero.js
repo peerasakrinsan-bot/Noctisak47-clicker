@@ -3447,7 +3447,10 @@ function finishBattleBanner(banner) {
 
 function battleLog(line) {
   const b = BLH._battle; if (!b) return;
+  // Keep the in-memory history aligned with the visible battle log. A long
+  // auto-battle must not retain every line for the lifetime of the battle.
   b.log.push(line);
+  if (b.log.length > 40) b.log.splice(0, b.log.length - 40);
   const logEl = q('blh-bt-log');
   if (logEl) {
     // append เท่านั้น (ไม่ rebuild log ทั้งก้อน) — กัน flicker/scroll reset
