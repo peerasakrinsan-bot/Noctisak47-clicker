@@ -7814,3 +7814,23 @@ body.low-vfx #cardModalContent.card-star-3 .card-detail-frame-glow,body.low-vfx 
 @media(prefers-reduced-motion:reduce){
   #cardModalContent.card-detail-vfx--mythic{animation:none}
 }
+
+
+/* Local save copy modal — charcoal/red game theme */
+#saveModal .local-save-box{width:min(560px,94vw);max-height:min(88dvh,760px);overflow:auto;padding:20px;background:linear-gradient(160deg,#171719,#0b0b0d);border:1px solid #343438;box-shadow:0 20px 70px #000b}
+#saveModal .sv-title{color:#f0f0f0;letter-spacing:3px}
+.local-save-section{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid #29292d}
+.local-save-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.local-save-copy strong{font-size:clamp(16px,4vw,22px);color:#ededed}
+.local-save-copy span{font-size:13px;line-height:1.45;color:#a5a5a9}
+.local-save-primary{background:linear-gradient(135deg,#ff3045,#c90020)!important;border:1px solid #ff5262!important;color:#fff!important}
+.local-save-secondary{background:#19191d!important;border:1px solid #555!important;color:#eee!important}
+#saveModal .local-save-section .sv-btn{min-width:118px;white-space:nowrap}
+.local-save-import{padding:16px 0;display:flex;flex-direction:column;gap:10px}
+.local-save-import[hidden]{display:none}
+.local-save-import label{color:#ddd;font-weight:700}
+.local-save-import textarea{width:100%;resize:vertical;box-sizing:border-box;background:#09090b;border:1px solid #444;color:#eee;padding:12px;font:12px/1.5 monospace}
+.local-save-preview{font-size:13px;color:#6ff0b2;min-height:18px}
+#localSaveConfirm:disabled{opacity:.4;filter:grayscale(1)}
+.local-save-reset{margin-top:16px;padding-top:14px;border-top:1px solid #29292d;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#888;font-size:12px}
+@media(max-width:420px){.local-save-section{align-items:flex-start;flex-direction:column}.local-save-section .sv-btn{align-self:stretch}}
