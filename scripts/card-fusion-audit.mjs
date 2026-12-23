@@ -48,7 +48,7 @@ applyOwnedCardStarPassives(
   { coin:1, crit:3, trade:5, mechanic:5 }
 );
 assert.ok(Math.abs(passiveState.cs_coinPct - .0512) < 1e-12, 'owned coin card contributes 1% of its +12% base ability at 1★');
-assert.ok(Math.abs(passiveState.cs_critDmgBonus - .056) < 1e-12, 'owned crit card contributes 3% of its +20% base ability at 3★');
+assert.ok(Math.abs(passiveState.cs_critDmgBonus - .006) < 1e-12, 'owned crit card contributes 3% of its +20% base ability at 3★');
 assert.ok(Math.abs(passiveState.cs_dmgBonus - .005) < 1e-12, 'positive trade-card benefit contributes 5% of its +10% base ability at 5★');
 assert.equal(passiveState.cs_enemyHpReduce, undefined, 'negative trade-offs never become permanent passives');
 assert.equal(passiveState.cs_hydra, undefined, 'boolean trigger mechanics never auto-activate as passives');
