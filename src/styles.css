@@ -8039,3 +8039,12 @@ body.low-vfx #cardModalContent.card-star-3 .card-detail-frame-glow,body.low-vfx 
 @media(max-width:520px){.civx-host,#cardDrawStage #cardDrawRevealVfx{inset:-8%}.civx-particle{width:4px;height:4px}}
 @media(prefers-reduced-motion:reduce){.card-inspection-vfx,.card-inspection-vfx *{animation:none!important;transition:none!important}.civx-core,.civx-ring,.civx-sigil,.civx-particle,.civx-glyph{opacity:.45!important}}
 body.low-vfx .card-inspection-vfx,body.flash-off .card-inspection-vfx{animation:none!important}
+
+
+/* ── Lazy Three.js card showcase (cosmetic-only, CSS fallback retained) ── */
+.three-card-active { isolation:isolate; }
+.three-card-canvas { contain:layout paint; }
+.three-card-fallback-hidden { opacity:0 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .three-card-canvas { display:none !important; }
+}
