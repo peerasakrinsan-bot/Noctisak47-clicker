@@ -101,7 +101,9 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   // Inspection host is a card-sized layout box, not a tall viewport.
   // Keep the reveal stage's existing host sizing untouched.
   if (host.id === 'cardDetailFrame') {
-    host.style.width = 'min(70%, 280px)';
+    host.style.width = '43%';
+    host.style.maxWidth = '320px';
+    host.style.minWidth = '160px';
     host.style.aspectRatio = imageWidth + ' / ' + imageHeight;
     host.style.height = 'auto';
     host.style.maxHeight = 'none';
@@ -134,8 +136,8 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
 
   const resize = () => {
     if (!host.isConnected) return;
-    const width = Math.max(1, host.clientWidth);
-    const height = Math.max(1, host.clientHeight);
+    const width = Math.max(1, host.getBoundingClientRect().width);
+    const height = Math.max(1, host.getBoundingClientRect().height);
     const aspect = width / height;
     renderer.setSize(width, height, false);
     camera.aspect = aspect;
