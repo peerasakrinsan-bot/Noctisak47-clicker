@@ -6746,6 +6746,7 @@ function _runSurpriseReveal(result, plan, screen) {
       img.classList.remove('flip-in');
       void img.offsetWidth;
       img.classList.add('flip-in');
+      hiddenEl.classList.remove('charging');
       hiddenEl.classList.add('flip-out');
       fireFlash();
 
@@ -6887,8 +6888,6 @@ function revealCard(e) {
     screen.classList.add('is-flipping');
     _revealState = 'flipping';
     _revealMark('RevealFlip', 'flipHalf=' + flipHalf + 'ms');
-    hiddenEl.classList.remove('charging');
-
     // Stage and decode the real face while the back is still fully visible.
     // Start both animations together: the face fades in as the back rotates out.
     whenReady(async () => {
