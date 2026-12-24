@@ -63,17 +63,22 @@ function play(id, rarity, host, stage) {
   root.dataset.cardId = id;
   root.setAttribute('aria-hidden','true');
   root.style.setProperty('--civx-color', spec.color);
-  const core=doc.createElement('div'); core.className='civx-core';
+  // Detail inspection keeps VFX on the perimeter so the card artwork stays unobstructed.
+  // Reveal retains its original center burst for the opening moment.
   const ring=doc.createElement('div'); ring.className='civx-ring';
   const ring2=doc.createElement('div'); ring2.className='civx-ring civx-ring-2';
-  const sigil=doc.createElement('div'); sigil.className='civx-sigil'; sigil.textContent=spec.glyphs[0];
-  const particles=doc.createElement('div'); particles.className='civx-particles';
-  const n=rarity==='mythic'?10:6, frag=doc.createDocumentFragment();
-  for(let i=0;i<n;i++){const p=doc.createElement('i');p.className='civx-particle civx-particle-'+(i%3);p.style.setProperty('--angle',(i*360/n)+'deg');p.style.setProperty('--distance',(rarity==='mythic'?68:48)+(i%3)*9+'px');p.style.setProperty('--delay',i*45+'ms');frag.appendChild(p);}
-  particles.appendChild(frag);
   const orbit=doc.createElement('div');orbit.className='civx-orbit-glyphs';
   spec.glyphs.forEach((glyph,i)=>{const node=doc.createElement('i');node.className='civx-glyph civx-glyph-'+i;node.textContent=glyph;node.style.setProperty('--angle',(i*120)+'deg');node.style.setProperty('--delay',i*70+'ms');orbit.appendChild(node);});
-  root.append(core,ring,ring2,sigil,particles,orbit); host.appendChild(root); current=root;
+  if(stage==='reveal'){
+    const core=doc.createElement('div'); core.className='civx-core';
+    const sigil=doc.createElement('div'); sigil.className='civx-sigil'; sigil.textContent=spec.glyphs[0];
+    const particles=doc.createElement('div'); particles.className='civx-particles';
+    const n=rarity==='mythic'?10:6, frag=doc.createDocumentFragment();
+    for(let i=0;i<n;i++){const p=doc.createElement('i');p.className='civx-particle civx-particle-'+(i%3);p.style.setProperty('--angle',(i*360/n)+'deg');p.style.setProperty('--distance',(rarity==='mythic'?68:48)+(i%3)*9+'px');p.style.setProperty('--delay',i*45+'ms');frag.appendChild(p);}
+    particles.appendChild(frag);
+    root.append(core,sigil,particles);
+  }
+  root.append(ring,ring2,orbit); host.appendChild(root); current=root;
   if(stage==='detail'){const t=setTimeout(()=>{if(current===root&&token===generation)root.classList.add('civx-idle');},780);timers.push(t);}
   return root;
 }
