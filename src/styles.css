@@ -1595,8 +1595,7 @@
   /* ── tap impact + suspense charge: press down, then rise & hold lifted ──
      The .charging class is kept through the HINT phase so the lifted hold
      persists until the flip starts (transform only). */
-  #cardDrawScreen.is-charging #cardDrawStage,
-  #cardDrawScreen.is-hinting #cardDrawStage {
+  #cardDrawScreen.is-charging #cardDrawStage {
     animation:revealChargePress var(--charge-dur) cubic-bezier(.34,1.56,.64,1) forwards;
   }
   #cardDrawScreen.is-charging #cardDrawHiddenImg {
@@ -1834,24 +1833,24 @@
   }
 
   /* ── the face-down card "frame" reacts; one bespoke animation per pattern ── */
-  #cardDrawScreen.fk-delayedUpgrade  #cardDrawHidden,
-  #cardDrawScreen.fk-frameCrack      #cardDrawHidden,
-  #cardDrawScreen.fk-particleReverse #cardDrawHidden,
+  #cardDrawScreen.fk-delayedUpgrade  #cardDrawHiddenImg,
+  #cardDrawScreen.fk-frameCrack      #cardDrawHiddenImg,
+  #cardDrawScreen.fk-particleReverse #cardDrawHiddenImg,
   #cardDrawScreen.fk-eclipseReveal   #cardDrawHiddenImg {
     animation:surpriseShake var(--trans-dur,460ms) cubic-bezier(.36,.07,.19,.97) both;
   }
-  #cardDrawScreen.fk-colorCorruption #cardDrawHidden,
+  #cardDrawScreen.fk-colorCorruption #cardDrawHiddenImg,
   #cardDrawScreen.fk-wrongColor      #cardDrawHiddenImg {
     animation:fkFlicker var(--trans-dur,460ms) steps(3,end) both;
   }
   #cardDrawScreen.fk-doubleUpgrade   #cardDrawHiddenImg {
     animation:surpriseGlitch calc(var(--trans-dur,760ms) / 2) cubic-bezier(.36,.07,.19,.97) both;
   }
-  #cardDrawScreen.fk-shadowReveal    #cardDrawHidden,
+  #cardDrawScreen.fk-shadowReveal    #cardDrawHiddenImg,
   #cardDrawScreen.fk-shadowSilhouette #cardDrawHiddenImg {
     animation:fkShadowDark var(--trans-dur,560ms) ease-in-out both;
   }
-  #cardDrawScreen.fk-falseRarity #cardDrawHidden,
+  #cardDrawScreen.fk-falseRarity #cardDrawHiddenImg,
   #cardDrawScreen.fk-brokenSeal #cardDrawHiddenImg {
     animation:surpriseShake var(--trans-dur,520ms) cubic-bezier(.36,.07,.19,.97) both;
   }
