@@ -21,6 +21,8 @@ jobs:
       - run: npm ci
       - name: OCA repeat purchase audit
         run: npm run oca-repeat-audit
+      - name: OCA inventory continuous-opening audit
+        run: npm run oca-inventory-batch-audit
       - name: Card audit (normal-mode CARD_POOL integrity)
         run: npm run card-audit
       - name: Card VFX audit
