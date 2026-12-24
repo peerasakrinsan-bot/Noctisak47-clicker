@@ -1,5 +1,6 @@
 // Lazy, isolated Three.js card presentation. The game remains fully usable without WebGL.
 const THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+const CARD_FIT_MARGIN = 1.15;
 let threePromise;
 const instances = new WeakMap();
 const generations = new WeakMap();
@@ -44,15 +45,14 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   const canvas = renderer.domElement;
   canvas.className = 'three-card-canvas';
   canvas.setAttribute('aria-hidden', 'true');
-  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;z-index:4;pointer-events:none;';
+  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;z-index:4;pointer-events:none;';
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
   host.appendChild(canvas);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 30);
-  camera.position.z = 5.2;
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
   scene.add(new THREE.AmbientLight(0xffffff, 1.45));
   const key = new THREE.DirectionalLight(0xffffff, 2.1);
   key.position.set(-2.5, 3.5, 5);
@@ -63,13 +63,16 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
 
   const group = new THREE.Group();
   scene.add(group);
-  const geometry = new THREE.PlaneGeometry(2.45, 3.5, 1, 1);
   const loader = new THREE.TextureLoader();
   loader.setCrossOrigin('anonymous');
 
   const loadTexture = url => new Promise((resolve, reject) => loader.load(url, texture => {
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    texture.wrapS = THREE.ClampToEdgeWrapping;
+    texture.wrapT = THREE.ClampToEdgeWrapping;
+    texture.repeat.set(1, 1);
+    texture.offset.set(0, 0);
     resolve(texture);
   }, undefined, reject));
 
@@ -87,6 +90,14 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
     return false;
   }
 
+  // Match the physical plane to the source artwork's real pixel ratio.
+  const image = frontTexture.image;
+  const imageWidth = Number(image?.naturalWidth || image?.videoWidth || image?.width) || 2;
+  const imageHeight = Number(image?.naturalHeight || image?.videoHeight || image?.height) || 3;
+  const cardHeight = 3.5;
+  const cardWidth = cardHeight * (imageWidth / imageHeight);
+  const geometry = new THREE.PlaneGeometry(cardWidth, cardHeight, 1, 1);
+
   const front = new THREE.Mesh(geometry, new THREE.MeshPhysicalMaterial({
     map: frontTexture, roughness: 0.3, metalness: 0.12, clearcoat: 0.85, clearcoatRoughness: 0.2
   }));
@@ -97,26 +108,34 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   back.position.z = -0.012;
   group.add(front, back);
 
-  const foilColor = rarity === 'mythic' ? new THREE.Color('#b77aff') : rarity === 'elite' ? new THREE.Color('#ffcb68') : new THREE.Color('#5bdcff');
-  const foil = new THREE.Mesh(new THREE.PlaneGeometry(2.46, 3.51), new THREE.ShaderMaterial({
+  const foil = new THREE.Mesh(new THREE.PlaneGeometry(cardWidth * 1.004, cardHeight * 1.004), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uColor: { value: foilColor } },
+    uniforms: { uTime: { value: 0 }, uColor: { value: rarity === 'mythic' ? new THREE.Color('#b77aff') : rarity === 'elite' ? new THREE.Color('#ffcb68') : new THREE.Color('#5bdcff') } },
     vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
     fragmentShader: 'varying vec2 vUv; uniform float uTime; uniform vec3 uColor; void main(){float sweep=pow(max(0.0,1.0-abs(vUv.x-(fract(uTime*0.16)*1.5-0.25))*3.2),3.0);float bands=0.5+0.5*sin((vUv.x+vUv.y+uTime*0.08)*18.0);float alpha=(0.035+sweep*0.17)*bands;gl_FragColor=vec4(uColor,alpha);}'
   }));
   foil.position.z = 0.018;
   group.add(foil);
 
-  const state = { renderer, scene, camera, group, geometry, frontTexture, backTexture, materials: [front.material, back.material, foil.material], foil, raf: 0, observer: null, resize: null, pointer: null, pointerLeave: null, visible: true, start: performance.now(), host, fallback };
+  const state = { renderer, scene, camera, group, geometry, frontTexture, backTexture, materials: [front.material, back.material, foil.material], foil, raf: 0, observer: null, resize: null, pointer: null, pointerLeave: null, visible: true, start: performance.now(), host, fallback, cardWidth, cardHeight };
   instances.set(host, state);
 
   const resize = () => {
     if (!host.isConnected) return;
     const rect = host.getBoundingClientRect();
     const width = Math.max(1, rect.width), height = Math.max(1, rect.height);
+    const aspect = width / height;
     renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.position.z = Math.max(4.2, 4.2 * (width / height < 0.62 ? 0.72 / (width / height) : 1));
+    camera.aspect = aspect;
+
+    // A sphere around the card bounds every corner at any tilt/flip angle.
+    // Fit against both frustum axes, then add a 15% safety margin.
+    const halfDiagonal = Math.hypot(cardWidth * 0.5, cardHeight * 0.5);
+    const halfFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
+    const verticalDistance = halfDiagonal / Math.tan(halfFov);
+    const horizontalDistance = halfDiagonal / (Math.tan(halfFov) * aspect);
+    camera.position.set(0, 0, Math.max(verticalDistance, horizontalDistance) * CARD_FIT_MARGIN);
+    camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
   };
   state.resize = resize;
