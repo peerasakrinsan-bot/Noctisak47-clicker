@@ -1,5 +1,6 @@
 // ── NOCTISAK47: OVERDRIVE RAMPAGE — game module (Stage 2A) ──────────────────
 import { normalizeCardFusionState, getCardStarAbilityBonus, applyOwnedCardStarPassives, getCardStarPassivePreview, getCardStarPassiveBase, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from './cardFusion.js';
+import { getOcaInventoryBatchRemaining, hasOcaInventoryBatchNext } from './ocaInventoryFlow.js';
 // ยกโค้ดเกมทั้งหมด (เดิม classic inline <script> 2 บล็อก: เกมหลัก + Card Mastery)
 // มาเป็น ES module เดียวแบบ verbatim — ไม่แก้ logic. โหลดผ่าน src/main.js.
 // inline onclick= ใน index.html ยังเรียกฟังก์ชันแบบ global ได้ผ่าน window bridge ท้ายไฟล์.
@@ -7083,7 +7084,7 @@ function collectCard() {
   // would be a false positive if the sync later fails (offline, timeout, 401).
   markCardOpenBatch(null);
   scheduleCloudSync('card_opened', { silentToast: false, batchToast: false, reason: 'card_opened' });
-  if (inventoryBatchType && (save.ocaTickets && save.ocaTickets[inventoryBatchType] || 0) > 0) {
+  if (inventoryBatchType && hasOcaInventoryBatchNext(inventoryBatchType, save.ocaTickets)) {
     _ocaTicketInProgress = false; _resetCardDrawScreen(); $('cardDrawScreen').style.display = 'flex';
     updateOcaInventoryBatchUI(true); return;
   }
@@ -12050,11 +12051,11 @@ let _ocaInventoryBatchType = null;
 function updateOcaInventoryBatchUI(showNext = false) {
   const type = _ocaInventoryBatchType;
   const validType = ['standard','premium','elite'].includes(type);
-  const remaining = validType ? Math.max(0, Number(save.ocaTickets && save.ocaTickets[type]) || 0) : 0;
+  const remaining = validType ? getOcaInventoryBatchRemaining(type, save.ocaTickets) : 0;
   const status = $('cardDrawOcaBatchStatus');
   const nextBtn = $('cardDrawOcaNextBtn');
   if (status) { status.textContent = validType ? `${type.toUpperCase()} TICKETS LEFT: ${remaining}` : ''; status.classList.toggle('visible', validType); }
-  if (nextBtn) { nextBtn.textContent = `OPEN NEXT · ${remaining} LEFT`; nextBtn.classList.toggle('visible', !!(showNext && validType && remaining > 0)); nextBtn.disabled = !showNext || !validType || remaining <= 0 || _ocaTicketInProgress; }
+  if (nextBtn) { nextBtn.textContent = `OPEN NEXT · ${remaining} LEFT`; nextBtn.classList.toggle('visible', !!(showNext && hasOcaInventoryBatchNext(type, save.ocaTickets))); nextBtn.disabled = !showNext || !validType || remaining <= 0 || _ocaTicketInProgress; }
 }
 function openNextOcaTicket() {
   const type = _ocaInventoryBatchType;
