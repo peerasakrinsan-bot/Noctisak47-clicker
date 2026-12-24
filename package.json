@@ -24,6 +24,7 @@
     "oca-inventory-batch-audit": "node scripts/oca-inventory-batch-audit.mjs && node scripts/oca-inventory-last-ticket-test.mjs",
     "daily-oca-rewards-audit": "node scripts/daily-oca-rewards-audit.mjs",
     "three-card-showcase-audit": "node scripts/three-card-showcase-audit.mjs",
+    "card-detail-fit-audit": "node scripts/card-detail-fit-audit.mjs",
     "card-description-audit": "node scripts/card-description-audit.mjs",
     "pwa-update-audit": "node scripts/pwa-update-audit.mjs",
     "oca-flow-audit": "node scripts/oca-flow-audit.mjs"
