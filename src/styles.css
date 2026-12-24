@@ -1952,7 +1952,7 @@
   @media (prefers-reduced-motion: reduce) {
     .reveal-surprise-veil { opacity:0 !important; transition:none !important; }
     #cardDrawScreen[class*="fk-"] #cardDrawHiddenImg { animation:none !important; }
-    #cardDrawScreen[class*="fk-"] #cardDrawHiddenImg::after { display:none !important; }
+    #cardDrawScreen[class*="fk-"] #cardDrawHidden::after { display:none !important; }
   }
 
   @media (prefers-reduced-motion: reduce) {
