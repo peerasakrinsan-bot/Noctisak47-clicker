@@ -1580,7 +1580,6 @@ const VFX_MAP = {
            head:  [['hydraHeads', '#7dffb0', 1]],
            break: [['breakCrack', '#44ff88', true]],
            burst: [['hydraHeads', '#7dffb0', 3], ['drainPulse', '#44ff88'], ['spark', '#aaffcc', 8]],
-         ,
            activate: [["hydraHeads","#7dffb0",3],["spark","#aaffcc",6]]} },
   // FREEONI — FREE MODE น้ำแข็ง: วาบเย็น + พัลส์ฟ้า + สะเก็ดน้ำแข็งตอน BREAK, OD glow + สะเก็ดเย็นตอน AK47→OD
   ph:  { rarity: 'elite', theme: 'time', affects: 'break', aura: ['ice', '#66ccff'],  on: { break: [['frostShatter', '#aaf0ff', 7]], ak47: [['frostShatter', '#cdeaff', 5]] ,
@@ -1591,7 +1590,6 @@ const VFX_MAP = {
   tg:  { rarity: 'elite', theme: 'break', affects: 'break', aura: ['shell',  '#9bbb55'],  on: {
            break:  [['shellGuard', '#bfe07a']],
            stance: [['shellGuard', '#bfe07a'], ['flash', '#16240a']],
-         ,
            activate: [["shellGuard","#bfe07a"]]} },
   // DRAKE — DRAKE PLUNDER ("X MARKS THE SPOT"): ปล้นครั้งใหญ่ตอนแตะจุดสมบัติทอง
   // วาบ + เบิร์สต์ทอง + ฟันคู่ + สะเก็ดทองเยอะ. affects:'zeny' เพราะปล้น Zeny → HUD โซนคะแนนเด้ง
@@ -1612,7 +1610,6 @@ const VFX_MAP = {
   ic:  { rarity: 'elite', theme: 'soul', affects: 'break', aura: ['glow',  '#cc66ff'],  on: {
            contract: [['talismanCut', '#cc66ff', 5], ['flash', '#1a0a2a']],
            break:    [['talismanCut', '#d49bff', 3]],
-         ,
            activate: [["talismanCut","#cc66ff"]]} },
   // STORMYNITE — STORM CHARGE: สายฟ้าฟาด + วาบ + สะเก็ดไฟฟ้า
   sk:  { rarity: 'elite', theme: 'crit', affects: 'odBar', aura: ['storm',  '#66ddff'],  on: { od: [['stormStrike', '#9be7ff']] ,
@@ -1622,7 +1619,6 @@ const VFX_MAP = {
   dl:  { rarity: 'elite', theme: 'soul', affects: 'break', aura: ['night', '#7744aa'], on: {
            break:      [['breakCrack', '#9a66cc'], ['nightVeil', '#9a66cc', 6]],
            nightstack: [['nightVeil', '#9a66cc', 4]],
-         ,
            activate: [["nightVeil","#7744aa"]]} },
   // MOONLIGHT FEVER — โหมดฟีเวอร์แสงจันทร์: ออร่าจันทราหายใจ (passive) → จังหวะพัลส์ +
   // จันทร์เสี้ยวกวาด (trigger) → สุริยุปราคา + คลื่นฟีเวอร์ + ประกายเงินดูดเข้า (burst).
@@ -1631,7 +1627,6 @@ const VFX_MAP = {
            od:    [['eclipseRing', '#cdd8ff'], ['feverWave', '#9a6cff'], ['moonPulse', '#bcd0ff', 'peak'], ['lunarSpark', '#eef3ff', 10]],
            break: [['moonPulse', '#bcd0ff'], ['crescentArc', '#8fe9ff', 2]],
            ak47:  [['crescentArc', '#bcd0ff', 2], ['lunarSpark', '#eef3ff', 8]],
-         ,
            activate: [["eclipseRing","#cdd8ff"],["moonPulse","#bcd0ff","peak"]]} },
   // MINORAGE — ORE RAGE (ขุดแร่/เกรี้ยว): ออร่าแร่อำพันร้อน; เก็บแร่ = สะเก็ดเหมือง + pip,
   // ใช้แร่ตอน BREAK = แร่ปะทุ (oreErupt: ก้อนแร่เจียระไนกระเด็น, reset stack), ครบ 3 (RAGE RUSH) =
@@ -1640,7 +1635,6 @@ const VFX_MAP = {
            oregain: [['spark', '#ffb733', 5]],
            break:   [['oreErupt', '#ff7722', 6], ['breakCrack', '#d8a14e', true]],
            rage:    [['oreErupt', '#ff5522', 9], ['pulse', '#ff3322']],
-         ,
            activate: [["oreErupt","#cc7733"]]} },
   // EXECUSIONER — EXECUTION MODE ฟันขวานประหาร: วาบดำ + รอยฟันหนัก + รอยร้าวหนัก + คลื่นมืด (chop impact)
   ex:  { rarity: 'elite', theme: 'crit', affects: 'break', aura: ['shadow', '#cc3333'], on: { break: [['guillotine', '#ff5544']] ,
@@ -1682,7 +1676,6 @@ const VFX_MAP = {
   th:  { rarity: 'mythic', theme: 'thanatos', affects: 'timer', world: 'thanatos', aura: ['shadow', '#cc00cc'], on: {
            thanatos: [['timeStop', '#e0b3ff'], ['voidRift', '#660066'], ['reaperScythe', '#cc44cc', 2], ['deathKnell', '#cc00cc'], ['soulReap', '#dd99ff', 8]],
            ak47:     [['reaperScythe', '#dd55dd', 1], ['soulReap', '#e0b3ff', 6]],
-         ,
            activate: [["timeStop","#cc00cc"],["voidRift","#660066"],["reaperScythe","#cc66ff"]]} },
   // BAPHOBET — DEVIL BET / สัญญาปีศาจ (demonContract): ออร่านรกแดง-ดำหายใจ (passive) →
   // BREAK = เดิมพัน: วงสัญญานรก + คลื่นไฟต้องสาป + เล็บปีศาจ → แต่ละ SIN ที่ได้ = พัลส์สัญญา:
@@ -1695,7 +1688,6 @@ const VFX_MAP = {
            bloodmoney: [['cursedCoin', '#d4af37'], ['sinEmber', '#ff5522', 4], ['demonSigil', '#cc0011']],
            break:      [['contractRing', '#aa0000'], ['cursedFlame', '#ff4400'], ['slash', '#ff2233', 3]],
            deviltax:   [['demonSigil', '#ffcc33'], ['bloodShock', '#cc0011'], ['devilBetBurst', '#ffcc33'], ['cursedFlame', '#ff3300']],
-         ,
            activate: [["demonSigil","#cc0000"],["contractRing","#ff3344"]]} },
   // EDGEGA — Lv2 Burst เสือ (claw rake): ไม่ใช่ไฟพุ่งกลางแล้ว — เป็น "รอยเล็บเสือปะทุ"
   // (วาบ + กรงเล็บ 4 รอยขนานราดข้าม + สะเก็ดคม) ตอน Lv2 Burst เปิด ทุก 15 วิ. ต่างชัด
@@ -1716,7 +1708,6 @@ const VFX_MAP = {
            break:     [['soulGather', '#ffdd66'], ['pulse', '#ffd84a']],
            soulstack: ['soulGather', '#ffe07a'],
            judgment:  [['flash', '#1a1400'], ['judgmentSeal', '#ffdd66'], ['holyBurst', '#cc88ff'], ['soulGather', '#ffe680'], ['pulse', '#cc88ff']],
-         ,
            activate: [["judgmentSeal","#ffdd66"],["soulGather","#fff0aa"]]} },
   // MISSSTRESS — ราชินีผึ้งสายฟ้าเหลือง (bee queen): ฝูงผึ้งทองรุมบิน + สายฟ้า + เหรียญทอง
   // (zeny ตอน OD). ฝูงผึ้งทำให้ "ราชินีผึ้ง" ออกชัด ไม่ใช่แค่สายฟ้า+เหรียญกลาง.
@@ -1729,7 +1720,6 @@ const VFX_MAP = {
   mt:  { rarity: 'mythic', theme: 'zeny', affects: 'zeny', world: 'hive', aura: ['hive',  '#ffd24a'],  on: {
            od:   [['honeycombBurst', '#ffcf4a'], ['queenSwarm', '#ffd24a', 'command'], ['coinBurst', '#ffe21a']],
            hive: [['queenSwarm', '#ffd24a']],
-         ,
            activate: [["queenSwarm","#ffd24a"],["honeycombBurst","#ffdd77"]]} },
   // GOLDEN BRUH — MIDAS GOLD RUSH (goldRush): ยิงที่ context 'combo' จริง ตอน combo เต็ม
   // (GOLD RUSH เปิด). บุคลิก "เจ้าแห่งทองคำ/รวยปะทุ" เฉพาะตัว: แกนทองกิลด์ + วงช็อกทอง +
@@ -1750,7 +1740,6 @@ const VFX_MAP = {
   oh:  { rarity: 'mythic', theme: 'time', affects: 'odBar', world: 'void', aura: ['void', '#e8f4ff'],  on: {
            od:          [['flash', '#0a0a14'], ['gravityWell', '#e8f4ff']],
            singularity: [['flash', '#ffffff'], ['gravityWell', '#cfe4ff', 'singularity']],
-         ,
            activate: [["gravityWell","#e8f4ff"]]} },
   // LORD OF DEBT — DEBT CONTRACT (debtContract): ออร่าหนี้ม่วง-ทองบัญชี "หายใจ" (passive) ที่
   // ความเข้มไต่ตาม DEBT STACK จริง 0–5 → 0–3 (ภาระสะสมเห็นได้ตลอด, ตัวนับ #debtStackCounter ยัง
@@ -1766,14 +1755,12 @@ const VFX_MAP = {
            break:     [['sealBreak', '#b066dd']],
            debtclear: [['debtCoinDrain', '#d4a017'], ['ledgerGlyph', '#ff6688', 4]],
            hit:       [['slash', '#7744aa', 1], ['debtChain', '#9944cc', 2]],
-         ,
            activate: [["debtSeal","#9944cc"],["debtChain","#bb66ee"]]} },
   // CATULLANUX — ราชาแมว COMBO LOCK: วงเล็บเป้าหมาย 4 มุมหุบเข้า "ล็อกคอมโบ" (combo lock) ตอน
   // AK47 ครบ/BREAK สำเร็จ + รอยร้าวหนัก. affects=combo → กรอบคอมโบตอบสนอง (คอมโบถูกล็อก).
   kn:  { rarity: 'mythic', theme: 'analysis', affects: 'combo', world: 'catking', aura: ['glow',  '#ffaa44'],  on: {
            break: [['comboLock', '#ffaa44'], ['breakCrack', '#ffbf6a', true]],
            ak47:  [['comboLock', '#ffcf8a']],
-         ,
            activate: [["comboLock","#ffaa44"],["breakCrack","#ffcc88"]]} },
   // BEELZEBRUH — เจ้าแห่งแมลงวัน/CORRUPTION: ฝูงแมลงวันเขียวรุมบิน (buzz) + คลื่นมืดเขียวสาป
   // ตอน BREAK — บุคลิก "ฝูงแมลง" ออกจริง (ไม่ใช่ shadowBurst+spark กลาง).
@@ -1790,7 +1777,6 @@ const VFX_MAP = {
   vr:  { rarity: 'mythic', theme: 'idol', affects: 'break', world: 'valkyrie', aura: ['valkyrie', '#cc88ff'], on: {
            break:    [['valkyrieDescend', '#cc88ff'], ['pulse', '#d6a3ff']],
            valkyrie: [['flash', '#2a1840'], ['valkyrieDescend', '#cc88ff', 'peak'], ['holyBurst', '#ffe9ff'], ['holyBurst', '#ffd96b'], ['pulse', '#cc88ff']],
-         ,
            activate: [["valkyrieDescend","#cc88ff"],["holyBurst","#fff0cc"]]} },
   // ATROSUS — RESONANCE อสูรเกรี้ยว (resonance wave): ไม่ใช่ไฟพุ่งแล้ว — เป็น "คลื่นเรโซแนนซ์"
   // (วงคลื่นฮาร์มอนิกขยายเป็นจังหวะซ้อน + พัลส์แดงสั่น) ตอน BREAK เปิด Resonance. ต่างชัดจาก
@@ -1812,7 +1798,6 @@ const VFX_MAP = {
            break:          [['glitch', '#00ffee'], ['flash', '#003333']],
            discharge:      [['mechaLaser', '#00ffee']],
            drivedischarge: [['flash', '#003a3a'], ['mechaLaser', '#aaffff', 'max'], ['mechaCharge', '#00ffee'], ['comboRing', '#00ffee']],
-         ,
            activate: [["mechaCharge","#00ffee"],["mechaLaser","#66ffff"]]} },
   // IFRIED — INFERNO STACK 0–15 (4-layer Mythic, lifecycle อ่านออกโดยไม่ต้องดูเลข):
   //  Idle: ออร่าไฟสงบ. Growth (คริสะสม): วงแหวนชาร์จไฟเติม 0–15 (charge ring) + ออร่าไฟ
@@ -1827,7 +1812,6 @@ const VFX_MAP = {
            emberhit:     ['spark', '#ff6622', 4],
            infernoready: [['pulse', '#ffcc33'], ['fireBurst', '#ffaa22']],
            inferno:      [['flash', '#2a0a00'], ['fireBurst', '#ff4400'], ['fireBurst', '#ffaa22'], ['spark', '#ff8844', 10], ['pulse', '#ff6622']],
-         ,
            activate: [["fireBurst","#ff4400"],["spark","#ffcc44",8]]} },
   // RSICK-0806 — ไวรัส EXECUTION ไซเบอร์: บล็อกดิจิทัลคอร์รัปต์กระตุก (viral corruption) + สะเก็ด
   // แดง + พัลส์ — ต่างจาก scanline glitch ของ KILL-D01/DETAILED/MAYA และจาก FALLEN WECHAT (crash).
@@ -1852,7 +1836,6 @@ const VFX_MAP = {
            break:            [['scanSweep', '#00ffcc'], ['flash', '#003a30']],
            analysis:         ['scanSweep', '#39ffaa'],
            analysiscomplete: [['flash', '#0a5a40'], ['analysisMap', '#00ffcc'], ['scanSweep', '#aaffdd'], ['comboRing', '#39ffaa']],
-         ,
            activate: [["scanSweep","#00ffcc"],["analysisMap","#aaffee"]]} },
   // GLOOM UNDER SIDE — OBSESSION (4-layer Mythic, อารมณ์ "กดดัน/หวาดหวั่น/ถูกกลืน"):
   //  L1 Passive: ออร่า GLOOM (cv-aura--gloom) — แอ่งเงาเหวใต้ตัว + ดวงตาจ้องจาง ๆ ตลอดที่ active.
@@ -1866,7 +1849,6 @@ const VFX_MAP = {
            break:    [['gloomSurge', '#6633aa'], ['shadowBurst', '#1a0030', 0.5]],
            gloom:    [['gloomSurge', '#7d44c4', '$tier']],
            gloommax: [['flash', '#0a0010'], ['gloomSurge', '#9966ff', 'max'], ['drainPulse', '#6633aa'], ['shadowBurst', '#1a0030', 0.6]],
-         ,
            activate: [["gloomSurge","#6633aa",2],["shadowBurst","#1a0030",0.5]]} },
   // DARK STAKE LORD — Cursed casino jackpot (darkJackpot): ออร่าทองมืดต้องสาป (passive),
   // BREAK = วงล้อสล็อตหมุน + วงสัญญามืด ("เดิมพัน"); JACKPOT แตก = แฟลช 777 + เหรียญ
@@ -1877,7 +1859,6 @@ const VFX_MAP = {
       break:   [['slotReel', '#d4af37'], ['stakeRing', '#cc1133']],
       jackpot: [['jackpotFlash', '#ffcc00'], ['cursedCoin', '#d4af37'], ['stakeRing', '#cc1133'], ['suitSpark', '#39ff14', 6]],
       stakeup: [['riskPulse', '#cc1133']],
-    ,
            activate: [["slotReel","#d4af37"],["stakeRing","#cc1133"]]} },
 };
 
