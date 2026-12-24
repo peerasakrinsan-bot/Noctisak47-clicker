@@ -2,6 +2,7 @@
 const THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let threePromise;
 const instances = new WeakMap();
+const generations = new WeakMap();
 
 function loadThree() {
   if (!threePromise) threePromise = import(/* @vite-ignore */ THREE_CDN);
@@ -17,9 +18,11 @@ function reducedMotion() {
 export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hidden.png', rarity = 'standard', interactive = true } = {}) {
   if (!host || !src || !host.isConnected || reducedMotion()) return false;
   disposeThreeCard(host);
+  const generation = (generations.get(host) || 0) + 1;
+  generations.set(host, generation);
   if (!host.style.position || host.style.position === 'static') host.style.position = 'relative';
 
-  const fallback = host.querySelector('img');
+  const fallback = host.querySelector('img') || host.parentElement?.querySelector('img') || null;
   let THREE;
   try {
     if (!('WebGLRenderingContext' in window)) return false;
@@ -28,7 +31,7 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
     console.warn('[ThreeCard] Three.js unavailable; keeping CSS card.', error);
     return false;
   }
-  if (!host.isConnected) return false;
+  if (!host.isConnected || generations.get(host) !== generation) return false;
 
   let renderer;
   try {
@@ -79,7 +82,7 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
     console.warn('[ThreeCard] Card texture failed; keeping CSS card.', error);
     return false;
   }
-  if (!host.isConnected) {
+  if (!host.isConnected || generations.get(host) !== generation) {
     frontTexture.dispose(); backTexture.dispose(); renderer.dispose(); canvas.remove();
     return false;
   }
@@ -104,7 +107,7 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   foil.position.z = 0.018;
   group.add(foil);
 
-  const state = { renderer, scene, camera, group, geometry, frontTexture, backTexture, materials: [front.material, back.material, foil.material], foil, raf: 0, observer: null, resize: null, pointer: null, visible: true, start: performance.now(), host, fallback };
+  const state = { renderer, scene, camera, group, geometry, frontTexture, backTexture, materials: [front.material, back.material, foil.material], foil, raf: 0, observer: null, resize: null, pointer: null, pointerLeave: null, visible: true, start: performance.now(), host, fallback };
   instances.set(host, state);
 
   const resize = () => {
@@ -130,10 +133,9 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
       group.userData.targetX = (0.5 - y) * 0.22;
       group.userData.targetY = (x - 0.5) * 0.3;
     };
+    state.pointerLeave = () => { group.userData.targetX = 0; group.userData.targetY = 0; };
     host.addEventListener('pointermove', state.pointer, { passive: true });
-    host.addEventListener('pointerleave', () => {
-      group.userData.targetX = 0; group.userData.targetY = 0;
-    }, { passive: true, once: true });
+    host.addEventListener('pointerleave', state.pointerLeave, { passive: true });
   }
 
   const tick = now => {
@@ -160,11 +162,14 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
 }
 
 export function disposeThreeCard(host) {
-  const state = host && instances.get(host);
+  if (!host) return;
+  generations.set(host, (generations.get(host) || 0) + 1);
+  const state = instances.get(host);
   if (!state) return;
   cancelAnimationFrame(state.raf);
   state.observer?.disconnect();
   if (state.pointer) host.removeEventListener('pointermove', state.pointer);
+  if (state.pointerLeave) host.removeEventListener('pointerleave', state.pointerLeave);
   document.removeEventListener('visibilitychange', state.visibility);
   state.scene.traverse(object => {
     if (object.geometry) object.geometry.dispose();
