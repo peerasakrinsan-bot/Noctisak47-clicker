@@ -7420,7 +7420,14 @@ function openCardModal(card) {
   tierEl.className = 'tier-'+card.rarity;
   // ── Card Mastery: update runs + visual
   cmUpdateModalMastery(card.id);
-  const rawDesc = card.fullDescription || card.effect || '';
+  // Older/common cards may carry a generic placeholder in fullDescription.
+  // Prefer their authored effect text so the detail modal always explains the
+  // actual mechanic instead of repeating a non-informative template.
+  const genericCardDescription = 'ความสามารถนี้ทำงานตามเงื่อนไขและจังหวะที่ระบุไว้ใน Effect ด้านบน โดยไม่มีผลเพิ่มเติมนอกเหนือจากกลไกที่แสดง';
+  const hasGenericDescription = (value) => String(value || '').trim() === genericCardDescription;
+  const rawDesc = hasGenericDescription(card.fullDescription)
+    ? (card.effect || card.shortDescription || '')
+    : (card.fullDescription || card.effect || '');
   const formattedDesc = rawDesc
     .replace(/\n/g, '<br>')
     // Ability section headers get a themed accent pulse (.ability-vfx) so each
