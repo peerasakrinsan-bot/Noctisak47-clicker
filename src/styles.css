@@ -8125,3 +8125,41 @@ body.low-vfx .card-inspection-vfx,body.flash-off .card-inspection-vfx{animation:
     max-width:280px !important;
   }
 }
+
+
+/* Card Detail: 43% of the modal itself, not 43% of the former narrow grid cell. */
+#cardModalContent.card-detail-vfx {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+  max-height:92dvh !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+}
+#cardModalContent.card-detail-vfx #cardDetailFrame {
+  grid-area:auto !important;
+  align-self:center !important;
+  justify-self:center !important;
+  width:43% !important;
+  min-width:0 !important;
+  max-width:320px !important;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  flex:0 0 auto !important;
+  margin:0 auto !important;
+  overflow:visible !important;
+}
+#cardModalContent.card-detail-vfx #cardModalName,
+#cardModalContent.card-detail-vfx #cardModalTier,
+#cardModalContent.card-detail-vfx #cardModalDescWrap,
+#cardModalContent.card-detail-vfx #cardFusionPanel,
+#cardModalContent.card-detail-vfx > .back-btn {
+  grid-area:auto !important;
+  flex-shrink:0 !important;
+  width:100%;
+}
+#cardModalContent.card-detail-vfx #cardModalDescScroll {
+  max-height:none !important;
+  overflow:visible !important;
+}
