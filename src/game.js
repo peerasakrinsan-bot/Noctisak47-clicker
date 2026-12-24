@@ -11973,7 +11973,7 @@ function showDailyRewardToast(day, ticketType, amount = 1) {
   toast.innerHTML =
     '<div style="font-family:\'Sarabun\',sans-serif;font-size:9px;letter-spacing:3px;color:#555;">DAY ' + day + ' REWARD</div>' +
     '<div style="font-family:\'Oswald\',sans-serif;font-size:14px;letter-spacing:2px;color:white;">DAILY BATTLE REWARD</div>' +
-    '<div style="font-family:\'Oswald\',sans-serif;font-size:11px;letter-spacing:2px;color:' + color + ';">OCA ' + ticketType.toUpperCase() + ' x1</div>';
+    '<div style="font-family:\'Oswald\',sans-serif;font-size:11px;letter-spacing:2px;color:' + color + ';">OCA ' + ticketType.toUpperCase() + ' x' + amount + '</div>';
 
   container.appendChild(toast);
   setTimeout(function() { try { toast.remove(); } catch(e) {} }, 3200);
