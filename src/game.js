@@ -6530,9 +6530,9 @@ function _finalizeReveal() {
   _showDupeBanner(result);
   $('cardDrawHint').classList.add('hidden');
   $('cardDrawCollectBtn').classList.add('visible');
-          updateOcaAgainButton();
   screen.classList.add('is-settled');
   _revealState = 'settled';
+  updateOcaAgainButton();
   _detachSkip();
 }
 
