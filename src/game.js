@@ -5981,7 +5981,12 @@ function _rollCardRewardCount(tier) {
 function _startPerformanceCardRewards(metrics, onDone) {
   const runPerformance = _scoreRunPerformance(metrics);
   const count = _rollCardRewardCount(runPerformance.tier);
-  const runState = { count, index: 0, results: [], performance: runPerformance, finished: false };
+  // Cancel any stale roulette timers before starting a new reward sequence.
+  if (_cardDrawRunState) {
+    clearTimeout(_cardDrawRunState.timer);
+    clearTimeout(_cardDrawRunState.finishTimer);
+  }
+  const runState = { count, index: 0, results: [], performance: runPerformance, finished: false, timer: null, finishTimer: null };
   // The first card can consume this run's pity milestone; bonus cards use base odds.
   runState.results.push(rollCardDrop());
   while (runState.results.length < count) runState.results.push(rollCardDrop({ ignorePity: true }));
@@ -6001,7 +6006,8 @@ function _startPerformanceCardRewards(metrics, onDone) {
   number.textContent = '1';
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const lowVfx = document.body.classList.contains('low-vfx') || document.body.classList.contains('flash-off');
-  const duration = reduced || lowVfx ? 900 : 3000;
+  // Give the reward count enough screen time to read, with a longer natural deceleration.
+  const duration = reduced ? 1800 : lowVfx ? 3000 : 5600;
   const started = window.performance.now();
   let tick = 0;
   const finish = () => {
@@ -6010,24 +6016,26 @@ function _startPerformanceCardRewards(metrics, onDone) {
     clearTimeout(runState.timer);
     number.textContent = String(count);
     overlay.classList.add('is-final');
-    if (!reduced && !lowVfx) _playSfxEl('countdownSound', 0.72);
-    setTimeout(() => {
+    runState.finishTimer = setTimeout(() => {
       overlay.style.display = 'none';
       openCardDraw(onDone, { result: runState.results[0] });
-    }, reduced || lowVfx ? 120 : 650);
+    }, reduced ? 500 : lowVfx ? 750 : 1150);
   };
   const advance = () => {
     const elapsed = window.performance.now() - started;
     const progress = Math.min(1, elapsed / duration);
     tick++;
     number.textContent = String(1 + (tick % 10));
-    if (!reduced && !lowVfx && tick % 3 === 0) _playSfxEl('countdownSound', 0.22);
+    number.classList.remove('is-ticking');
+    void number.offsetWidth;
+    number.classList.add('is-ticking');
     if (progress >= 1) { finish(); return; }
-    // Accelerate at first, then ease into a slower, suspenseful stop.
-    const nextDelay = 48 + Math.round(progress * progress * (reduced || lowVfx ? 90 : 310));
+    // Start briskly, then progressively lengthen each step for a readable, suspenseful stop.
+    const eased = progress * progress * progress;
+    const nextDelay = 65 + Math.round(eased * (reduced ? 180 : lowVfx ? 300 : 390));
     runState.timer = setTimeout(advance, nextDelay);
   };
-  runState.timer = setTimeout(advance, 45);
+  runState.timer = setTimeout(advance, 90);
   // Reward-count roulette is intentionally non-interactive: it must finish on its own.
 }
 let _cardDrawRunState = null;
