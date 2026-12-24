@@ -79,11 +79,11 @@ const SHOP_DEF = [
     icon: '🍬',
     tagline: 'เพิ่มโอกาสดรอป OCA ทุกระดับ',
     levels: [
-      { lv:1, cost:600,  desc:'Standard +1% | Premium +15% | Elite +20%', effect:'standard:0.01 premium:0.15 elite:0.20' },
-      { lv:2, cost:1600, desc:'Standard +2% | Premium +30% | Elite +40%', effect:'standard:0.02 premium:0.30 elite:0.40' },
-      { lv:3, cost:3200, desc:'Standard +3% | Premium +45% | Elite +60%', effect:'standard:0.03 premium:0.45 elite:0.60' },
-      { lv:4, cost:5600, desc:'Standard +4% | Premium +60% | Elite +80%', effect:'standard:0.04 premium:0.60 elite:0.80' },
-      { lv:5, cost:9000, desc:'Standard +5% | Premium +75% | Elite +100% <span class="css-max">MAX</span>', effect:'standard:0.05 premium:0.75 elite:1.00' },
+      { lv:1, cost:600,  desc:'Standard +1 จุด | Premium rate +15% | Elite rate +20%', effect:'standard:0.01 premium:0.15 elite:0.20' },
+      { lv:2, cost:1600, desc:'Standard +2 จุด | Premium rate +30% | Elite rate +40%', effect:'standard:0.02 premium:0.30 elite:0.40' },
+      { lv:3, cost:3200, desc:'Standard +3 จุด | Premium rate +45% | Elite rate +60%', effect:'standard:0.03 premium:0.45 elite:0.60' },
+      { lv:4, cost:5600, desc:'Standard +4 จุด | Premium rate +60% | Elite rate +80%', effect:'standard:0.04 premium:0.60 elite:0.80' },
+      { lv:5, cost:9000, desc:'Standard +5 จุด | Premium rate +75% | Elite rate +100% <span class="css-max">MAX</span>', effect:'standard:0.05 premium:0.75 elite:1.00' },
     ]
   },
   {
@@ -168,7 +168,6 @@ const SHOP_DEF = [
 
 const ITEM_IMGS = {
   oca:       'old-cringe-album.webp',
-  bubblegum: 'bubble-gum.webp',
   daedalus:  'rngesus.webp',
   desolator: 'de-so-later.webp',
   moonshard: 'methstone.webp',
