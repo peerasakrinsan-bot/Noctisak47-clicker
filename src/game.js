@@ -1253,22 +1253,31 @@ function updateShopCoinUI() {
   if ($('shopCoinNum'))  $('shopCoinNum').textContent  = formatNum(save.coins);
   if ($('bossCoinNum'))  $('bossCoinNum').textContent  = formatNum(save.coins);
   if ($('arenaCoinNum')) $('arenaCoinNum').textContent = formatNum(save.coins);
+  syncShopOcaPurchaseUI();
   updateOcaAgainButton();
+}
+
+// Keep the Shop OCA button and confirmation action in sync with the live wallet.
+// This also clears stale affordability styling after ZENY changes while Shop is open.
+function syncShopOcaPurchaseUI() {
+  const def = SHOP_DEF.find(d => d.id === 'oca');
+  if (!def) return;
+  const canAfford = Number(save.coins) >= Number(def.cost);
+  const shopButton = $('shopBody') && $('shopBody').querySelector('.oca-buy-btn');
+  if (shopButton) shopButton.classList.toggle('cant-afford', !canAfford);
+  const confirmButton = $('ocaConfirmBox') && $('ocaConfirmBox').querySelector('.oca-btn-confirm');
+  if (confirmButton) confirmButton.classList.toggle('cant-afford', !canAfford);
 }
 
 // Keep the repeat-purchase control synchronized with the live wallet and reveal state.
 function updateOcaAgainButton() {
+  // Collection/reveal screens must never offer a paid repurchase.
+  // Repeat opening is handled exclusively by OPEN NEXT from the matching inventory ticket.
   const btn = $('cardDrawOcaAgainBtn');
   if (!btn) return;
-  const def = SHOP_DEF.find(d => d.id === 'oca');
-  const cost = def ? Number(def.cost) : Infinity;
-  const available = !!(_ocaMode && _cardDrawResult && _revealState === 'settled' && def);
-  const canAfford = Number(save.coins) >= cost;
-  btn.classList.toggle('visible', available);
-  btn.disabled = !available || !canAfford || _ocaRepeatPurchaseBusy;
-  btn.setAttribute('aria-hidden', available ? 'false' : 'true');
-  btn.textContent = canAfford ? `BUY OCA AGAIN · ${formatNum(cost)} ZENY` : `NEED ${formatNum(cost)} · HAVE ${formatNum(save.coins)} ZENY`;
-  btn.title = canAfford ? 'Buy another Old Cringe Album' : `Current ZENY: ${formatNum(save.coins)} / Required: ${formatNum(cost)}`;
+  btn.classList.remove('visible');
+  btn.disabled = true;
+  btn.setAttribute('aria-hidden', 'true');
 }
 
 // ── Can't-afford feedback for shop BUY buttons (OCA / items / boss & arena skins) ──
@@ -1406,15 +1415,18 @@ function _openOcaDraw(result, onDone) {
 }
 
 function buyOCA(btnEl) {
-  const cost = SHOP_DEF.find(d=>d.id==='oca').cost;
-  const canAfford = save.coins >= cost;
+  const def = SHOP_DEF.find(d => d.id === 'oca');
+  const cost = def ? Number(def.cost) : Infinity;
+  const canAfford = Number(save.coins) >= cost;
+  if (btnEl) btnEl.classList.toggle('cant-afford', !canAfford);
   if (!canAfford) {
     _shopCantAffordFeedback(btnEl, btnEl && btnEl.previousElementSibling);
     return;
   }
   const modal = $('ocaConfirmModal');
-  $('ocaConfirmCost').innerHTML = `<span class="css-coin"></span>${cost} ZENY`;
-  $('ocaConfirmBox').querySelector('.oca-btn-confirm').className = 'oca-btn-confirm' + (canAfford ? '' : ' cant-afford');
+  $('ocaConfirmCost').innerHTML = `<span class="css-coin"></span>${formatNum(cost)} ZENY`;
+  const confirmButton = $('ocaConfirmBox').querySelector('.oca-btn-confirm');
+  confirmButton.classList.remove('cant-afford');
   modal.style.display = 'flex';
 }
 
@@ -1487,9 +1499,17 @@ function buyOCAAgain() {
 }
 
 function confirmOCA() {
-  const def = SHOP_DEF.find(d=>d.id==='oca');
-  if(save.coins < def.cost) return;
-  save.coins -= def.cost;
+  const def = SHOP_DEF.find(d => d.id === 'oca');
+  if (!def) return;
+  const cost = Number(def.cost);
+  const confirmButton = $('ocaConfirmBox').querySelector('.oca-btn-confirm');
+  if (Number(save.coins) < cost) {
+    confirmButton.classList.add('cant-afford');
+    $('ocaConfirmCost').innerHTML = `<span class="css-coin"></span>${formatNum(cost)} ZENY`;
+    return;
+  }
+  confirmButton.classList.remove('cant-afford');
+  save.coins -= cost;
   markSaveDirty('card_purchase');
   doSave();
   scheduleCloudSync('card_purchase');
