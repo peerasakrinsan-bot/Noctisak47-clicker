@@ -1,5 +1,6 @@
 // ── NOCTISAK47: OVERDRIVE RAMPAGE — game module (Stage 2A) ──────────────────
 import { normalizeCardFusionState, getCardStarAbilityBonus, applyOwnedCardStarPassives, getCardStarPassivePreview, getCardStarPassiveBase, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from './cardFusion.js';
+import { getOcaInventoryBatchRemaining, hasOcaInventoryBatchNext } from './ocaInventoryFlow.js';
 // ยกโค้ดเกมทั้งหมด (เดิม classic inline <script> 2 บล็อก: เกมหลัก + Card Mastery)
 // มาเป็น ES module เดียวแบบ verbatim — ไม่แก้ logic. โหลดผ่าน src/main.js.
 // inline onclick= ใน index.html ยังเรียกฟังก์ชันแบบ global ได้ผ่าน window bridge ท้ายไฟล์.
@@ -1253,22 +1254,31 @@ function updateShopCoinUI() {
   if ($('shopCoinNum'))  $('shopCoinNum').textContent  = formatNum(save.coins);
   if ($('bossCoinNum'))  $('bossCoinNum').textContent  = formatNum(save.coins);
   if ($('arenaCoinNum')) $('arenaCoinNum').textContent = formatNum(save.coins);
+  syncShopOcaPurchaseUI();
   updateOcaAgainButton();
+}
+
+// Keep the Shop OCA button and confirmation action in sync with the live wallet.
+// This also clears stale affordability styling after ZENY changes while Shop is open.
+function syncShopOcaPurchaseUI() {
+  const def = SHOP_DEF.find(d => d.id === 'oca');
+  if (!def) return;
+  const canAfford = Number(save.coins) >= Number(def.cost);
+  const shopButton = $('shopBody') && $('shopBody').querySelector('.oca-buy-btn');
+  if (shopButton) shopButton.classList.toggle('cant-afford', !canAfford);
+  const confirmButton = $('ocaConfirmBox') && $('ocaConfirmBox').querySelector('.oca-btn-confirm');
+  if (confirmButton) confirmButton.classList.toggle('cant-afford', !canAfford);
 }
 
 // Keep the repeat-purchase control synchronized with the live wallet and reveal state.
 function updateOcaAgainButton() {
+  // Collection/reveal screens must never offer a paid repurchase.
+  // Repeat opening is handled exclusively by OPEN NEXT from the matching inventory ticket.
   const btn = $('cardDrawOcaAgainBtn');
   if (!btn) return;
-  const def = SHOP_DEF.find(d => d.id === 'oca');
-  const cost = def ? Number(def.cost) : Infinity;
-  const available = !!(_ocaMode && _cardDrawResult && _revealState === 'settled' && def);
-  const canAfford = Number(save.coins) >= cost;
-  btn.classList.toggle('visible', available);
-  btn.disabled = !available || !canAfford || _ocaRepeatPurchaseBusy;
-  btn.setAttribute('aria-hidden', available ? 'false' : 'true');
-  btn.textContent = canAfford ? `BUY OCA AGAIN · ${formatNum(cost)} ZENY` : `NEED ${formatNum(cost)} · HAVE ${formatNum(save.coins)} ZENY`;
-  btn.title = canAfford ? 'Buy another Old Cringe Album' : `Current ZENY: ${formatNum(save.coins)} / Required: ${formatNum(cost)}`;
+  btn.classList.remove('visible');
+  btn.disabled = true;
+  btn.setAttribute('aria-hidden', 'true');
 }
 
 // ── Can't-afford feedback for shop BUY buttons (OCA / items / boss & arena skins) ──
@@ -1406,15 +1416,18 @@ function _openOcaDraw(result, onDone) {
 }
 
 function buyOCA(btnEl) {
-  const cost = SHOP_DEF.find(d=>d.id==='oca').cost;
-  const canAfford = save.coins >= cost;
+  const def = SHOP_DEF.find(d => d.id === 'oca');
+  const cost = def ? Number(def.cost) : Infinity;
+  const canAfford = Number(save.coins) >= cost;
+  if (btnEl) btnEl.classList.toggle('cant-afford', !canAfford);
   if (!canAfford) {
     _shopCantAffordFeedback(btnEl, btnEl && btnEl.previousElementSibling);
     return;
   }
   const modal = $('ocaConfirmModal');
-  $('ocaConfirmCost').innerHTML = `<span class="css-coin"></span>${cost} ZENY`;
-  $('ocaConfirmBox').querySelector('.oca-btn-confirm').className = 'oca-btn-confirm' + (canAfford ? '' : ' cant-afford');
+  $('ocaConfirmCost').innerHTML = `<span class="css-coin"></span>${formatNum(cost)} ZENY`;
+  const confirmButton = $('ocaConfirmBox').querySelector('.oca-btn-confirm');
+  confirmButton.classList.remove('cant-afford');
   modal.style.display = 'flex';
 }
 
@@ -1487,9 +1500,17 @@ function buyOCAAgain() {
 }
 
 function confirmOCA() {
-  const def = SHOP_DEF.find(d=>d.id==='oca');
-  if(save.coins < def.cost) return;
-  save.coins -= def.cost;
+  const def = SHOP_DEF.find(d => d.id === 'oca');
+  if (!def) return;
+  const cost = Number(def.cost);
+  const confirmButton = $('ocaConfirmBox').querySelector('.oca-btn-confirm');
+  if (Number(save.coins) < cost) {
+    confirmButton.classList.add('cant-afford');
+    $('ocaConfirmCost').innerHTML = `<span class="css-coin"></span>${formatNum(cost)} ZENY`;
+    return;
+  }
+  confirmButton.classList.remove('cant-afford');
+  save.coins -= cost;
   markSaveDirty('card_purchase');
   doSave();
   scheduleCloudSync('card_purchase');
@@ -7063,7 +7084,7 @@ function collectCard() {
   // would be a false positive if the sync later fails (offline, timeout, 401).
   markCardOpenBatch(null);
   scheduleCloudSync('card_opened', { silentToast: false, batchToast: false, reason: 'card_opened' });
-  if (inventoryBatchType && (save.ocaTickets && save.ocaTickets[inventoryBatchType] || 0) > 0) {
+  if (inventoryBatchType && hasOcaInventoryBatchNext(inventoryBatchType, save.ocaTickets)) {
     _ocaTicketInProgress = false; _resetCardDrawScreen(); $('cardDrawScreen').style.display = 'flex';
     updateOcaInventoryBatchUI(true); return;
   }
@@ -12030,11 +12051,11 @@ let _ocaInventoryBatchType = null;
 function updateOcaInventoryBatchUI(showNext = false) {
   const type = _ocaInventoryBatchType;
   const validType = ['standard','premium','elite'].includes(type);
-  const remaining = validType ? Math.max(0, Number(save.ocaTickets && save.ocaTickets[type]) || 0) : 0;
+  const remaining = validType ? getOcaInventoryBatchRemaining(type, save.ocaTickets) : 0;
   const status = $('cardDrawOcaBatchStatus');
   const nextBtn = $('cardDrawOcaNextBtn');
   if (status) { status.textContent = validType ? `${type.toUpperCase()} TICKETS LEFT: ${remaining}` : ''; status.classList.toggle('visible', validType); }
-  if (nextBtn) { nextBtn.textContent = `OPEN NEXT · ${remaining} LEFT`; nextBtn.classList.toggle('visible', !!(showNext && validType && remaining > 0)); nextBtn.disabled = !showNext || !validType || remaining <= 0 || _ocaTicketInProgress; }
+  if (nextBtn) { nextBtn.textContent = `OPEN NEXT · ${remaining} LEFT`; nextBtn.classList.toggle('visible', !!(showNext && hasOcaInventoryBatchNext(type, save.ocaTickets))); nextBtn.disabled = !showNext || !validType || remaining <= 0 || _ocaTicketInProgress; }
 }
 function openNextOcaTicket() {
   const type = _ocaInventoryBatchType;
