@@ -520,12 +520,14 @@
       <div id="cardDrawRays" class="reveal-rays" aria-hidden="true"></div>
       <div id="cardDrawRing" class="reveal-energy-ring" aria-hidden="true"></div>
       <div id="cardDrawChargeRing" class="reveal-charge-ring" aria-hidden="true"></div>
-      <div id="cardDrawHidden"
-        onclick="revealCard(event)"
-        ontouchstart="event.preventDefault();revealCard(event);">
-        <img id="cardDrawHiddenImg" src="/assets/ui/card_hidden.png" alt="" draggable="false">
+      <div class="card-inner" id="cardDrawInner">
+        <div id="cardDrawHidden" class="card-face card-back" onclick="revealCard(event)">
+          <img id="cardDrawHiddenImg" src="/assets/ui/card_hidden.png" alt="" draggable="false">
+        </div>
+        <div class="card-face card-front">
+          <img id="cardDrawRevealedImg" src="" alt="" draggable="false" style="display:none;">
+        </div>
       </div>
-      <img id="cardDrawRevealedImg" src="" alt="" draggable="false" style="display:none;">
       <div id="cardDrawFoil" class="reveal-foil" aria-hidden="true"></div>
       <div id="cardDrawFlash" class="reveal-flash" aria-hidden="true"></div>
       <div id="cardDrawSweep" class="reveal-sweep" aria-hidden="true"></div>
