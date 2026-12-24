@@ -6771,7 +6771,7 @@ function _runSurpriseReveal(result, plan, screen) {
           _revealMark('Settled');
         });
       });
-    }));
+    });
   }
 }
 
@@ -6938,7 +6938,7 @@ function revealCard(e) {
           _revealMark('Settled');
         });
       });
-    }));
+    });
     }); // close HINTING → FLIPPING (after hintMs)
   });   // close CHARGING → HINTING (after chargeMs)
 }
