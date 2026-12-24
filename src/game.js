@@ -11728,7 +11728,7 @@ function showDailyRewardToast(day, ticketType) {
   const color = TICKET_COLORS_TOAST[ticketType] || '#aaaaaa';
 
   const toast = document.createElement('div');
-  toast.className = 'dq-toast';
+  toast.className = 'dq-toast dq-reward-pop';
   toast.style.borderLeftColor = color;
   toast.innerHTML =
     '<div style="font-family:\'Sarabun\',sans-serif;font-size:9px;letter-spacing:3px;color:#555;">DAY ' + day + ' REWARD</div>' +
@@ -12171,6 +12171,13 @@ function wqClaimTier(tier) {
     }
     updateWeeklyBadgesUI();
     renderWeeklyPanel();
+    const claimedCard = $('wqCard' + tier);
+    if (claimedCard) {
+      claimedCard.classList.remove('wq-claim-feedback');
+      void claimedCard.offsetWidth;
+      claimedCard.classList.add('wq-claim-feedback');
+      setTimeout(() => claimedCard.classList.remove('wq-claim-feedback'), 850);
+    }
     updateShopCoinUI();
     showWeeklyClaimToast(tier);
   } finally {
@@ -12363,7 +12370,7 @@ function showWeeklyClaimToast(tier) {
   };
   const color = tier === 3 ? 'var(--gold)' : 'var(--cyan)';
   const toast = document.createElement('div');
-  toast.className = 'dq-toast';
+  toast.className = 'dq-toast dq-reward-pop';
   toast.style.borderLeftColor = color;
   toast.innerHTML =
     '<div style="font-family:\'Sarabun\',sans-serif;font-size:9px;letter-spacing:3px;color:#555;">WEEKLY TIER ' + ['Ⅰ','Ⅱ','Ⅲ'][tier-1] + ' REWARD</div>' +

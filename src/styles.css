@@ -3809,6 +3809,22 @@
   /* ══ DAILY BATTLE REWARD SYSTEM ══ */
   @keyframes toastIn  { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
   @keyframes toastOut { to{opacity:0;transform:translateY(-8px)} }
+  @keyframes dqRewardPop {
+    0% { transform:translateY(8px) scale(.97); box-shadow:0 0 0 rgba(0,255,238,0); }
+    55% { transform:translateY(-2px) scale(1.015); box-shadow:0 0 22px rgba(0,255,238,.2); }
+    100% { transform:translateY(0) scale(1); box-shadow:0 2px 12px rgba(0,0,0,.6); }
+  }
+  @keyframes wqClaimFlash {
+    0% { transform:scale(1); box-shadow:0 0 0 rgba(0,255,238,0); }
+    35% { transform:scale(1.012); box-shadow:0 0 24px rgba(0,255,238,.24); }
+    100% { transform:scale(1); box-shadow:0 0 0 rgba(0,255,238,0); }
+  }
+  .dq-toast.dq-reward-pop { animation:toastIn .3s ease forwards, dqRewardPop .65s ease-out; }
+  .wq-tier-card.wq-claim-feedback { animation:wqClaimFlash .75s ease-out; }
+  @media (prefers-reduced-motion: reduce) {
+    .dq-toast.dq-reward-pop,
+    .wq-tier-card.wq-claim-feedback { animation:none !important; }
+  }
   .dq-toast {
     background:#111;
     border-left:3px solid #aaaaaa;
