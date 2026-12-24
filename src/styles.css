@@ -4074,9 +4074,17 @@
   }
   .rm-day-dot {
     width: 14px; height: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 50%;
     border: 1.5px solid #222;
     background: #0a0a0a;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    color: #050505;
   }
   .rm-day-cell.day-claimed  .rm-day-dot { background: var(--color,#aaa); border-color: var(--color,#aaa); box-shadow: 0 0 6px var(--color,#aaa); }
   .rm-day-cell.day-next     .rm-day-dot { background: transparent; border-color: var(--color,var(--gold)); box-shadow: 0 0 5px var(--color,var(--gold)); animation: dqNextPulse 1.2s ease-in-out infinite; }
@@ -4105,11 +4113,11 @@
     background: #111;
     border: 1px solid #1e1e1e;
     border-radius: 8px;
-    padding: 9px 11px 10px;
-    margin-bottom: 7px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
   }
   .wq-tier-card.tier-complete  { border-color: rgba(0,255,238,0.3); background: rgba(0,255,238,0.03); }
   .wq-tier-card.tier-claimed   { border-color: #1a2a2a; opacity: 0.65; }
