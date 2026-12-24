@@ -6810,12 +6810,27 @@ function revealCard(e) {
 
   $('cardDrawHint').classList.add('hidden');
 
-  // preload the revealed image during charge/flip
+  // Preload AND decode the revealed art before the midpoint swap. onload alone
+  // only confirms the resource arrived; it does not guarantee a decoded frame
+  // is ready to paint, which can expose a one-frame gap after hiding the card back.
   let _imgReady = !(result && result.card && result.card.img);
   if(!_imgReady) {
     const pre = new Image();
-    pre.onload = pre.onerror = () => { _imgReady = true; };
+    const markImageReady = () => { _imgReady = true; };
+    pre.onload = () => {
+      if(typeof pre.decode === 'function') {
+        pre.decode().then(markImageReady, markImageReady);
+      } else {
+        markImageReady();
+      }
+    };
+    pre.onerror = markImageReady;
     pre.src = result.card.img;
+    // Cached images may already be complete before onload is attached/fired.
+    if(pre.complete && pre.naturalWidth > 0) {
+      if(typeof pre.decode === 'function') pre.decode().then(markImageReady, markImageReady);
+      else markImageReady();
+    }
   }
 
   const after = (ms, fn) => { _revealTimers.push(setTimeout(fn, ms)); };
@@ -6869,15 +6884,16 @@ function revealCard(e) {
 
     // ── SWAP at the flip midpoint (wait for the image if needed) ──
     after(flipHalf, () => whenReady(() => {
-      hiddenEl.style.display = 'none';
       const img = $('cardDrawRevealedImg');
 
-      // Reveal the face cleanly at the midpoint; no full-card flash/flicker.
+      // Prepare the decoded face first, then swap both layers in the same task.
+      // The browser cannot paint an empty stage between hiding the back and
+      // showing the face, even on slower mobile GPUs.
       $('cardDrawFlash').classList.remove('fire');
-
       _populateRevealedCard(result, tier);
       img.style.display = 'block';
       img.classList.remove('flip-in'); void img.offsetWidth; img.classList.add('flip-in');
+      hiddenEl.style.display = 'none';
 
       // ── STATE: BURST (card face is up; fire the rarity impact) ──
       after(flipHalf, () => {
