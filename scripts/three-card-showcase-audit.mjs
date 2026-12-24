@@ -10,7 +10,7 @@ assert.match(showcase, /WebGLRenderer/, 'Three.js renderer must be used');
 assert.match(showcase, /Math\.min\(window\.devicePixelRatio \|\| 1, 1\.5\)/, 'renderer pixel ratio must be capped');
 assert.match(showcase, /visibilitychange/, 'rendering must pause when the document is hidden');
 assert.match(showcase, /ResizeObserver/, 'showcase must respond to host resizing');
-assert.match(showcase, /imageWidth \/ imageHeight/, 'card plane must use the source image aspect ratio');
+assert.match(showcase, /imageWidth\/imageHeight/, 'card plane must use the scanned visible-content aspect ratio');
 assert.match(showcase, /getImageData\(0, 0, naturalWidth, naturalHeight\)/, 'front artwork alpha bounds must be scanned');
 assert.match(showcase, /frontTexture\.repeat\.set\(contentBounds.width\/naturalWidth,contentBounds.height\/naturalHeight\)/, 'front UVs must match non-transparent bounds');
 assert.match(showcase, /using full image bounds/, 'CORS/readback failures must fall back to the complete image');
