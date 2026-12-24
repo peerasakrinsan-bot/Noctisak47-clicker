@@ -8080,3 +8080,48 @@ body.low-vfx .card-inspection-vfx,body.flash-off .card-inspection-vfx{animation:
   overflow: visible;
   contain: none;
 }
+
+/* 3D inspection sizing: the host follows the actual card ratio, not a tall stage. */
+#cardModalContent.card-detail-vfx #cardDetailFrame {
+  width:min(70%,280px) !important;
+  max-width:280px !important;
+  min-height:0 !important;
+  height:auto !important;
+  max-height:none !important;
+  aspect-ratio:auto;
+  margin:0 auto;
+  flex:0 0 auto;
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+  background:transparent !important;
+}
+#cardModalContent.card-detail-vfx .three-card-canvas {
+  width:100% !important;
+  height:100% !important;
+  display:block;
+}
+/* One scroll surface for ability text and Card Awakening; no nested overlap. */
+#cardModalContent.card-detail-vfx {
+  max-height:92dvh;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+#cardModalContent.card-detail-vfx #cardModalDescWrap,
+#cardModalContent.card-detail-vfx #cardFusionPanel,
+#cardModalContent.card-detail-vfx > .back-btn {
+  flex-shrink:0;
+}
+#cardModalContent.card-detail-vfx #cardModalDescScroll {
+  max-height:none;
+  overflow:visible;
+  touch-action:auto;
+}
+@media(max-width:620px) {
+  #cardModalContent.card-detail-vfx #cardDetailFrame {
+    width:min(70%,280px) !important;
+    max-width:280px !important;
+  }
+}

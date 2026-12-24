@@ -98,6 +98,18 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   const cardWidth = cardHeight * (imageWidth / imageHeight);
   const geometry = new THREE.PlaneGeometry(cardWidth, cardHeight, 1, 1);
 
+  // Inspection host is a card-sized layout box, not a tall viewport.
+  // Keep the reveal stage's existing host sizing untouched.
+  if (host.id === 'cardDetailFrame') {
+    host.style.width = 'min(70%, 280px)';
+    host.style.aspectRatio = imageWidth + ' / ' + imageHeight;
+    host.style.height = 'auto';
+    host.style.maxHeight = 'none';
+    host.style.minHeight = '0';
+    host.style.margin = '0 auto';
+    host.style.flex = '0 0 auto';
+  }
+
   const front = new THREE.Mesh(geometry, new THREE.MeshPhysicalMaterial({
     map: frontTexture, roughness: 0.3, metalness: 0.12, clearcoat: 0.85, clearcoatRoughness: 0.2
   }));
@@ -122,19 +134,16 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
 
   const resize = () => {
     if (!host.isConnected) return;
-    const rect = host.getBoundingClientRect();
-    const width = Math.max(1, rect.width), height = Math.max(1, rect.height);
+    const width = Math.max(1, host.clientWidth);
+    const height = Math.max(1, host.clientHeight);
     const aspect = width / height;
     renderer.setSize(width, height, false);
     camera.aspect = aspect;
 
-    // A sphere around the card bounds every corner at any tilt/flip angle.
-    // Fit against both frustum axes, then add a 15% safety margin.
-    const halfDiagonal = Math.hypot(cardWidth * 0.5, cardHeight * 0.5);
-    const halfFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
-    const verticalDistance = halfDiagonal / Math.tan(halfFov);
-    const horizontalDistance = halfDiagonal / (Math.tan(halfFov) * aspect);
-    camera.position.set(0, 0, Math.max(verticalDistance, horizontalDistance) * CARD_FIT_MARGIN);
+    // Fit the card against both frustum axes. The 15% margin covers the
+    // furthest corners during the maximum interactive tilt.
+    const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    camera.position.z = Math.max(cardHeight / 2 / half, cardWidth / 2 / (half * camera.aspect)) * CARD_FIT_MARGIN;
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
   };

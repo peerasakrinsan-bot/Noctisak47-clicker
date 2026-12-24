@@ -24,7 +24,14 @@ assert.match(game, /mountThreeCard\(\$\('cardDrawRevealVfx'\)/, 'card reveal mus
 assert.match(game, /disposeThreeCard\(document\.getElementById\('cardDetailFrame'\)\)/, 'inspection cleanup must dispose the renderer');
 assert.match(game, /disposeThreeCard\(\$\('cardDrawRevealVfx'\)\)/, 'reveal reset must dispose the renderer');
 assert.match(styles, /three-card-fallback-hidden/, 'CSS fallback presentation must be supported');
-assert.ok(styles.includes('#cardDetailFrame {') && styles.includes('min-height: clamp(360px, 56vh, 520px)'), 'inspection canvas must have enough vertical room while the detail content remains scrollable');
+assert.match(showcase, /host\.style\.width = 'min\(70%, 280px\)'/, 'inspection host width must be bounded to card scale');
+assert.match(showcase, /host\.style\.aspectRatio = imageWidth \+ ' \/ ' \+ imageHeight/, 'inspection host must use the source image aspect ratio');
+assert.match(showcase, /renderer\.setSize\(width, height, false\)/, 'renderer must use the measured card box size');
+assert.match(showcase, /camera\.position\.z = Math\.max\(cardHeight \/ 2 \/ half, cardWidth \/ 2 \/ \(half \* camera\.aspect\)\) \* CARD_FIT_MARGIN/, 'camera must fit card height and width against the current aspect ratio');
+assert.match(styles, /#cardModalContent\.card-detail-vfx #cardDetailFrame[\s\S]*?min-height:0 !important[\s\S]*?height:auto !important/, 'inspection host must not retain the oversized min-height');
+assert.match(styles, /#cardModalContent\.card-detail-vfx \{[\s\S]*?overflow-y:auto/, 'whole detail modal must scroll');
+assert.match(styles, /#cardModalDescScroll \{[\s\S]*?max-height:none[\s\S]*?overflow:visible/, 'ability text must not create a nested scroll viewport');
+assert.match(styles, /#cardModalDescWrap,[\s\S]*?#cardFusionPanel,[\s\S]*?flex-shrink:0/, 'ability and awakening sections must not shrink into each other');
 assert.ok(styles.includes('#cardDetailFrame.three-card-active') && styles.includes('overflow: visible !important'), 'inspection frame must not clip rotated card corners');
 
 console.log('Three.js card showcase audit passed.');
