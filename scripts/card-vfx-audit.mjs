@@ -326,7 +326,7 @@ if (/@media \(prefers-reduced-motion: reduce\)[\s\S]*#cardVfxLayer/.test(css)) o
 else bad('stylesheet missing reduced-motion rule for #cardVfxLayer');
 
 // ── 7) VFX module never touches card logic ───────────────────────────────────
-const vfxSrc = readFileSync(join(root, 'src/cardVfx.js'), 'utf8');
+
 // state-access patterns only — `comboRing` (a cosmetic primitive) and the word
 // "combo" in comments are intentionally allowed.
 const forbidden = [/_csState/, /\bsave\./, /roundCoins/, /\bcs_[a-z]/i, /applyDamage/, /applyBossDamage/];
