@@ -1266,7 +1266,7 @@ function updateOcaAgainButton() {
   btn.classList.toggle('visible', available);
   btn.disabled = !available || !canAfford || _ocaRepeatPurchaseBusy;
   btn.setAttribute('aria-hidden', available ? 'false' : 'true');
-  btn.textContent = canAfford ? 'BUY OCA AGAIN' : `NEED ${formatNum(cost)} ZENY`;
+  btn.textContent = canAfford ? `BUY OCA AGAIN · ${formatNum(cost)} ZENY` : `NEED ${formatNum(cost)} · HAVE ${formatNum(save.coins)} ZENY`;
   btn.title = canAfford ? 'Buy another Old Cringe Album' : `Current ZENY: ${formatNum(save.coins)} / Required: ${formatNum(cost)}`;
 }
 
