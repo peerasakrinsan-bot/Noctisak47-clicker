@@ -1787,8 +1787,22 @@
   #cardDrawScreen.fk-doubleUpgrade   #cardDrawHidden {
     animation:surpriseGlitch calc(var(--trans-dur,760ms) / 2) cubic-bezier(.36,.07,.19,.97) both;
   }
-  #cardDrawScreen.fk-shadowReveal    #cardDrawHidden {
+  #cardDrawScreen.fk-shadowReveal    #cardDrawHidden,
+  #cardDrawScreen.fk-shadowSilhouette #cardDrawHidden {
     animation:fkShadowDark var(--trans-dur,560ms) ease-in-out both;
+  }
+  #cardDrawScreen.fk-falseRarity #cardDrawHidden,
+  #cardDrawScreen.fk-brokenSeal #cardDrawHidden {
+    animation:surpriseShake var(--trans-dur,520ms) cubic-bezier(.36,.07,.19,.97) both;
+  }
+  #cardDrawScreen.fk-glitchReveal #cardDrawHidden {
+    animation:fkFlicker var(--trans-dur,460ms) steps(3,end) both;
+  }
+  #cardDrawScreen.fk-scannerError #cardDrawHidden {
+    animation:fkScannerScan var(--trans-dur,520ms) steps(2,end) both;
+  }
+  #cardDrawScreen.fk-doubleReveal #cardDrawHidden {
+    animation:surpriseGlitch calc(var(--trans-dur,760ms) / 2) cubic-bezier(.36,.07,.19,.97) both;
   }
   #cardDrawScreen.fk-heartbeatPause  #cardDrawHidden {
     animation:surpriseHeartbeat 640ms ease-out both;
@@ -1859,6 +1873,13 @@
     100% { filter:brightness(0.9); }
   }
   /* blackoutReveal — single impact pulse out of the dark */
+  @keyframes fkScannerScan {
+    0%,100% { transform:translateX(0); filter:none; }
+    18% { transform:translateX(-3px); filter:brightness(1.8) hue-rotate(35deg); }
+    36% { transform:translateX(3px); filter:contrast(1.5); }
+    54% { transform:translateX(-1px); filter:brightness(.55); }
+    72% { transform:translateX(1px); filter:brightness(1.5) hue-rotate(-25deg); }
+  }
   @keyframes fkImpact {
     0%   { transform:scale(1);    filter:brightness(0.4); }
     55%  { transform:scale(0.97); filter:brightness(0.3); }
