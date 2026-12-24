@@ -1252,6 +1252,22 @@ function updateShopCoinUI() {
   if ($('shopCoinNum'))  $('shopCoinNum').textContent  = formatNum(save.coins);
   if ($('bossCoinNum'))  $('bossCoinNum').textContent  = formatNum(save.coins);
   if ($('arenaCoinNum')) $('arenaCoinNum').textContent = formatNum(save.coins);
+  updateOcaAgainButton();
+}
+
+// Keep the repeat-purchase control synchronized with the live wallet and reveal state.
+function updateOcaAgainButton() {
+  const btn = $('cardDrawOcaAgainBtn');
+  if (!btn) return;
+  const def = SHOP_DEF.find(d => d.id === 'oca');
+  const cost = def ? Number(def.cost) : Infinity;
+  const available = !!(_ocaMode && _cardDrawResult && _revealState === 'settled' && def);
+  const canAfford = Number(save.coins) >= cost;
+  btn.classList.toggle('visible', available);
+  btn.disabled = !available || !canAfford || _ocaRepeatPurchaseBusy;
+  btn.setAttribute('aria-hidden', available ? 'false' : 'true');
+  btn.textContent = canAfford ? 'BUY OCA AGAIN' : `NEED ${formatNum(cost)} ZENY`;
+  btn.title = canAfford ? 'Buy another Old Cringe Album' : `Current ZENY: ${formatNum(save.coins)} / Required: ${formatNum(cost)}`;
 }
 
 // ── Can't-afford feedback for shop BUY buttons (OCA / items / boss & arena skins) ──
@@ -1371,9 +1387,11 @@ function renderShop() {
 
 // ── OCA DRAW — ใช้ cardDrawScreen เดิม ไม่เล่น BGM ──
 let _ocaMode = false;
+let _ocaRepeatPurchaseBusy = false;
 
 function _openOcaDraw(result, onDone) {
   _ocaMode = true;
+  _ocaRepeatPurchaseBusy = false;
   _cardDrawResult = result;
   window._cardDrawOnDone = onDone;
 
@@ -1400,6 +1418,69 @@ function buyOCA(btnEl) {
 
 function cancelOCA() {
   $('ocaConfirmModal').style.display = 'none';
+}
+
+function buyOCAAgain() {
+  const def = SHOP_DEF.find(d => d.id === 'oca');
+  const current = _cardDrawResult;
+  if (_ocaRepeatPurchaseBusy || !_ocaMode || !def || !current || !current.card || _revealState !== 'settled') return;
+
+  // Hard guard: an unaffordable purchase must not enter the purchase flow.
+  if (Number(save.coins) < Number(def.cost)) {
+    updateOcaAgainButton();
+    return;
+  }
+
+  _ocaRepeatPurchaseBusy = true;
+  updateOcaAgainButton();
+  try {
+    // Prepare the next reward before mutating the wallet or collecting the current card.
+    const weights = def.dropWeights;
+    const tiers = Object.keys(weights);
+    const total = tiers.reduce((sum, tier) => sum + weights[tier], 0);
+    let roll = Math.random() * total;
+    let tier = tiers[tiers.length - 1];
+    for (const candidate of tiers) {
+      roll -= weights[candidate];
+      if (roll <= 0) { tier = candidate; break; }
+    }
+    const pool = CARD_POOL.filter(card => card.rarity === tier);
+    const card = pool.length ? pool[Math.floor(Math.random() * pool.length)] : CARD_POOL[0];
+    const reward = _prepareCardReward(card);
+    const nextResult = { card, tier, ...reward };
+
+    // Recheck immediately before committing; the currently revealed card is retained on failure.
+    if (Number(save.coins) < Number(def.cost)) {
+      _ocaRepeatPurchaseBusy = false;
+      updateOcaAgainButton();
+      return;
+    }
+
+    // Collect the previous result exactly once, using the same reward path as COLLECT.
+    if (current.isDupe) {
+      _awardCardDuplicate(current.card, current);
+    } else {
+      unlockCard(current.card.id);
+      _csLastCards = null;
+      save.savedCards = null;
+    }
+
+    save.coins -= Number(def.cost);
+    markSaveDirty('card_purchase');
+    doSave();
+    scheduleCloudSync('card_purchase');
+    updateShopCoinUI();
+
+    // Keep the OCA session/callback alive and reset to a fresh face-down card.
+    _cardDrawResult = nextResult;
+    _resetCardDrawScreen();
+    _ocaRepeatPurchaseBusy = false;
+    updateOcaAgainButton();
+  } catch (err) {
+    console.error('[buyOCAAgain] purchase failed:', err);
+    _ocaRepeatPurchaseBusy = false;
+    updateOcaAgainButton();
+  }
 }
 
 function confirmOCA() {
@@ -6449,6 +6530,7 @@ function _finalizeReveal() {
   _showDupeBanner(result);
   $('cardDrawHint').classList.add('hidden');
   $('cardDrawCollectBtn').classList.add('visible');
+          updateOcaAgainButton();
   screen.classList.add('is-settled');
   _revealState = 'settled';
   _detachSkip();
@@ -6516,6 +6598,7 @@ function _resetCardDrawScreen() {
 
   $('cardDrawHint').classList.remove('hidden');
   $('cardDrawCollectBtn').classList.remove('visible');
+  updateOcaAgainButton();
 }
 
 // Reset the ability-description scroll back to the top and (re)measure whether
@@ -6769,6 +6852,7 @@ function _runSurpriseReveal(result, plan, screen) {
           label.classList.remove('pop'); label.style.opacity = '0';
           _showDupeBanner(result);
           $('cardDrawCollectBtn').classList.add('visible');
+          updateOcaAgainButton();
           _revealMark('Settled');
         });
       });
@@ -6927,6 +7011,7 @@ function revealCard(e) {
           label.style.opacity = '0'; // fade the stamp so it never covers art at rest
           _showDupeBanner(result);
           $('cardDrawCollectBtn').classList.add('visible');
+          updateOcaAgainButton();
           _revealMark('Settled');
         });
       });
@@ -6945,6 +7030,8 @@ function collectCard() {
   _cardDrawResult = null;
   window._cardDrawOnDone = null;
   _ocaMode = false;
+  _ocaRepeatPurchaseBusy = false;
+  updateOcaAgainButton();
 
   if(result && result.card) {
     if(result.isDupe) {
