@@ -74,19 +74,6 @@ const SHOP_DEF = [
     dropWeights: { standard:65, premium:20, elite:13, mythic:2 },
   },
   {
-    id: 'bubblegum',
-    name: 'BUBBLE GUM',
-    icon: '🍬',
-    tagline: 'เพิ่มโอกาสดรอป OCA ทุกระดับ',
-    levels: [
-      { lv:1, cost:600,  desc:'Standard +5 จุด | Premium +0.1 จุด | Elite +0.01 จุด', effect:'standard:0.05 premium:0.001 elite:0.0001' },
-      { lv:2, cost:1600, desc:'Standard +10 จุด | Premium +0.2 จุด | Elite +0.02 จุด', effect:'standard:0.10 premium:0.002 elite:0.0002' },
-      { lv:3, cost:3200, desc:'Standard +15 จุด | Premium +0.3 จุด | Elite +0.03 จุด', effect:'standard:0.15 premium:0.003 elite:0.0003' },
-      { lv:4, cost:5600, desc:'Standard +20 จุด | Premium +0.4 จุด | Elite +0.04 จุด', effect:'standard:0.20 premium:0.004 elite:0.0004' },
-      { lv:5, cost:9000, desc:'Standard +25 จุด | Premium +0.5 จุด | Elite +0.05 จุด <span class="css-max">MAX</span>', effect:'standard:0.25 premium:0.005 elite:0.0005' },
-    ]
-  },
-  {
     id: 'daedalus',
     name: 'RNGESUS',
     icon: 'SWD',
@@ -149,6 +136,19 @@ const SHOP_DEF = [
       { lv:3, cost:3800, desc:'Overdrive นาน <strong>+10 วินาที</strong>',  effect:'god_dur:10' },
       { lv:4, cost:6700, desc:'Overdrive นาน <strong>+15 วินาที</strong>',  effect:'god_dur:15' },
       { lv:5, cost:13200,desc:'Overdrive นาน <strong>+22 วินาที</strong> <span class="css-max">MAX</span>', effect:'god_dur:22' },
+    ]
+  },
+  {
+    id: 'bubblegum',
+    name: 'BUBBLE GUM',
+    icon: '🍬',
+    tagline: 'เพิ่มอัตราการดรอปไอเทมจาก OCA',
+    levels: [
+      { lv:1, cost:600,  desc:'เพิ่มอัตราการดรอปเล็กน้อย', effect:'standard:0.05 premium:0.001 elite:0.0001' },
+      { lv:2, cost:1600, desc:'เพิ่มอัตราการดรอปมากขึ้น', effect:'standard:0.10 premium:0.002 elite:0.0002' },
+      { lv:3, cost:3200, desc:'เพิ่มอัตราการดรอปอย่างชัดเจน', effect:'standard:0.15 premium:0.003 elite:0.0003' },
+      { lv:4, cost:5600, desc:'เพิ่มอัตราการดรอปอย่างมาก', effect:'standard:0.20 premium:0.004 elite:0.0004' },
+      { lv:5, cost:9000, desc:'เพิ่มอัตราการดรอปในระดับสูงสุด <span class="css-max">MAX</span>', effect:'standard:0.25 premium:0.005 elite:0.0005' },
     ]
   },
   {
