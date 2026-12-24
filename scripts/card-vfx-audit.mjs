@@ -27,6 +27,7 @@ const bad = (m) => { console.error('❌ ' + m); failures++; };
 
 // ── parse Elite/Mythic ids out of CARD_POOL (mirrors card-audit.mjs) ──────────
 const src = readFileSync(join(root, 'src/game.js'), 'utf8');
+const vfxSrc = readFileSync(join(root, 'src/cardVfx.js'), 'utf8');
 const poolStart = src.indexOf('const CARD_POOL = [');
 const poolEnd = src.indexOf('\n];', poolStart);
 if (poolStart < 0 || poolEnd < 0) { bad('could not locate CARD_POOL block'); process.exit(1); }
@@ -103,6 +104,9 @@ for (const c of emCards) {
   if (!mapped.has(c.id)) { bad(`Elite/Mythic card "${c.id}" (${c.rarity}) has NO VFX_MAP entry`); missing++; }
 }
 if (!missing) ok(`all ${emCards.length} Elite/Mythic cards have a VFX_MAP entry`);
+const activationMissing = emCards.filter((c) => !VFX_MAP[c.id] || !VFX_MAP[c.id].on || !VFX_MAP[c.id].on.activate);
+if (activationMissing.length) bad('cards missing activation VFX: ' + activationMissing.map(c=>c.id).join(', '));
+else ok('all Elite/Mythic cards define a dedicated activation VFX');
 
 let orphan = 0;
 for (const id of mapped) {
@@ -173,7 +177,8 @@ for (const [id, entry] of Object.entries(VFX_MAP)) {
     const genericHook = src.includes("_cardFx('" + context + "'") || src.includes('_cardFx("' + context + '"');
     const cardHook = src.includes("CardVFX.trigger('" + id + "', '" + context + "'")
       || src.includes('CardVFX.trigger("' + id + '", "' + context + '"');
-    if (!genericHook && !cardHook) {
+    const activationHook = context === 'activate' && /triggerCardVfx\(id,\s*'activate'\)/.test(vfxSrc);
+    if (!genericHook && !cardHook && !activationHook) {
       bad('card "' + id + '" advertises context "' + context + '" but game.js never triggers it');
       unwiredContexts++;
     }
@@ -321,7 +326,7 @@ if (/@media \(prefers-reduced-motion: reduce\)[\s\S]*#cardVfxLayer/.test(css)) o
 else bad('stylesheet missing reduced-motion rule for #cardVfxLayer');
 
 // ── 7) VFX module never touches card logic ───────────────────────────────────
-const vfxSrc = readFileSync(join(root, 'src/cardVfx.js'), 'utf8');
+
 // state-access patterns only — `comboRing` (a cosmetic primitive) and the word
 // "combo" in comments are intentionally allowed.
 const forbidden = [/_csState/, /\bsave\./, /roundCoins/, /\bcs_[a-z]/i, /applyDamage/, /applyBossDamage/];

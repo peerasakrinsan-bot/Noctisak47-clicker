@@ -11,6 +11,7 @@
     "smoke": "node scripts/smoke-blh.mjs",
     "card-audit": "node scripts/card-audit.mjs",
     "card-vfx-audit": "node scripts/card-vfx-audit.mjs",
+    "card-inspection-vfx-audit": "node scripts/card-inspection-vfx-audit.mjs",
     "reveal-audit": "node scripts/reveal-fakeout-audit.mjs",
     "reveal-timing-audit": "node scripts/reveal-timing-audit.mjs",
     "vfx-frame-audit": "node scripts/vfx-frame-audit.mjs",

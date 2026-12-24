@@ -7,6 +7,7 @@ import { normalizeCardFusionState, getCardStarAbilityBonus, applyOwnedCardStarPa
 // ════════════════════ MAIN GAME (เดิม inline block #2) ════════════════════
 // ── shorthand $ — ต้องอยู่ก่อนทุกอย่างที่ใช้ $ ──
 const $ = id => document.getElementById(id);
+import { playCardDetailVfx, clearCardDetailVfx, playCardRevealVfx, clearCardRevealVfx } from './cardInspectionVfx.js';
 
 // ── ป้องกัน pinch-zoom / double-tap zoom ทั้งหมด ──
 document.addEventListener('gesturestart',  e => e.preventDefault(), {passive:false});
@@ -6418,6 +6419,7 @@ function _finalizeReveal() {
   // stop every pending step + remove transient particle nodes
   if(_revealTimers.length) { _revealTimers.forEach(clearTimeout); _revealTimers = []; }
   _clearRevealParticles();
+  clearCardRevealVfx();
   // drop transient state + card animation classes
   screen.classList.remove('is-idle','is-charging','is-hinting','is-flipping','is-burst');
   _clearSurpriseClasses(screen);
@@ -6753,6 +6755,7 @@ function _runSurpriseReveal(result, plan, screen) {
         _revealMark('RevealComplete', 'trueRarity=' + trueCfg.label + ' burst=' + T.burst + 'ms');
         setLabel(trueCfg.label);
         _spawnRevealParticles(trueTier);
+        if (result && result.card && (tier === 'elite' || tier === 'mythic')) playCardRevealVfx(result.card.id,tier,$('cardDrawRevealVfx'));
         _revealHaptic([trueTier === 'mythic' ? 40 : 28]);
         const revealed = $('cardDrawRevealed');
         revealed.style.display = 'flex';
@@ -6933,6 +6936,7 @@ function revealCard(e) {
 }
 
 function collectCard() {
+  clearCardRevealVfx();
   const result = _cardDrawResult;
   const onDone = window._cardDrawOnDone;
   const isOCA = _ocaMode;
@@ -7364,6 +7368,7 @@ function openCardModal(card) {
     content.style.removeProperty('--cd-theme');
   }
   _cdBuildParticles(card.rarity, themeColor);
+  if (card.rarity === 'elite' || card.rarity === 'mythic') playCardDetailVfx(card.id,card.rarity,document.getElementById('cardDetailVfxHost'));
 
   renderCardFusionPanel(card);
   $('cardModal').style.display = 'flex';
@@ -7385,6 +7390,7 @@ function closeCardModal() {
   // Pause + tear down modal VFX so nothing animates behind a hidden modal.
   const content = document.getElementById('cardModalContent');
   if (content) {
+    clearCardDetailVfx();
     content.classList.remove('opened', 'active', 'triggered');
     clearTimeout(_cdTriggerBurst._t);
   }
