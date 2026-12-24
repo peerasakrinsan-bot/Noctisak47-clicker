@@ -6028,7 +6028,7 @@ function _startPerformanceCardRewards(metrics, onDone) {
     runState.timer = setTimeout(advance, nextDelay);
   };
   runState.timer = setTimeout(advance, 45);
-  overlay.onclick = finish;
+  // Reward-count roulette is intentionally non-interactive: it must finish on its own.
 }
 let _cardDrawRunState = null;
 
