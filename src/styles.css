@@ -1383,6 +1383,12 @@
     background:url("/assets/backgrounds/collect_bg.png") center/cover no-repeat #000;
     z-index:0; pointer-events:none;
   }
+  /* Card-back identity belongs to the reward-count roulette, not the reveal screen. */
+  #cardRewardRouletteBg::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:url("/assets/ui/card_hidden.png") center 46% / min(66vw, 340px) auto no-repeat;
+    opacity:.16; filter:drop-shadow(0 0 22px rgba(90,170,255,.28));
+  }
   #cardRewardRoulette::after {
     content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
     background:radial-gradient(ellipse at center,rgba(7,12,28,.28),rgba(0,0,0,.72));
@@ -1428,14 +1434,6 @@
     z-index:0;
     pointer-events:none;
   }
-  /* Subtle oversized card-back watermark identifies this as the card-draw screen
-     without competing with the active reveal or reducing text contrast. */
-  #cardDrawBg::after {
-    content:""; position:absolute; inset:0; pointer-events:none;
-    background:url("/assets/ui/card_hidden.png") center 46% / min(66vw, 340px) auto no-repeat;
-    opacity:.16; filter:drop-shadow(0 0 22px rgba(90,170,255,.28));
-  }
-
   /* ══ LAYERED REVEAL BACKGROUND ══ */
   /* Ritual circle — slow idle pulse, brightens during charge, fully
      activates at reveal (mythic strongest). transform+opacity only. */
