@@ -168,6 +168,7 @@ const SHOP_DEF = [
 
 const ITEM_IMGS = {
   oca:       'assets/items/old-cringe-album.webp',
+  bubblegum:  'assets/items/bubble-gum.webp',
   daedalus:  'assets/items/rngesus.webp',
   desolator: 'assets/items/de-so-later.webp',
   moonshard: 'assets/items/methstone.webp',
