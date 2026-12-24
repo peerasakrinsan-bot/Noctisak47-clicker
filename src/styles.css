@@ -8125,3 +8125,58 @@ body.low-vfx .card-inspection-vfx,body.flash-off .card-inspection-vfx{animation:
     max-width:280px !important;
   }
 }
+
+/* Final 3D inspection geometry: hero card occupies ~43% of modal width. */
+#cardModalContent.card-detail-vfx #cardDetailFrame {
+  display:block !important;
+  width:43% !important;
+  min-width:160px !important;
+  max-width:320px !important;
+  min-height:0 !important;
+  height:auto !important;
+  max-height:none !important;
+  box-sizing:border-box;
+  flex:0 0 auto !important;
+  margin:0 auto !important;
+  overflow:visible !important;
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+  background:transparent !important;
+}
+#cardModalContent.card-detail-vfx #cardDetailFrame > #cardModalImg {
+  display:block;
+  width:100% !important;
+  height:100% !important;
+  max-height:none !important;
+  object-fit:fill;
+}
+#cardModalContent.card-detail-vfx #cardDetailFrame > .three-card-canvas {
+  position:absolute;
+  inset:0;
+  width:100% !important;
+  height:100% !important;
+  display:block;
+}
+#cardModalContent.card-detail-vfx {
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  max-height:92dvh !important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+#cardModalContent.card-detail-vfx .card-detail-description-wrap,
+#cardModalContent.card-detail-vfx #cardFusionPanel,
+#cardModalContent.card-detail-vfx > .back-btn {
+  flex-shrink:0 !important;
+}
+#cardModalContent.card-detail-vfx .card-detail-description-scroll {
+  max-height:none !important;
+  overflow:visible !important;
+}
+@media(max-width:420px) {
+  #cardModalContent.card-detail-vfx #cardDetailFrame {
+    width:43% !important;
+    min-width:140px !important;
+  }
+}
