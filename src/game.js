@@ -8566,13 +8566,14 @@ function startTimer() {
 }
 // FIX 3: cache timer child nodes once; use textContent instead of innerHTML
 // to avoid DOM parse + child node churn 20×/sec.
-let _timerSecEl = null, _timerMsEl = null, _timerDisplayEl = null, _lastSpurtAuraEl = null;
-let _lastTimerSec = -1, _lastTimerMs = '', _lastTimerUrgent = -1;
+let _timerSecEl = null, _timerMsEl = null, _timerDisplayEl = null, _lastSpurtAuraEl = null, _finalCountdownEl = null;
+let _lastTimerSec = -1, _lastTimerMs = '', _lastTimerUrgent = -1, _lastCountdownSec = -1;
 function _initTimerEls() {
   if (!_timerSecEl) { _timerSecEl = document.getElementById('timerSec'); }
   if (!_timerMsEl)  { _timerMsEl  = document.getElementById('timerMs');  }
   if (!_timerDisplayEl) { _timerDisplayEl = document.getElementById('timerDisplay'); }
   if (!_lastSpurtAuraEl) { _lastSpurtAuraEl = document.getElementById('lastSpurtAura'); }
+  if (!_finalCountdownEl) { _finalCountdownEl = document.getElementById('finalCountdown'); }
 }
 function renderTimer() {
   _initTimerEls();
@@ -8581,6 +8582,17 @@ function renderTimer() {
   if (_lastTimerSec !== sec) {
     _lastTimerSec = sec;
     if (_timerSecEl) _timerSecEl.textContent = String(sec);
+  }
+  // Final 10-second readout follows the authoritative game timer; update DOM only
+  // when the displayed second changes (renderTimer itself runs 20 times/second).
+  const countdownSec = (gameRunning && timeLeft > 0 && timeLeft <= 10) ? Math.ceil(timeLeft) : 0;
+  if (_lastCountdownSec !== countdownSec) {
+    _lastCountdownSec = countdownSec;
+    if (_finalCountdownEl) {
+      _finalCountdownEl.textContent = countdownSec ? String(countdownSec) : '';
+      _finalCountdownEl.classList.toggle('show', countdownSec > 0);
+      _finalCountdownEl.classList.toggle('critical', countdownSec > 0 && countdownSec <= 3);
+    }
   }
   const msText = '.' + String(ms).padStart(2, '0');
   if (_lastTimerMs !== msText) {
