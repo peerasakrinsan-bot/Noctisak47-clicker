@@ -2069,6 +2069,24 @@
     animation:confirmPulse 1s ease-in-out infinite;
   }
   #cardDrawCollectBtn:active { filter:brightness(0.85); animation:none; transform:var(--ui-press-down); }
+  #cardDrawOcaBatchStatus {
+    display:none; width:min(86vw,420px); margin:0 auto 8px;
+    color:var(--gold); font-family:'Oswald',sans-serif;
+    font-size:12px; letter-spacing:2px; text-align:center;
+    text-shadow:0 0 10px rgba(255,204,0,.25);
+  }
+  #cardDrawOcaBatchStatus.visible { display:block; }
+  #cardDrawOcaNextBtn {
+    display:none; width:min(86vw,420px); min-height:46px;
+    margin:8px auto 0; padding:12px 18px;
+    border:1px solid var(--cyan); background:rgba(0,0,0,.88);
+    color:var(--cyan); font-family:'Oswald',sans-serif;
+    font-size:15px; letter-spacing:3px; cursor:pointer;
+    touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  }
+  #cardDrawOcaNextBtn.visible { display:block; animation:confirmPulse 1.2s ease-in-out infinite; }
+  #cardDrawOcaNextBtn:disabled { opacity:.45; cursor:not-allowed; animation:none; }
+  #cardDrawOcaNextBtn:not(:disabled):active { filter:brightness(.85); transform:var(--ui-press-down); }
   /* ── short-screen safety ──
      The card is locked at --card-anchor-top, so on short viewports the
      info + reward + COLLECT column below it has less room. Raise the anchor
