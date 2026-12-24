@@ -1,6 +1,7 @@
 // Lazy, isolated Three.js card presentation. The game remains fully usable without WebGL.
 const THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
-const CARD_FIT_MARGIN = 1.15;
+const CARD_FIT_MARGIN = 1.08;
+const INSPECTION_CARD_WIDTH = '43%';
 let threePromise;
 const instances = new WeakMap();
 const generations = new WeakMap();
@@ -90,24 +91,55 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
     return false;
   }
 
-  // Match the physical plane to the source artwork's real pixel ratio.
+  // Scan alpha to exclude only transparent padding. Opaque white card borders
+  // remain because this checks alpha, not color or brightness.
   const image = frontTexture.image;
-  const imageWidth = Number(image?.naturalWidth || image?.videoWidth || image?.width) || 2;
-  const imageHeight = Number(image?.naturalHeight || image?.videoHeight || image?.height) || 3;
-  const cardHeight = 3.5;
-  const cardWidth = cardHeight * (imageWidth / imageHeight);
-  const geometry = new THREE.PlaneGeometry(cardWidth, cardHeight, 1, 1);
+  const naturalWidth = Number(image?.naturalWidth || image?.videoWidth || image?.width) || 2;
+  const naturalHeight = Number(image?.naturalHeight || image?.videoHeight || image?.height) || 3;
+  let contentBounds = { x:0, y:0, width:naturalWidth, height:naturalHeight, scanned:false };
+  try {
+    const scanCanvas = document.createElement('canvas');
+    scanCanvas.width = naturalWidth;
+    scanCanvas.height = naturalHeight;
+    const context = scanCanvas.getContext('2d', { willReadFrequently:true });
+    if (!context) throw new Error('2D canvas context unavailable');
+    context.drawImage(image, 0, 0, naturalWidth, naturalHeight);
+    const pixels = context.getImageData(0, 0, naturalWidth, naturalHeight).data;
+    let left=naturalWidth, top=naturalHeight, right=-1, bottom=-1;
+    for (let y=0; y<naturalHeight; y++) for (let x=0; x<naturalWidth; x++) {
+      if (pixels[(y*naturalWidth+x)*4+3] > 0) {
+        left=Math.min(left,x); top=Math.min(top,y); right=Math.max(right,x); bottom=Math.max(bottom,y);
+      }
+    }
+    if (right>=left && bottom>=top) {
+      contentBounds={x:left,y:top,width:right-left+1,height:bottom-top+1,scanned:true};
+      frontTexture.repeat.set(contentBounds.width/naturalWidth,contentBounds.height/naturalHeight);
+      frontTexture.offset.set(contentBounds.x/naturalWidth,1-(contentBounds.y+contentBounds.height)/naturalHeight);
+    }
+    scanCanvas.width=0; scanCanvas.height=0;
+  } catch (error) {
+    console.warn('[ThreeCard] Alpha scan unavailable (likely CORS); using full image bounds.', error);
+    frontTexture.repeat.set(1,1);
+    frontTexture.offset.set(0,0);
+  }
+  const imageWidth=contentBounds.width, imageHeight=contentBounds.height;
+  const cardHeight=3.5;
+  const cardWidth=cardHeight*(imageWidth/imageHeight);
+  const geometry=new THREE.PlaneGeometry(cardWidth,cardHeight,1,1);
 
-  // Inspection host is a card-sized layout box, not a tall viewport.
-  // Keep the reveal stage's existing host sizing untouched.
-  if (host.id === 'cardDetailFrame') {
-    host.style.width = 'min(70%, 280px)';
-    host.style.aspectRatio = imageWidth + ' / ' + imageHeight;
-    host.style.height = 'auto';
-    host.style.maxHeight = 'none';
-    host.style.minHeight = '0';
-    host.style.margin = '0 auto';
-    host.style.flex = '0 0 auto';
+  if (host.id==='cardDetailFrame') {
+    host.style.width=INSPECTION_CARD_WIDTH;
+    host.style.maxWidth='320px';
+    host.style.minWidth='0';
+    host.style.aspectRatio=imageWidth+' / '+imageHeight;
+    host.style.height='auto';
+    host.style.maxHeight='none';
+    host.style.minHeight='0';
+    host.style.margin='0 auto';
+    host.style.flex='0 0 auto';
+    host.dataset.alphaBounds=contentBounds.scanned
+      ? [contentBounds.x,contentBounds.y,contentBounds.width,contentBounds.height].join(',')
+      : 'full-image';
   }
 
   const front = new THREE.Mesh(geometry, new THREE.MeshPhysicalMaterial({
@@ -134,16 +166,16 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
 
   const resize = () => {
     if (!host.isConnected) return;
-    const width = Math.max(1, host.clientWidth);
-    const height = Math.max(1, host.clientHeight);
+    const width = Math.max(1, host.getBoundingClientRect().width);
+    const height = Math.max(1, host.getBoundingClientRect().height);
     const aspect = width / height;
     renderer.setSize(width, height, false);
     camera.aspect = aspect;
 
-    // Fit the card against both frustum axes. The 15% margin covers the
-    // furthest corners during the maximum interactive tilt.
+    // Fit the card half-diagonal so every corner stays visible when tilted/flipped.
     const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    camera.position.z = Math.max(cardHeight / 2 / half, cardWidth / 2 / (half * camera.aspect)) * CARD_FIT_MARGIN;
+    const halfDiagonal = Math.hypot(cardWidth * 0.5, cardHeight * 0.5);
+    camera.position.z = Math.max(halfDiagonal / half, halfDiagonal / (half * camera.aspect)) * CARD_FIT_MARGIN;
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
   };
