@@ -7,6 +7,7 @@ import { normalizeCardFusionState, getCardStarAbilityBonus, applyOwnedCardStarPa
 // ════════════════════ MAIN GAME (เดิม inline block #2) ════════════════════
 // ── shorthand $ — ต้องอยู่ก่อนทุกอย่างที่ใช้ $ ──
 const $ = id => document.getElementById(id);
+import { playCardDetailVfx, clearCardDetailVfx, playCardRevealVfx, clearCardRevealVfx } from './cardInspectionVfx.js';
 
 // ── ป้องกัน pinch-zoom / double-tap zoom ทั้งหมด ──
 document.addEventListener('gesturestart',  e => e.preventDefault(), {passive:false});
@@ -7267,8 +7268,6 @@ function _cdPremiumTheme(id) {
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
   return _CD_PREMIUM_THEMES[h % _CD_PREMIUM_THEMES.length];
 }
-
-import { playCardDetailVfx, clearCardDetailVfx, playCardRevealVfx, clearCardRevealVfx } from './cardInspectionVfx.js';
 
 let _cdActiveCardId = null;
 
