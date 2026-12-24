@@ -559,9 +559,13 @@
         </div>
       </div>
       <div id="cardDrawHint">TAP CARD TO REVEAL</div>
+      <div id="cardDrawOcaBatchStatus" aria-live="polite"></div>
       <button id="cardDrawCollectBtn"
         onclick="collectCard()"
         ontouchstart="event.preventDefault();collectCard();">COLLECT</button>
+      <button id="cardDrawOcaNextBtn" type="button" disabled
+        onclick="openNextOcaTicket()"
+        ontouchstart="event.preventDefault();openNextOcaTicket();">OPEN NEXT</button>
     </div>
   </div>
 </div>
