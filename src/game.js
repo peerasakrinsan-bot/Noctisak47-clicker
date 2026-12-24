@@ -6192,7 +6192,8 @@ const MIN_SKIP_MS = 300;
 // of the reward reveal and is NOT gated by the Flash Effect setting.
 //   Elite  → appears STANDARD, then bursts into ELITE   (15–20% of Elites)
 //   Mythic → appears PREMIUM,  then bursts into MYTHIC   (25–35% of Mythics)
-const FAKEOUT_CHANCE    = { elite: 0.17, mythic: 0.30 }; // within 15–20% / 25–35%
+// Keep the reveal deterministic: no fakeout/glitch sequence that can make the card appear to reopen.
+const FAKEOUT_CHANCE    = { elite: 0, mythic: 0 };
 const FAKEOUT_FAKE_TIER = { elite: 'standard', mythic: 'premium' };
 const ELITE_FAKEOUT_PATTERNS  = ['delayedUpgrade','frameCrack','particleReverse','colorCorruption','falseRarity','shadowSilhouette','brokenSeal','glitchReveal','scannerError','doubleReveal'];
 const MYTHIC_FAKEOUT_PATTERNS = ['heartbeatPause','shadowReveal','doubleUpgrade','eclipseReveal','wrongColor','blackoutReveal','falseRarity','shadowSilhouette','brokenSeal','glitchReveal','scannerError','doubleReveal'];
@@ -6871,8 +6872,8 @@ function revealCard(e) {
       hiddenEl.style.display = 'none';
       const img = $('cardDrawRevealedImg');
 
-      const flash = $('cardDrawFlash');
-      flash.classList.remove('fire'); void flash.offsetWidth; flash.classList.add('fire');
+      // Reveal the face cleanly at the midpoint; no full-card flash/flicker.
+      $('cardDrawFlash').classList.remove('fire');
 
       _populateRevealedCard(result, tier);
       img.style.display = 'block';
