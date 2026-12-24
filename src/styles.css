@@ -1692,11 +1692,11 @@
     animation:revealCardImpact var(--burst-dur) cubic-bezier(.16,.85,.25,1) both;
   }
   @keyframes revealCardImpact {
-    0% { transform:scale(.965); filter:brightness(1.45); }
-    24% { transform:scale(1.035); filter:brightness(1.18); }
-    48% { transform:scale(.992); filter:brightness(1.04); }
-    72% { transform:scale(1.008); filter:brightness(1); }
-    100% { transform:scale(1); filter:none; }
+    0% { transform:scale(.965); }
+    24% { transform:scale(1.035); }
+    48% { transform:scale(.992); }
+    72% { transform:scale(1.008); }
+    100% { transform:scale(1); }
   }
 
   /* event-based particle field (JS spawns .rp nodes, capped per rarity) */
