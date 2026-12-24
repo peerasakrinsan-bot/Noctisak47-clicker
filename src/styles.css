@@ -7986,8 +7986,8 @@ body.low-vfx #cardModalContent.card-star-3 .card-detail-frame-glow,body.low-vfx 
 
 
 /* CARD-SPECIFIC INSPECTION VFX — isolated overlay; never touches 3D flip wrapper. */
-.card-detail-frame,#cardDrawRevealedFrame { position:relative; isolation:isolate; }
-.civx-host,#cardDrawRevealVfx { position:absolute; inset:-10%; z-index:8; pointer-events:none; overflow:visible; }
+.card-detail-frame,#cardDrawStage { position:relative; isolation:isolate; }
+.civx-host,#cardDrawStage #cardDrawRevealVfx { position:absolute; inset:-10%; z-index:8; pointer-events:none; overflow:visible; }
 .card-inspection-vfx { --civx-color:#fff; position:absolute; inset:0; pointer-events:none; overflow:visible; isolation:isolate; color:var(--civx-color); }
 .civx-core { position:absolute; left:50%;top:50%;width:40%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.25);opacity:0;background:radial-gradient(circle,#fff 0%,color-mix(in srgb,var(--civx-color) 72%,transparent) 28%,transparent 72%);animation:civx-core-in .78s cubic-bezier(.15,.8,.25,1) both; }
 .civx-ring { position:absolute;left:50%;top:50%;width:78%;aspect-ratio:1;border:1px solid color-mix(in srgb,var(--civx-color) 82%,transparent);border-radius:50%;transform:translate(-50%,-50%) scale(.35) rotate(-25deg);opacity:0;box-shadow:0 0 20px color-mix(in srgb,var(--civx-color) 30%,transparent),inset 0 0 18px color-mix(in srgb,var(--civx-color) 12%,transparent);animation:civx-ring-in .92s cubic-bezier(.18,.76,.18,1) both; }
@@ -8011,6 +8011,6 @@ body.low-vfx #cardModalContent.card-star-3 .card-detail-frame-glow,body.low-vfx 
 @keyframes civx-sigil-in {0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(-28deg)}60%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(5deg)}100%{opacity:.85;transform:translate(-50%,-50%) scale(1) rotate(0)}}
 @keyframes civx-glyph-in {0%{opacity:0;filter:blur(3px)}100%{opacity:.78;filter:blur(0)}}
 @keyframes civx-particle-out {0%{opacity:0;transform:rotate(var(--angle)) translateY(0) scale(.4)}22%{opacity:.8}100%{opacity:0;transform:rotate(var(--angle)) translateY(calc(-1 * var(--distance))) scale(.2)}}
-@media(max-width:520px){.civx-host,#cardDrawRevealVfx{inset:-8%}.civx-particle{width:4px;height:4px}}
+@media(max-width:520px){.civx-host,#cardDrawStage #cardDrawRevealVfx{inset:-8%}.civx-particle{width:4px;height:4px}}
 @media(prefers-reduced-motion:reduce){.card-inspection-vfx,.card-inspection-vfx *{animation:none!important;transition:none!important}.civx-core,.civx-ring,.civx-sigil,.civx-particle,.civx-glyph{opacity:.45!important}}
 body.low-vfx .card-inspection-vfx,body.flash-off .card-inspection-vfx{animation:none!important}
