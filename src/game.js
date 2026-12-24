@@ -11872,11 +11872,18 @@ $('saveModal').addEventListener('click', e => { if(e.target === $('saveModal')) 
 
 // ══ DAILY BATTLE REWARD SYSTEM ══
 
-// Dot color per day index 0–6 (Day3/Day6=premium, Day7=elite, rest=standard)
-const DQ_DOT_COLORS = ['#aaaaaa','#aaaaaa','#0088ff','#aaaaaa','#aaaaaa','#0088ff','#ffcc00'];
-const DQ_COLORS     = DQ_DOT_COLORS; // alias used by new updateDailyQuestUI
-// Ticket type awarded each day (index 0–6)
-const DQ_REWARDS    = ['standard','standard','premium','standard','standard','premium','elite'];
+// Daily OCA calendar: rewards scale through the week; quantities are tickets.
+const DQ_REWARDS = [
+  { type:'standard', amount:3 },
+  { type:'standard', amount:5 },
+  { type:'premium',  amount:2 },
+  { type:'standard', amount:7 },
+  { type:'premium',  amount:3 },
+  { type:'elite',    amount:1 },
+  { type:'elite',    amount:2 },
+];
+const DQ_DOT_COLORS = DQ_REWARDS.map(r => ({ standard:'#aaaaaa', premium:'#0088ff', elite:'#ffcc00' }[r.type]));
+const DQ_COLORS = DQ_DOT_COLORS;
 
 function getDailyRewardDate() {
   const now = new Date();
@@ -11929,9 +11936,10 @@ function tryClaimDailyReward() {
   dq.claimed.push(dq.streak - 1);
   dq.lastClaimDate = todayKey;
 
-  const ticketType = DQ_REWARDS[dq.streak - 1];
+  const reward = DQ_REWARDS[dq.streak - 1];
+  if (!reward || !['standard','premium','elite'].includes(reward.type)) return;
   if (!save.ocaTickets) save.ocaTickets = { standard:0, premium:0, elite:0 };
-  save.ocaTickets[ticketType] = (save.ocaTickets[ticketType] || 0) + 1;
+  save.ocaTickets[reward.type] = (save.ocaTickets[reward.type] || 0) + reward.amount;
 
   markSaveDirty('daily_reward');
   doSave();
@@ -11939,11 +11947,12 @@ function tryClaimDailyReward() {
   if (window.CanvasVFX && window.CanvasVFX.spawnCanvasVfx) {
     window.CanvasVFX.spawnCanvasVfx('coinBurst', { count: 5 });
   }
-  showDailyRewardToast(dq.streak, ticketType);
+  showDailyRewardToast(dq.streak, reward.type, reward.amount);
   updateDailyQuestUI();
+  renderDailyPanel();
 }
 
-function showDailyRewardToast(day, ticketType) {
+function showDailyRewardToast(day, ticketType, amount = 1) {
   let container = document.getElementById('achievementToastContainer');
   if (!container) {
     container = document.createElement('div');
@@ -12545,17 +12554,18 @@ function renderDailyPanel() {
   for (let i = 0; i < 7; i++) {
     const claimed  = dq.claimed && dq.claimed.includes(i);
     const isNext   = !claimed && i === (dq.streak || 0) && (dq.streak || 0) < 7;
+    const reward   = DQ_REWARDS[i];
     const color    = DQ_COLORS[i] || '#aaa';
-    const tierName = TIER_LABEL[DQ_REWARDS[i]] || 'STD';
+    const tierName = TIER_LABEL[reward.type] || 'STD';
     const cell = document.createElement('div');
     cell.className = 'rm-day-cell' + (claimed ? ' day-claimed' : isNext ? ' day-next' : '');
     cell.style.setProperty('--color', color);
-    cell.setAttribute('aria-label', 'Day ' + (i + 1) + ': ' + (claimed ? 'claimed' : isNext ? 'next reward' : 'locked') + ', ' + tierName);
+    cell.setAttribute('aria-label', 'Day ' + (i + 1) + ': ' + (claimed ? 'claimed' : isNext ? 'next reward' : 'locked') + ', ' + tierName + ' x' + reward.amount);
     cell.title = 'Day ' + (i + 1) + (claimed ? ' — Claimed' : isNext ? ' — Next reward' : ' — Locked');
     cell.innerHTML =
       '<div class="rm-day-num">' + (i + 1) + '</div>' +
       '<div class="rm-day-dot">' + (claimed ? '✓' : '') + '</div>' +
-      '<div class="rm-day-tier">' + tierName + '</div>';
+      '<div class="rm-day-tier">' + tierName + ' ×' + reward.amount + '</div>';
     grid.appendChild(cell);
   }
   if (info) {
