@@ -19,6 +19,8 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - name: OCA repeat purchase audit
+        run: npm run oca-repeat-audit
       - name: Card audit (normal-mode CARD_POOL integrity)
         run: npm run card-audit
       - name: Card VFX audit
