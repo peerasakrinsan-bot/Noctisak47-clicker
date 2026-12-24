@@ -30,6 +30,7 @@ import './cardVfx.js';
 // ── SOFT PWA INSTALL PROMPT (normal flow only) ─────────────────────────────
 // Listens to menu/result lifecycle events and manages browser/iOS install UX.
 import './installPrompt.js';
+import './pwaUpdates.js';
 
 // ── BOSS LOOP HERO MODE (โหมดแยกอิสระ) ──────────────────────────────────────
 // โหลดหลัง game.js เพื่อให้ window bridge ของเกมหลัก (startGame / showMainMenu /
