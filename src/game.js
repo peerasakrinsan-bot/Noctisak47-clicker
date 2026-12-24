@@ -79,11 +79,11 @@ const SHOP_DEF = [
     icon: '🍬',
     tagline: 'เพิ่มโอกาสดรอป OCA ทุกระดับ',
     levels: [
-      { lv:1, cost:600,  desc:'Standard +5 จุด | Premium rate +15% | Elite rate +20%', effect:'standard:0.05 premium:0.15 elite:0.20' },
-      { lv:2, cost:1600, desc:'Standard +10 จุด | Premium rate +30% | Elite rate +40%', effect:'standard:0.10 premium:0.30 elite:0.40' },
-      { lv:3, cost:3200, desc:'Standard +15 จุด | Premium rate +45% | Elite rate +60%', effect:'standard:0.15 premium:0.45 elite:0.60' },
-      { lv:4, cost:5600, desc:'Standard +20 จุด | Premium rate +60% | Elite rate +80%', effect:'standard:0.20 premium:0.60 elite:0.80' },
-      { lv:5, cost:9000, desc:'Standard +25 จุด | Premium rate +75% | Elite rate +100% <span class="css-max">MAX</span>', effect:'standard:0.25 premium:0.75 elite:1.00' },
+      { lv:1, cost:600,  desc:'Standard +5 จุด | Premium rate +15% | Elite rate +20%', effect:'standard:0.05 premium:0.001 elite:0.0001' },
+      { lv:2, cost:1600, desc:'Standard +10 จุด | Premium rate +30% | Elite rate +40%', effect:'standard:0.10 premium:0.002 elite:0.0002' },
+      { lv:3, cost:3200, desc:'Standard +15 จุด | Premium rate +45% | Elite rate +60%', effect:'standard:0.15 premium:0.003 elite:0.0003' },
+      { lv:4, cost:5600, desc:'Standard +20 จุด | Premium rate +60% | Elite rate +80%', effect:'standard:0.20 premium:0.004 elite:0.0004' },
+      { lv:5, cost:9000, desc:'Standard +25 จุด | Premium rate +75% | Elite rate +100% <span class="css-max">MAX</span>', effect:'standard:0.25 premium:0.005 elite:0.0005' },
     ]
   },
   {
@@ -11901,8 +11901,8 @@ function rollOCA(opts) {
   const r = Math.random();
   // Hard caps prevent OCA drops from ever becoming guaranteed.
   // Bubble Gum adds tier-specific bonuses without multiplying all tiers equally.
-  const eliteChance = Math.min(0.0002, 0.0001 * totalMult * (1 + getBubbleBonus('elite')));
-  const premiumChance = Math.min(0.002, 0.001 * totalMult * (1 + getBubbleBonus('premium')));
+  const eliteChance = Math.min(0.0006, 0.0001 * totalMult + getBubbleBonus('elite'));
+  const premiumChance = Math.min(0.006, 0.001 * totalMult + getBubbleBonus('premium'));
   const standardChance = Math.min(0.30, 0.05 * totalMult + getBubbleBonus('standard'));
   const darkStakeApplied = allowBreakBoosts && manualMultiplier > 1;
   const result =
