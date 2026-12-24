@@ -5979,9 +5979,9 @@ function _rollCardRewardCount(tier) {
   return 1;
 }
 function _startPerformanceCardRewards(metrics, onDone) {
-  const performance = _scoreRunPerformance(metrics);
-  const count = _rollCardRewardCount(performance.tier);
-  const runState = { count, index: 0, results: [], performance, finished: false };
+  const runPerformance = _scoreRunPerformance(metrics);
+  const count = _rollCardRewardCount(runPerformance.tier);
+  const runState = { count, index: 0, results: [], performance: runPerformance, finished: false };
   // The first card can consume this run's pity milestone; bonus cards use base odds.
   runState.results.push(rollCardDrop());
   while (runState.results.length < count) runState.results.push(rollCardDrop({ ignorePity: true }));
@@ -5996,13 +5996,13 @@ function _startPerformanceCardRewards(metrics, onDone) {
   }
   overlay.style.display = 'flex';
   overlay.classList.remove('is-final');
-  tierEl.textContent = 'PERFORMANCE ' + performance.tier;
-  scoreEl.textContent = 'RUN SCORE ' + performance.score + ' / 100';
+  tierEl.textContent = 'PERFORMANCE ' + runPerformance.tier;
+  scoreEl.textContent = 'RUN SCORE ' + runPerformance.score + ' / 100';
   number.textContent = '1';
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const lowVfx = document.body.classList.contains('low-vfx') || document.body.classList.contains('flash-off');
   const duration = reduced || lowVfx ? 900 : 3000;
-  const started = performance.now();
+  const started = window.performance.now();
   let tick = 0;
   const finish = () => {
     if (runState.finished) return;
@@ -6017,7 +6017,7 @@ function _startPerformanceCardRewards(metrics, onDone) {
     }, reduced || lowVfx ? 120 : 650);
   };
   const advance = () => {
-    const progress = Math.min(1, (performance.now() - started) / duration);
+    const progress = Math.min(1, (window.performance.now() - started) / duration);
     tick++;
     number.textContent = String(1 + (tick % 10));
     if (!reduced && !lowVfx && tick % 3 === 0) _playSfxEl('countdownSound', 0.22);
