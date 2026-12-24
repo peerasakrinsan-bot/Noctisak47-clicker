@@ -1660,6 +1660,45 @@
   #cardDrawScreen.is-burst .reveal-sweep { opacity:1; }
   #cardDrawScreen.is-burst .reveal-sweep::before { animation:revealSweep var(--burst-dur) ease-out forwards; }
   @keyframes revealSweep { 0%{transform:translateX(0) rotate(8deg);} 100%{transform:translateX(430%) rotate(8deg);} }
+  /* ── CARD FOIL + IMPACT: a rarity-coloured holographic pass on the true face ──
+     One lightweight overlay (no per-frame JS / no extra particles). It runs
+     only during the reveal burst, keeps artwork readable, and is disabled by
+     Low VFX / Flash Off / reduced-motion. */
+  .reveal-foil {
+    position:absolute; inset:0; z-index:4; overflow:hidden; pointer-events:none;
+    border:1px solid color-mix(in srgb, var(--rc) 72%, transparent);
+    border-radius:8px; opacity:0;
+    background:
+      linear-gradient(118deg, transparent 18%, color-mix(in srgb, var(--rc2) 18%, transparent) 38%, rgba(255,255,255,.52) 46%, color-mix(in srgb, var(--rc) 28%, transparent) 54%, transparent 72%),
+      linear-gradient(145deg, transparent 35%, rgba(255,255,255,.10) 50%, transparent 66%);
+    mix-blend-mode:screen;
+  }
+  #cardDrawScreen.reveal--premium.is-burst .reveal-foil { animation:revealFoilPass 720ms ease-out forwards; }
+  #cardDrawScreen.reveal--elite.is-burst .reveal-foil { animation:revealFoilPass 820ms cubic-bezier(.16,.8,.25,1) forwards; }
+  #cardDrawScreen.reveal--mythic.is-burst .reveal-foil {
+    background:
+      linear-gradient(118deg, transparent 12%, rgba(255,255,255,.72) 42%, color-mix(in srgb, var(--rc2) 52%, transparent) 50%, transparent 76%),
+      linear-gradient(35deg, transparent 18%, color-mix(in srgb, var(--rc) 30%, transparent) 50%, transparent 82%);
+    animation:revealFoilPass 1050ms cubic-bezier(.12,.82,.2,1) forwards;
+  }
+  @keyframes revealFoilPass {
+    0% { opacity:0; transform:translateX(-115%) skewX(-12deg); }
+    18% { opacity:.95; }
+    72% { opacity:.62; }
+    100% { opacity:0; transform:translateX(115%) skewX(-12deg); }
+  }
+  /* A restrained landing beat makes the face feel like it has weight. */
+  #cardDrawScreen.is-burst #cardDrawRevealedImg {
+    animation:revealCardImpact var(--burst-dur) cubic-bezier(.16,.85,.25,1) both;
+  }
+  @keyframes revealCardImpact {
+    0% { transform:scale(.965); filter:brightness(1.45); }
+    24% { transform:scale(1.035); filter:brightness(1.18); }
+    48% { transform:scale(.992); filter:brightness(1.04); }
+    72% { transform:scale(1.008); filter:brightness(1); }
+    100% { transform:scale(1); filter:none; }
+  }
+
   /* event-based particle field (JS spawns .rp nodes, capped per rarity) */
   .reveal-particles { position:absolute; left:50%; top:50%; width:0; height:0; z-index:7; pointer-events:none; }
   .reveal-particles .rp {
@@ -1835,6 +1874,15 @@
     #cardDrawScreen[class*="fk-"] #cardDrawHidden { animation:none !important; }
     #cardDrawScreen[class*="fk-"] #cardDrawHidden::after { display:none !important; }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    #cardDrawScreen.is-burst #cardDrawRevealedImg { animation:none !important; }
+    #cardDrawScreen .reveal-foil { display:none !important; }
+  }
+  body.low-vfx #cardDrawScreen .reveal-foil,
+  body.flash-off #cardDrawScreen .reveal-foil { display:none !important; }
+  body.low-vfx #cardDrawScreen.is-burst #cardDrawRevealedImg,
+  body.flash-off #cardDrawScreen.is-burst #cardDrawRevealedImg { animation:none !important; }
 
   /* ══ BELOW-CARD LAYER — info + duplicate reward + COLLECT ══
      Out-of-flow layer anchored to the card's BOTTOM edge (top:100% of the
