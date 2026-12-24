@@ -25,7 +25,7 @@ jobs:
         run: npm run oca-inventory-batch-audit
       - name: Daily OCA rewards audit
         run: npm run daily-oca-rewards-audit
-      - name: Card audit (normal-mode CARD_POOL integrity)
+      - name: Three.js card showcase audit\n        run: npm run three-card-showcase-audit\n      - name: Card audit (normal-mode CARD_POOL integrity)
         run: npm run card-audit
       - name: Card VFX audit
         run: npm run card-vfx-audit
