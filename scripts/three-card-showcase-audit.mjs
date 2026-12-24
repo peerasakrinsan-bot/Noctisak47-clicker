@@ -14,7 +14,7 @@ assert.match(showcase, /imageWidth \/ imageHeight/, 'card plane must use the sou
 assert.match(showcase, /texture\.repeat\.set\(1, 1\)/, 'front/back textures must use the full image without UV cropping');
 assert.match(showcase, /camera\.position\.z = Math\.max\(cardHeight \/ 2 \/ half, cardWidth \/ 2 \/ \(half \* camera\.aspect\)\) \* CARD_FIT_MARGIN/, 'camera fit must account for both card dimensions and the tilt safety margin');
 assert.match(showcase, /CARD_FIT_MARGIN = 1\.15/, 'camera fit must retain approximately 15% safety margin');
-assert.match(showcase, /verticalDistance, horizontalDistance/, 'camera fit must account for both canvas axes');
+assert.match(showcase, /Math\.max\(cardHeight \/ 2 \/ half, cardWidth \/ 2 \/ \(half \* camera\.aspect\)\)/, 'camera fit must account for both canvas axes');
 assert.match(showcase, /camera\.aspect = aspect/, 'camera aspect must update on canvas resize');
 assert.match(showcase, /forceContextLoss/, 'renderer context must be released on disposal');
 assert.match(showcase, /prefers-reduced-motion/, 'reduced motion must be respected');
