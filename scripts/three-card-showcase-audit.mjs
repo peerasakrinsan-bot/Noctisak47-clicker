@@ -11,7 +11,9 @@ assert.match(showcase, /Math\.min\(window\.devicePixelRatio \|\| 1, 1\.5\)/, 're
 assert.match(showcase, /visibilitychange/, 'rendering must pause when the document is hidden');
 assert.match(showcase, /ResizeObserver/, 'showcase must respond to host resizing');
 assert.match(showcase, /imageWidth \/ imageHeight/, 'card plane must use the source image aspect ratio');
-assert.match(showcase, /texture\.repeat\.set\(1, 1\)/, 'front/back textures must use the full image without UV cropping');
+assert.match(showcase, /getImageData\(0, 0, naturalWidth, naturalHeight\)/, 'front artwork alpha bounds must be scanned');
+assert.match(showcase, /frontTexture\.repeat\.set\(contentBounds.width\/naturalWidth,contentBounds.height\/naturalHeight\)/, 'front UVs must match non-transparent bounds');
+assert.match(showcase, /using full image bounds/, 'CORS/readback failures must fall back to the complete image');
 assert.match(showcase, /halfDiagonal = Math\.hypot\(cardWidth \* 0\.5, cardHeight \* 0\.5\)/, 'camera fit must bound all four corners during tilt and flip');
 assert.match(showcase, /CARD_FIT_MARGIN = 1\.15/, 'camera fit must retain approximately 15% safety margin');
 assert.match(showcase, /verticalDistance, horizontalDistance/, 'camera fit must account for both canvas axes');
@@ -24,11 +26,11 @@ assert.match(game, /mountThreeCard\(\$\('cardDrawRevealVfx'\)/, 'card reveal mus
 assert.match(game, /disposeThreeCard\(document\.getElementById\('cardDetailFrame'\)\)/, 'inspection cleanup must dispose the renderer');
 assert.match(game, /disposeThreeCard\(\$\('cardDrawRevealVfx'\)\)/, 'reveal reset must dispose the renderer');
 assert.match(styles, /three-card-fallback-hidden/, 'CSS fallback presentation must be supported');
-assert.match(showcase, /host\.style\.width = 'min\(70%, 280px\)'/, 'inspection host width must be bounded to card scale');
+assert.match(showcase, /INSPECTION_CARD_WIDTH = '43%'/, 'inspection card must target 43% of modal width');
 assert.match(showcase, /host\.style\.aspectRatio = imageWidth \+ ' \/ ' \+ imageHeight/, 'inspection host must use the source image aspect ratio');
 assert.match(showcase, /renderer\.setSize\(width, height, false\)/, 'renderer must use the measured card box size');
-assert.match(showcase, /camera\.position\.z = Math\.max\(cardHeight \/ 2 \/ half, cardWidth \/ 2 \/ \(half \* camera\.aspect\)\) \* CARD_FIT_MARGIN/, 'camera must fit card height and width against the current aspect ratio');
-assert.match(styles, /#cardModalContent\.card-detail-vfx #cardDetailFrame[\s\S]*?min-height:0 !important[\s\S]*?height:auto !important/, 'inspection host must not retain the oversized min-height');
+assert.match(showcase, /halfDiagonal = Math\.hypot\(cardWidth \* 0\.5, cardHeight \* 0\.5\)/, 'camera must fit full rotated card bounds');
+assert.match(styles, /#cardModalContent\.card-detail-vfx #cardDetailFrame[\s\S]*?width:43% !important[\s\S]*?min-height:0 !important[\s\S]*?height:auto !important/, 'inspection frame must be 43% modal width with no fixed height');
 assert.match(styles, /#cardModalContent\.card-detail-vfx \{[\s\S]*?overflow-y:auto/, 'whole detail modal must scroll');
 assert.match(styles, /#cardModalDescScroll \{[\s\S]*?max-height:none[\s\S]*?overflow:visible/, 'ability text must not create a nested scroll viewport');
 assert.match(styles, /#cardModalDescWrap,[\s\S]*?#cardFusionPanel,[\s\S]*?flex-shrink:0/, 'ability and awakening sections must not shrink into each other');
