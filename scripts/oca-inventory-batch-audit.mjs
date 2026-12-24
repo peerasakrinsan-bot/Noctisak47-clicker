@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const game=fs.readFileSync(new URL('../src/game.js',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const css=fs.readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
+assert.match(game,/let _ocaInventoryBatchType = null/);
+assert.match(game,/function openNextOcaTicket\(\)/);
+assert.match(game,/\['standard','premium','elite'\]\.includes\(type\)/);
+assert.match(game,/save\.ocaTickets\[type\]--/);
+assert.match(game,/inventoryBatchType && \(save\.ocaTickets && save\.ocaTickets\[inventoryBatchType\] \|\| 0\) > 0/);
+assert.match(html,/id="cardDrawOcaBatchStatus"/);
+assert.match(html,/id="cardDrawOcaNextBtn"[^>]*disabled/);
+assert.match(html,/onclick="openNextOcaTicket\(\)"/);
+assert.match(css,/#cardDrawOcaNextBtn\.visible/);
+assert.match(css,/#cardDrawOcaBatchStatus\.visible/);
+console.log('OCA inventory continuous-opening audit passed.');
