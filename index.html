@@ -563,9 +563,11 @@
       <button id="cardDrawCollectBtn"
         onclick="collectCard()"
         ontouchstart="event.preventDefault();collectCard();">COLLECT</button>
-      <button id="cardDrawOcaNextBtn" type="button" disabled
-        onclick="openNextOcaTicket()"
+      <button id="cardDrawOcaNextBtn" type="button" disabled onclick="openNextOcaTicket()"
         ontouchstart="event.preventDefault();openNextOcaTicket();">OPEN NEXT</button>
+      <button id="cardDrawOcaAgainBtn" type="button" disabled aria-hidden="true"
+        onclick="buyOCAAgain()"
+        ontouchstart="event.preventDefault();buyOCAAgain();">BUY OCA AGAIN</button>
     </div>
   </div>
 </div>
