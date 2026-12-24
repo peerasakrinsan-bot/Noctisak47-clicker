@@ -74,6 +74,19 @@ const SHOP_DEF = [
     dropWeights: { standard:65, premium:20, elite:13, mythic:2 },
   },
   {
+    id: 'bubblegum',
+    name: 'BUBBLE GUM',
+    icon: '🍬',
+    tagline: 'เพิ่มโอกาสดรอป OCA ทุกระดับ',
+    levels: [
+      { lv:1, cost:600,  desc:'Standard +5 จุด | Premium +0.1 จุด | Elite +0.01 จุด', effect:'standard:0.05 premium:0.001 elite:0.0001' },
+      { lv:2, cost:1600, desc:'Standard +10 จุด | Premium +0.2 จุด | Elite +0.02 จุด', effect:'standard:0.10 premium:0.002 elite:0.0002' },
+      { lv:3, cost:3200, desc:'Standard +15 จุด | Premium +0.3 จุด | Elite +0.03 จุด', effect:'standard:0.15 premium:0.003 elite:0.0003' },
+      { lv:4, cost:5600, desc:'Standard +20 จุด | Premium +0.4 จุด | Elite +0.04 จุด', effect:'standard:0.20 premium:0.004 elite:0.0004' },
+      { lv:5, cost:9000, desc:'Standard +25 จุด | Premium +0.5 จุด | Elite +0.05 จุด <span class="css-max">MAX</span>', effect:'standard:0.25 premium:0.005 elite:0.0005' },
+    ]
+  },
+  {
     id: 'daedalus',
     name: 'RNGESUS',
     icon: 'SWD',
@@ -11879,10 +11892,18 @@ function rollOCA(opts) {
   const cardOcaBonus = Math.max(0, Number(window._csState && window._csState.cs_ocaDropBonus) || 0);
   const totalMult = Math.max(0, sourceBase * manualMultiplier * breakBoost * (1 + cardOcaBonus));
 
+  const bubblegumLv = Math.max(0, Math.min(5, itemLv('bubblegum')));
+  const bubblegumEffect = bubblegumLv ? SHOP_DEF.find(d => d.id === 'bubblegum').levels[bubblegumLv - 1].effect : '';
+  const getBubbleBonus = key => {
+    const match = bubblegumEffect.match(new RegExp(key + ':(\\S+)'));
+    return match ? Math.max(0, Number(match[1]) || 0) : 0;
+  };
+
   const r = Math.random();
-  const eliteChance = Math.min(0.0001 * totalMult, 1);
-  const premiumChance = Math.min(0.001 * totalMult, 1);
-  const standardChance = Math.min(0.05 * totalMult, 1);
+  // Hard caps keep every tier rare even when other OCA multipliers apply.
+  const eliteChance = Math.min(0.0006, 0.0001 * totalMult + getBubbleBonus('elite'));
+  const premiumChance = Math.min(0.006, 0.001 * totalMult + getBubbleBonus('premium'));
+  const standardChance = Math.min(0.30, 0.05 * totalMult + getBubbleBonus('standard'));
   const darkStakeApplied = allowBreakBoosts && manualMultiplier > 1;
   const result =
     r < eliteChance ? 'elite' :
