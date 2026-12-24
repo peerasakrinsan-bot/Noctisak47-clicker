@@ -6740,6 +6740,7 @@ function _runSurpriseReveal(result, plan, screen) {
       img.style.opacity = '0';
       img.style.display = 'block';
       try { if(img.decode && img.getAttribute('src')) await img.decode(); } catch(e) {}
+      if(_revealState !== 'flipping') return; // skip/finalize may have won while decode was pending
       img.style.opacity = '';
       img.classList.remove('flip-in');
       void img.offsetWidth;
@@ -6817,9 +6818,8 @@ function revealCard(e) {
 
   $('cardDrawHint').classList.add('hidden');
 
-  // Preload AND decode the revealed art before the midpoint swap. onload alone
-  // only confirms the resource arrived; it does not guarantee a decoded frame
-  // is ready to paint, which can expose a one-frame gap after hiding the card back.
+  // Preload/decode the revealed art before starting either flip layer. The face
+  // is staged and decoded before the back rotates, preventing a blank midpoint.
   let _imgReady = !(result && result.card && result.card.img);
   if(!_imgReady) {
     const pre = new Image();
