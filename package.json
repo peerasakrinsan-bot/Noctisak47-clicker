@@ -20,6 +20,7 @@
     "premium-vfx-audit": "node scripts/premium-vfx-audit.mjs",
     "card-fusion-audit": "node scripts/card-fusion-audit.mjs",
     "card-reward-audit": "node scripts/card-reward-audit.mjs",
+    "oca-repeat-audit": "node scripts/oca-repeat-purchase-audit.mjs",
     "oca-inventory-batch-audit": "node scripts/oca-inventory-batch-audit.mjs"
   },
   "devDependencies": {
