@@ -5919,10 +5919,10 @@ function _csWeightedPick(pool) {
 }
 
 // ── Card Drop Gacha ──
-function rollCardDrop() {
-  // gamesCompleted จะถูก +1 ใน collectCard() ดังนั้น ตรวจก่อน +1
+function rollCardDrop(options = {}) {
+  // Pity is evaluated once per completed run, on its first card only.
   const nextGame = (save.gamesCompleted||0) + 1;
-  const pityType = _getPityType(nextGame);
+  const pityType = options.ignorePity ? null : _getPityType(nextGame);
 
   let weights;
   if     (pityType === 'mythic')  weights = CARD_DROP_WEIGHTS_PITY50;
@@ -5947,10 +5947,91 @@ function rollCardDrop() {
   return { card, tier, isPity: !!pityType, pityType, ...reward };
 }
 
+// ── Performance-based end-run card rewards ──
+// Probability rows correspond to 1..10 cards and each totals exactly 100%.
+const CARD_REWARD_DISTRIBUTIONS = {
+  C:  [80,15,4,1,0,0,0,0,0,0],
+  B:  [65,22,8,3,1,1,0,0,0,0],
+  A:  [45,25,14,7,4,2,1,1,1,0],
+  S:  [25,24,18,12,8,5,3,2,2,1],
+  SS: [12,18,18,15,12,9,6,4,3,3]
+};
+function _scoreRunPerformance(metrics) {
+  const parts = [
+    Math.min(1, Math.max(0, metrics.score) / 50000) * 25,
+    Math.min(1, Math.max(0, metrics.ko) / 300) * 15,
+    Math.min(1, Math.max(0, metrics.combo) / 100) * 15,
+    Math.min(1, Math.max(0, metrics.breaks) / 20) * 15,
+    Math.min(1, Math.max(0, metrics.weakPoints) / 10) * 15,
+    Math.min(1, Math.max(0, metrics.bosses) / 5) * 15
+  ];
+  const score = Math.round(parts.reduce((sum, value) => sum + value, 0));
+  const tier = score >= 80 ? 'SS' : score >= 65 ? 'S' : score >= 50 ? 'A' : score >= 35 ? 'B' : 'C';
+  return { score, tier };
+}
+function _rollCardRewardCount(tier) {
+  const row = CARD_REWARD_DISTRIBUTIONS[tier] || CARD_REWARD_DISTRIBUTIONS.C;
+  let roll = Math.random() * 100;
+  for (let i = 0; i < row.length; i++) {
+    roll -= row[i];
+    if (roll < 0) return i + 1;
+  }
+  return 1;
+}
+function _startPerformanceCardRewards(metrics, onDone) {
+  const performance = _scoreRunPerformance(metrics);
+  const count = _rollCardRewardCount(performance.tier);
+  const runState = { count, index: 0, results: [], performance, finished: false };
+  // The first card can consume this run's pity milestone; bonus cards use base odds.
+  runState.results.push(rollCardDrop());
+  while (runState.results.length < count) runState.results.push(rollCardDrop({ ignorePity: true }));
+  _cardDrawRunState = runState;
+  const overlay = $('cardRewardRoulette');
+  const number = $('cardRewardRouletteNumber');
+  const tierEl = $('cardRewardRouletteTier');
+  const scoreEl = $('cardRewardRouletteScore');
+  if (!overlay || !number || !tierEl || !scoreEl) {
+    openCardDraw(onDone, { result: runState.results[0] });
+    return;
+  }
+  overlay.style.display = 'flex';
+  overlay.classList.remove('is-final');
+  tierEl.textContent = 'PERFORMANCE ' + performance.tier;
+  scoreEl.textContent = 'RUN SCORE ' + performance.score + ' / 100';
+  number.textContent = '1';
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lowVfx = document.body.classList.contains('low-vfx') || document.body.classList.contains('flash-off');
+  const duration = reduced || lowVfx ? 900 : 3000;
+  const started = performance.now();
+  let tick = 0;
+  const finish = () => {
+    if (runState.finished) return;
+    runState.finished = true;
+    clearInterval(runState.timer);
+    number.textContent = String(count);
+    overlay.classList.add('is-final');
+    if (!reduced && !lowVfx) _playSfxEl('countdownSound', 0.72);
+    setTimeout(() => {
+      overlay.style.display = 'none';
+      openCardDraw(onDone, { result: runState.results[0] });
+    }, reduced || lowVfx ? 120 : 650);
+  };
+  const advance = () => {
+    const progress = Math.min(1, (performance.now() - started) / duration);
+    tick++;
+    number.textContent = String(1 + (tick % 10));
+    if (!reduced && !lowVfx && tick % 3 === 0) _playSfxEl('countdownSound', 0.22);
+    if (progress >= 1) finish();
+  };
+  runState.timer = setInterval(advance, 95);
+  overlay.onclick = finish;
+}
+let _cardDrawRunState = null;
+
 // ── Open Card Draw Screen ──
-function openCardDraw(onDone) {
-  window._cardDrawOnDone = onDone;
-  const result = rollCardDrop();
+function openCardDraw(onDone, options = {}) {
+  if (typeof onDone === 'function') window._cardDrawOnDone = onDone;
+  const result = options.result || rollCardDrop();
   _cardDrawResult = result;
 
   const screen = $('cardDrawScreen');
@@ -6825,7 +6906,8 @@ function collectCard() {
   const result = _cardDrawResult;
   const onDone = window._cardDrawOnDone;
   const isOCA = _ocaMode;
-  // reset ทันที ป้องกัน double call
+  const runState = !isOCA ? _cardDrawRunState : null;
+  // Reset the active card immediately to prevent double collection.
   _cardDrawResult = null;
   window._cardDrawOnDone = null;
   _ocaMode = false;
@@ -6838,10 +6920,10 @@ function collectCard() {
       _csLastCards = null; save.savedCards = null;
     }
   }
-  // เพิ่ม gamesCompleted เฉพาะ endgame draw
-  if(!isOCA) {
-    save.gamesCompleted = (save.gamesCompleted||0)+1;
-  }
+  // Count one completed run only after its final card has been collected.
+  if (runState) runState.index++;
+  const hasNextRunCard = !!(runState && runState.index < runState.results.length);
+  if(!isOCA && !hasNextRunCard) save.gamesCompleted = (save.gamesCompleted||0)+1;
   markSaveDirty('card_opened');
   doSave();
   // ── BATCH TOAST: suppress per-card toasts during rapid opening ──
@@ -6851,6 +6933,11 @@ function collectCard() {
   markCardOpenBatch(null);
   scheduleCloudSync('card_opened', { silentToast: false, batchToast: false, reason: 'card_opened' });
   $('cardDrawScreen').style.display = 'none';
+  if (hasNextRunCard) {
+    openCardDraw(onDone, { result: runState.results[runState.index] });
+    return;
+  }
+  if (runState) _cardDrawRunState = null;
   try {
     if(typeof onDone === 'function') onDone();
   } catch(e) {
@@ -8707,9 +8794,14 @@ function endGame(opts = {}) {
   }
 
   function _proceedToResultScreen() {
-    // score >= 10k → ลุ้นการ์ด
+    // Keep the existing 10k eligibility gate; performance only changes quantity.
     if(score >= 10000) {
-      openCardDraw(()=>{ _showResultScreen(); });
+      _startPerformanceCardRewards({
+        score, ko, combo: maxCombo,
+        breaks: pressureSummary.successes || 0,
+        weakPoints: wpCompletions,
+        bosses: window._bossesDefeated || 0
+      }, () => { _showResultScreen(); });
     } else {
       _showResultScreen();
     }
