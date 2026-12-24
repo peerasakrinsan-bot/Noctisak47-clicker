@@ -167,16 +167,16 @@ const SHOP_DEF = [
 ];
 
 const ITEM_IMGS = {
-  oca:       'old-cringe-album.webp',
-  daedalus:  'rngesus.webp',
-  desolator: 'de-so-later.webp',
-  moonshard: 'methstone.webp',
-  aghanims:  'buff-stick.webp',
-  octarine:  'time-skip-core.webp',
-  midas:     'stonks-hand.webp',
+  oca:       'assets/items/old-cringe-album.webp',
+  daedalus:  'assets/items/rngesus.webp',
+  desolator: 'assets/items/de-so-later.webp',
+  moonshard: 'assets/items/methstone.webp',
+  aghanims:  'assets/items/buff-stick.webp',
+  octarine:  'assets/items/time-skip-core.webp',
+  midas:     'assets/items/stonks-hand.webp',
 };
 
-const CARD_HIDDEN_IMG = 'card_hidden.png';
+const CARD_HIDDEN_IMG = 'assets/ui/card_hidden.png';
 
 // ══════════════════════════════════════════
 // SOUND SYSTEM
@@ -285,9 +285,9 @@ function _playSfx(id, vol, maxOverlap) {
 
 // SFX file map
 const SFX_FILES = {
-  ak:'ak47.mp3', punch:'punch.mp3', wpball:'wpball.mp3',
-  wp1:'wp1.mp3',wp2:'wp2.mp3',wp3:'wp3.mp3',wp4:'wp4.mp3',wp5:'wp5.mp3',
-  wk1:'wk1.mp3',wk2:'wk2.mp3',wk3:'wk3.mp3',wk4:'wk4.mp3',wk5:'wk5.mp3',
+  ak:'assets/audio/ak47.mp3', punch:'assets/audio/punch.mp3', wpball:'assets/audio/wpball.mp3',
+  wp1:'assets/audio/wp1.mp3',wp2:'assets/audio/wp2.mp3',wp3:'assets/audio/wp3.mp3',wp4:'assets/audio/wp4.mp3',wp5:'assets/audio/wp5.mp3',
+  wk1:'assets/audio/wk1.mp3',wk2:'assets/audio/wk2.mp3',wk3:'assets/audio/wk3.mp3',wk4:'assets/audio/wk4.mp3',wk5:'assets/audio/wk5.mp3',
 };
 
 // unlock AudioContext + โหลด SFX ทั้งหมดหลัง user gesture ครั้งแรก
@@ -300,7 +300,7 @@ function warmUpAudio() {
   if(ctx.state === 'suspended') ctx.resume();
   // โหลด SFX ทั้งหมด
   Object.entries(SFX_FILES).forEach(([id, url]) => _loadSfx(id, url));
-  // เริ่มบัฟเฟอร์ collect.mp3 ล่วงหน้าผ่าน <audio> element ธรรมดา (เหมือน fight BGM) —
+  // เริ่มบัฟเฟอร์ assets/audio/collect.mp3 ล่วงหน้าผ่าน <audio> element ธรรมดา (เหมือน fight BGM) —
   // ไม่ decode เป็น AudioBuffer ค้างหน่วยความจำอีกต่อไป (เพลง ~39 วิ = PCM ~13MB ถ้า decode)
   const cbEl = $('collectBgm');
   if(cbEl && cbEl.preload === 'none') { cbEl.preload = 'auto'; cbEl.load(); }
@@ -938,14 +938,14 @@ const ASSETS = {
   // Fight sprites, card art, shop icons and alternate skins load on demand and
   // are cached by the browser/service worker after first use.
   images: [
-    'title_bg.png',
-    'logo.png',
-    'play.png',
-    'shop.png',
-    'transfer.png',
-    'card.png',
-    'arena.png',
-    'pause.png',
+    'assets/backgrounds/title_bg.png',
+    'assets/ui/logo.png',
+    'assets/ui/play.png',
+    'assets/ui/shop.png',
+    'assets/ui/transfer.png',
+    'assets/ui/card.png',
+    'assets/misc/arena.png',
+    'assets/ui/pause.png',
   ],
   audio: [] // audio loaded on-demand via Web Audio API
 };
@@ -1459,112 +1459,112 @@ const BOSS_SKINS = [
     id: 'default',
     name: 'NOCTISAK47',
     sub: 'Boxer — Default',
-    icon: 'boxer_icon.webp',
+    icon: 'assets/characters/boxer_icon.webp',
     cost: 0,
     files: {
-      idle: 'boxer.png',
-      hits: ['boxer_hit1.png','boxer_hit2.png','boxer_hit3.png','boxer_hit4.png'],
+      idle: 'assets/characters/boxer.png',
+      hits: ['assets/characters/boxer_hit1.png','assets/characters/boxer_hit2.png','assets/characters/boxer_hit3.png','assets/characters/boxer_hit4.png'],
     }
   },
   {
     id: 'toei_boxer',
     name: 'TOEI',
     sub: '1,500 ZENY',
-    icon: 'toei_boxer_icon.webp',
+    icon: 'assets/characters/toei_boxer_icon.webp',
     cost: 1500,
     files: {
-      idle: 'toei_boxer.png',
-      hits: ['toei_boxer_hit1.png','toei_boxer_hit2.png','toei_boxer_hit3.png','toei_boxer_hit4.png'],
+      idle: 'assets/characters/toei_boxer.png',
+      hits: ['assets/characters/toei_boxer_hit1.png','assets/characters/toei_boxer_hit2.png','assets/characters/toei_boxer_hit3.png','assets/characters/toei_boxer_hit4.png'],
     }
   },
   {
     id: 'apologize',
     name: 'APOLOGIZE',
     sub: '1,500 ZENY',
-    icon: 'apologize_icon.webp',
+    icon: 'assets/characters/apologize_icon.webp',
     cost: 1500,
     files: {
-      idle: 'apologize.png',
-      hits: ['apologize_hit1.png','apologize_hit2.png','apologize_hit3.png','apologize_hit4.png'],
+      idle: 'assets/characters/apologize.png',
+      hits: ['assets/characters/apologize_hit1.png','assets/characters/apologize_hit2.png','assets/characters/apologize_hit3.png','assets/characters/apologize_hit4.png'],
     }
   },
   {
     id: 'xuang',
     name: 'XUANG',
     sub: '3,000 ZENY',
-    icon: 'xuang_icon.webp',
+    icon: 'assets/characters/xuang_icon.webp',
     auraClass: 'xuang-blood-aura',
     cost: 3000,
     files: {
-      idle: 'xuang.png',
-      hits: ['xuang_hit1.png','xuang_hit2.png','xuang_hit3.png','xuang_hit4.png'],
+      idle: 'assets/characters/xuang.png',
+      hits: ['assets/characters/xuang_hit1.png','assets/characters/xuang_hit2.png','assets/characters/xuang_hit3.png','assets/characters/xuang_hit4.png'],
     }
   },
   {
     id: 'jakkadun',
     name: 'JAKKADUN',
     sub: '1,000 ZENY',
-    icon: 'jakkadun_icon.webp',
+    icon: 'assets/characters/jakkadun_icon.webp',
     cost: 1000,
     files: {
-      idle: 'jakkadun.png',
-      hits: ['jakkadun_hit1.png','jakkadun_hit2.png','jakkadun_hit3.png','jakkadun_hit4.png'],
+      idle: 'assets/characters/jakkadun.png',
+      hits: ['assets/characters/jakkadun_hit1.png','assets/characters/jakkadun_hit2.png','assets/characters/jakkadun_hit3.png','assets/characters/jakkadun_hit4.png'],
     }
   },
   {
     id: 'sornsit_spirit',
     name: 'SORNSIT SPIRIT',
     sub: '1,000 ZENY',
-    icon: 'sornsit_icon.webp',
+    icon: 'assets/characters/sornsit_icon.webp',
     cost: 1000,
     files: {
-      idle: 'sornsit.png',
-      hits: ['sornsit_hit1.png','sornsit_hit2.png','sornsit_hit3.png','sornsit_hit4.png'],
+      idle: 'assets/characters/sornsit.png',
+      hits: ['assets/characters/sornsit_hit1.png','assets/characters/sornsit_hit2.png','assets/characters/sornsit_hit3.png','assets/characters/sornsit_hit4.png'],
     }
   },
   {
     id: 'rukawa',
     name: 'RUKAWA',
     sub: '1,500 ZENY',
-    icon: 'rukawa_icon.webp',
+    icon: 'assets/characters/rukawa_icon.webp',
     cost: 1500,
     files: {
-      idle: 'rukawa.png',
-      hits: ['rukawa_hit1.png','rukawa_hit2.png','rukawa_hit3.png','rukawa_hit4.png'],
+      idle: 'assets/characters/rukawa.png',
+      hits: ['assets/characters/rukawa_hit1.png','assets/characters/rukawa_hit2.png','assets/characters/rukawa_hit3.png','assets/characters/rukawa_hit4.png'],
     }
   },
   {
     id: 'suang',
     name: 'SUANG',
     sub: '500 ZENY',
-    icon: 'suang_icon.webp',
+    icon: 'assets/characters/suang_icon.webp',
     cost: 500,
     files: {
-      idle: 'suang.png',
-      hits: ['suang_hit1.png','suang_hit2.png','suang_hit3.png','suang_hit4.png'],
+      idle: 'assets/characters/suang.png',
+      hits: ['assets/characters/suang_hit1.png','assets/characters/suang_hit2.png','assets/characters/suang_hit3.png','assets/characters/suang_hit4.png'],
     }
   },
   {
     id: 'morgan',
     name: 'ARTHUR MORGAN',
     sub: '1,000 ZENY',
-    icon: 'morgan_icon.webp',
+    icon: 'assets/characters/morgan_icon.webp',
     cost: 1000,
     files: {
-      idle: 'morgan.png',
-      hits: ['morgan_hit1.png','morgan_hit2.png','morgan_hit3.png','morgan_hit4.png'],
+      idle: 'assets/characters/morgan.png',
+      hits: ['assets/characters/morgan_hit1.png','assets/characters/morgan_hit2.png','assets/characters/morgan_hit3.png','assets/characters/morgan_hit4.png'],
     }
   },
   {
     id: 'toei',
     name: 'TOEI (ENIGMA)',
     sub: '10,000 ZENY',
-    icon: 'toei_icon.webp',
+    icon: 'assets/characters/toei_icon.webp',
     auraClass: 'toei-enigma-aura',
     cost: 10000,
     files: {
-      idle: 'toei.png',
-      hits: ['toei_hit1.png','toei_hit2.png','toei_hit3.png','toei_hit4.png'],
+      idle: 'assets/characters/toei.png',
+      hits: ['assets/characters/toei_hit1.png','assets/characters/toei_hit2.png','assets/characters/toei_hit3.png','assets/characters/toei_hit4.png'],
     }
   },
 ];
@@ -1699,24 +1699,24 @@ const ARENA_SKINS = [
     id: 'default',
     name: 'RAJADAMNERN\nSTADIUM',
     sub: 'Default Arena',
-    preview: 'default_bg.webp',
-    bg: 'default_bg.webp',
+    preview: 'assets/backgrounds/default_bg.webp',
+    bg: 'assets/backgrounds/default_bg.webp',
     cost: 0,
   },
   {
     id: 'one_championship',
     name: 'ONE\nCHAMPIONSHIP',
     sub: '500 ZENY',
-    preview: 'one_bg.webp',
-    bg: 'one_bg.webp',
+    preview: 'assets/backgrounds/one_bg.webp',
+    bg: 'assets/backgrounds/one_bg.webp',
     cost: 500,
   },
   {
     id: 'colosseum',
     name: 'COLOSSEUM',
     sub: '500 ZENY',
-    preview: 'colosseum_bg.webp',
-    bg: 'colosseum_bg.webp',
+    preview: 'assets/backgrounds/colosseum_bg.webp',
+    bg: 'assets/backgrounds/colosseum_bg.webp',
     cost: 500,
   },
 ];
@@ -2331,7 +2331,7 @@ function triggerBombExplosion() {
     // รอบ 1–4: เล่น wp1–wp4 ตามปกติ (รอบ 4 ก็เล่น wp4 ก่อนเลื่อนเข้า 5)
     playWpSound(currentRound);
   } else if(!wp5FirstDone) {
-    // รอบ 5 ครั้งแรก → wp5.mp3 + รูป wp5.png
+    // รอบ 5 ครั้งแรก → assets/audio/wp5.mp3 + รูป assets/effects/wp5.png
     wp5FirstDone = true;
     playWpSound(5);
     const sp = $('wp5Splash');
@@ -5983,7 +5983,7 @@ function openCardDraw(onDone) {
 }
 
 // Plays via a plain <audio> element (like bgmSound / fightBgm1-4) instead of a
-// permanently-decoded Web Audio AudioBuffer — collect.mp3 is a ~39s music loop,
+// permanently-decoded Web Audio AudioBuffer — assets/audio/collect.mp3 is a ~39s music loop,
 // not a latency-critical SFX, so it doesn't need zero-latency BufferSource
 // playback; decoding it once held ~13MB of raw PCM in memory for the rest of
 // the session. warmUpAudio() already primes this element's buffering ahead of
@@ -11997,7 +11997,7 @@ function showOcaDropFX(x, y, tier) {
     fb.style.boxShadow  = '0 0 12px ' + color;
     wrap.insertBefore(fb, this);
   };
-  img.src = 'old-cringe-album.webp';
+  img.src = 'assets/items/old-cringe-album.webp';
 
   wrap.appendChild(img);
 
@@ -12060,7 +12060,7 @@ function showOcaDropToast(tier) {
     fb.style.cssText = 'width:32px;height:32px;border-radius:50%;flex-shrink:0;background:' + color + ';';
     toast.insertBefore(fb, this);
   };
-  img.src = 'old-cringe-album.webp';
+  img.src = 'assets/items/old-cringe-album.webp';
 
   const textWrap = document.createElement('div');
   textWrap.className = 'oca-toast-text';
