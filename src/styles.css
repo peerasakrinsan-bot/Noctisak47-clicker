@@ -934,9 +934,11 @@
     background:#0d0d0d; border:1px solid #333;
   }
   #cardModalImg {
-    width:100%; height:100%; object-fit:cover; border-radius:4px;
+    /* Preserve each card asset's complete native composition; never crop to the slot. */
+    display:block; width:100%; height:auto; max-height:min(38dvh, 360px);
+    object-fit:contain; object-position:center; border-radius:4px;
     border:2px solid #333; transition:box-shadow 0.3s, border-color 0.3s;
-    position:relative; z-index:2; display:block;
+    position:relative; z-index:2;
   }
   #bossSkinModalImg {
     width:min(70vw,52vh,220px); height:min(70vw,52vh,220px);
@@ -1087,9 +1089,10 @@
 
   /* ── Frame: positioning context for the hero card's VFX layers ── */
   .card-detail-frame {
+    /* This is a positioning/VFX anchor, not a fixed-ratio clipping viewport. */
     position: relative;
-    width: 100%; max-width: 200px;
-    aspect-ratio: 3/4;
+    width: 100%; max-width: 200px; height:auto;
+    aspect-ratio: auto; overflow:visible;
     border-radius: 6px;
     transform: translateY(8px) scale(.97);
     opacity: .6;
