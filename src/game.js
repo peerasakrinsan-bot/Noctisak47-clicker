@@ -1401,6 +1401,7 @@ function _openOcaDraw(result, onDone) {
 
   _hideAllScreens();
   $('cardDrawScreen').style.display = 'flex';
+  updateOcaInventoryBatchUI(false);
 }
 
 function buyOCA(btnEl) {
@@ -1469,6 +1470,7 @@ function buyOCAAgain() {
     markSaveDirty('card_purchase');
     doSave();
     scheduleCloudSync('card_purchase');
+    updateOcaInventoryBatchUI(false);
     updateShopCoinUI();
 
     // Keep the OCA session/callback alive and reset to a fresh face-down card.
@@ -6599,6 +6601,7 @@ function _resetCardDrawScreen() {
   $('cardDrawHint').classList.remove('hidden');
   $('cardDrawCollectBtn').classList.remove('visible');
   updateOcaAgainButton();
+  updateOcaInventoryBatchUI(false);
 }
 
 // Reset the ability-description scroll back to the top and (re)measure whether
@@ -7025,6 +7028,7 @@ function collectCard() {
   const result = _cardDrawResult;
   const onDone = window._cardDrawOnDone;
   const isOCA = _ocaMode;
+  const inventoryBatchType = isOCA ? _ocaInventoryBatchType : null;
   const runState = !isOCA ? _cardDrawRunState : null;
   // Reset the active card immediately to prevent double collection.
   _cardDrawResult = null;
@@ -7053,6 +7057,11 @@ function collectCard() {
   // would be a false positive if the sync later fails (offline, timeout, 401).
   markCardOpenBatch(null);
   scheduleCloudSync('card_opened', { silentToast: false, batchToast: false, reason: 'card_opened' });
+  if (inventoryBatchType && (save.ocaTickets && save.ocaTickets[inventoryBatchType] || 0) > 0) {
+    _ocaTicketInProgress = false; _resetCardDrawScreen(); $('cardDrawScreen').style.display = 'flex';
+    updateOcaInventoryBatchUI(true); return;
+  }
+  if (inventoryBatchType) { _ocaInventoryBatchType = null; _ocaTicketInProgress = false; updateOcaInventoryBatchUI(false); }
   $('cardDrawScreen').style.display = 'none';
   if (hasNextRunCard) {
     openCardDraw(onDone, { result: runState.results[runState.index] });
@@ -11988,14 +11997,30 @@ function updateDailyQuestUI() {
   });
 }
 
-// FIX 1 — OCA Ticket double-tap guard
+// OCA Inventory opening state. Shop-purchased OCA uses a separate flow.
 let _ocaTicketInProgress = false;
-
+let _ocaInventoryBatchType = null;
+function updateOcaInventoryBatchUI(showNext = false) {
+  const type = _ocaInventoryBatchType;
+  const validType = ['standard','premium','elite'].includes(type);
+  const remaining = validType ? Math.max(0, Number(save.ocaTickets && save.ocaTickets[type]) || 0) : 0;
+  const status = $('cardDrawOcaBatchStatus');
+  const nextBtn = $('cardDrawOcaNextBtn');
+  if (status) { status.textContent = validType ? `${type.toUpperCase()} TICKETS LEFT: ${remaining}` : ''; status.classList.toggle('visible', validType); }
+  if (nextBtn) { nextBtn.textContent = `OPEN NEXT · ${remaining} LEFT`; nextBtn.classList.toggle('visible', !!(showNext && validType && remaining > 0)); nextBtn.disabled = !showNext || !validType || remaining <= 0 || _ocaTicketInProgress; }
+}
+function openNextOcaTicket() {
+  const type = _ocaInventoryBatchType;
+  if (!type || _ocaTicketInProgress || !save.ocaTickets || (save.ocaTickets[type] || 0) <= 0) { updateOcaInventoryBatchUI(false); return; }
+  updateOcaInventoryBatchUI(false);
+  useOcaTicket(type);
+}
 function useOcaTicket(type) {
-  // Guard: reject rapid double-taps before any state mutation
   if (_ocaTicketInProgress) return;
+  if (!['standard','premium','elite'].includes(type)) return;
+  if (_ocaInventoryBatchType && _ocaInventoryBatchType !== type) return;
   if (!save.ocaTickets || (save.ocaTickets[type] || 0) <= 0) return;
-
+  _ocaInventoryBatchType = type;
   _ocaTicketInProgress = true;
 
   try {
@@ -12029,6 +12054,8 @@ function useOcaTicket(type) {
       Object.assign({ card: card, tier: tier }, reward),
       function() {
         _ocaTicketInProgress = false;
+        _ocaInventoryBatchType = null;
+        updateOcaInventoryBatchUI(false);
         openCardCollection();
       }
     );
