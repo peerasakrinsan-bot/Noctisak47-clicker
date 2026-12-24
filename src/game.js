@@ -6007,7 +6007,7 @@ function _startPerformanceCardRewards(metrics, onDone) {
   const finish = () => {
     if (runState.finished) return;
     runState.finished = true;
-    clearInterval(runState.timer);
+    clearTimeout(runState.timer);
     number.textContent = String(count);
     overlay.classList.add('is-final');
     if (!reduced && !lowVfx) _playSfxEl('countdownSound', 0.72);
@@ -6017,13 +6017,17 @@ function _startPerformanceCardRewards(metrics, onDone) {
     }, reduced || lowVfx ? 120 : 650);
   };
   const advance = () => {
-    const progress = Math.min(1, (window.performance.now() - started) / duration);
+    const elapsed = window.performance.now() - started;
+    const progress = Math.min(1, elapsed / duration);
     tick++;
     number.textContent = String(1 + (tick % 10));
     if (!reduced && !lowVfx && tick % 3 === 0) _playSfxEl('countdownSound', 0.22);
-    if (progress >= 1) finish();
+    if (progress >= 1) { finish(); return; }
+    // Accelerate at first, then ease into a slower, suspenseful stop.
+    const nextDelay = 48 + Math.round(progress * progress * (reduced || lowVfx ? 90 : 310));
+    runState.timer = setTimeout(advance, nextDelay);
   };
-  runState.timer = setInterval(advance, 95);
+  runState.timer = setTimeout(advance, 45);
   overlay.onclick = finish;
 }
 let _cardDrawRunState = null;
