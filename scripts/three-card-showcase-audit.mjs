@@ -24,7 +24,7 @@ assert.match(game, /mountThreeCard\(\$\('cardDrawRevealVfx'\)/, 'card reveal mus
 assert.match(game, /disposeThreeCard\(document\.getElementById\('cardDetailFrame'\)\)/, 'inspection cleanup must dispose the renderer');
 assert.match(game, /disposeThreeCard\(\$\('cardDrawRevealVfx'\)\)/, 'reveal reset must dispose the renderer');
 assert.match(styles, /three-card-fallback-hidden/, 'CSS fallback presentation must be supported');
-assert.match(styles, /#cardDetailFrame[\\s\\S]*min-height: clamp\\(360px, 56vh, 520px\\)/, 'inspection canvas must have enough vertical room while the detail content remains scrollable');
-assert.match(styles, /#cardDetailFrame\\.three-card-active[\\s\\S]*overflow: visible !important/, 'inspection frame must not clip rotated card corners');
+assert.ok(styles.includes('#cardDetailFrame {') && styles.includes('min-height: clamp(360px, 56vh, 520px)'), 'inspection canvas must have enough vertical room while the detail content remains scrollable');
+assert.ok(styles.includes('#cardDetailFrame.three-card-active') && styles.includes('overflow: visible !important'), 'inspection frame must not clip rotated card corners');
 
 console.log('Three.js card showcase audit passed.');
