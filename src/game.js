@@ -6063,9 +6063,12 @@ function openCardDraw(onDone, options = {}) {
   // reset to the idle reveal state
   _resetCardDrawScreen();
 
-  // stop all other BGM then play collect
+  // Stop gameplay/title tracks when entering the reward flow. For a multi-card
+  // run, keep collectBgm alive across each card reveal instead of restarting it.
   stopFightBGM(); stopBGM();
-  _playCollectBGM();
+  const isRunRewardCard = !!(_cardDrawRunState && !_ocaMode);
+  const isFollowupRunCard = isRunRewardCard && _cardDrawRunState.index > 0;
+  if (!isFollowupRunCard) _playCollectBGM();
 }
 
 // Plays via a plain <audio> element (like bgmSound / fightBgm1-4) instead of a
