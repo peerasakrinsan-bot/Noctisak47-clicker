@@ -1,5 +1,5 @@
 // NOCTISAK47: OVERDRIVE RAMPAGE — Service Worker
-const APP_VERSION = '2026.12.24.1';
+const APP_VERSION = '2026.12.24.3';
 const CACHE_NAME = 'noctisak47-' + APP_VERSION;
 
 // Precache = first-run / default-offline experience only. Heavy progressive
@@ -44,7 +44,7 @@ self.addEventListener('install', event => {
         const failed = results.filter(r => r.status === 'rejected');
         if (failed.length) console.warn('[SW] precache partial fail:', failed);
       });
-    }).then(() => self.skipWaiting())
+    })
   );
 });
 
