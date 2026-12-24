@@ -1612,11 +1612,12 @@
   /* mythic/elite get one extra ray tease during the hint */
   #cardDrawScreen.reveal--elite.is-hinting  .reveal-rays,
   #cardDrawScreen.reveal--mythic.is-hinting .reveal-rays { animation:revealRays var(--hint-dur) ease-out forwards; }
-  /* ── flip: Y-axis rotation, swap at midpoint (transform only) ── */
-  #cardDrawHidden.flip-out  { animation:revealFlipOut var(--flip-half) ease-in forwards; pointer-events:none; }
-  #cardDrawRevealedImg.flip-in { animation:revealFlipIn var(--flip-half) ease-out forwards; }
+  /* ── single flip: rotate the card back once, then fade the face in at midpoint.
+     The revealed face must NOT perform a second counter-rotation. ── */
+  #cardDrawHidden.flip-out { animation:revealFlipOut var(--flip-half) ease-in forwards; pointer-events:none; }
+  #cardDrawRevealedImg.flip-in { animation:revealFaceIn var(--flip-half) ease-out forwards; }
   @keyframes revealFlipOut { from{ transform:rotateY(0deg) scale(1);} to{ transform:rotateY(90deg) scale(0.97);} }
-  @keyframes revealFlipIn  { from{ transform:rotateY(-90deg) scale(0.97);} to{ transform:rotateY(0deg) scale(1);} }
+  @keyframes revealFaceIn { from{ opacity:0; transform:none; } to{ opacity:1; transform:none; } }
 
   /* ══ TRANSIENT REVEAL FX (all transform/opacity; one-shot) ══ */
   /* energy ring — expands from behind the card on charge */
