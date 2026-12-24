@@ -6098,15 +6098,16 @@ const MIN_SKIP_MS = 300;
 //   Mythic → appears PREMIUM,  then bursts into MYTHIC   (25–35% of Mythics)
 const FAKEOUT_CHANCE    = { elite: 0.17, mythic: 0.30 }; // within 15–20% / 25–35%
 const FAKEOUT_FAKE_TIER = { elite: 'standard', mythic: 'premium' };
-const ELITE_FAKEOUT_PATTERNS  = ['delayedUpgrade','frameCrack','particleReverse','colorCorruption'];
-const MYTHIC_FAKEOUT_PATTERNS = ['heartbeatPause','shadowReveal','doubleUpgrade','eclipseReveal','wrongColor','blackoutReveal'];
+const ELITE_FAKEOUT_PATTERNS  = ['delayedUpgrade','frameCrack','particleReverse','colorCorruption','falseRarity','shadowSilhouette','brokenSeal','glitchReveal','scannerError','doubleReveal'];
+const MYTHIC_FAKEOUT_PATTERNS = ['heartbeatPause','shadowReveal','doubleUpgrade','eclipseReveal','wrongColor','blackoutReveal','falseRarity','shadowSilhouette','brokenSeal','glitchReveal','scannerError','doubleReveal'];
 // rarer mythic sub-rolls, taken as a fraction OF the mythic fakeouts that fire:
 const MYTHIC_JACKPOT_CHANCE   = 0.015; // 1–2% of mythic fakeouts → MYTHIC JACKPOT REVEAL
 const MYTHIC_SPECIAL_CHANCE   = 0.08;  // 5–10% of mythic fakeouts → "special" dramatic patterns
 const MYTHIC_SPECIAL_PATTERNS = ['blackoutReveal','eclipseReveal'];
 // every transient twist class (cleared on finalize/reset so no stale state leaks)
 const FAKEOUT_TWIST_CLASSES = ['fk-delayedUpgrade','fk-frameCrack','fk-particleReverse','fk-colorCorruption',
-  'fk-heartbeatPause','fk-shadowReveal','fk-doubleUpgrade','fk-eclipseReveal','fk-wrongColor','fk-blackoutReveal','fk-jackpot'];
+  'fk-heartbeatPause','fk-shadowReveal','fk-doubleUpgrade','fk-eclipseReveal','fk-wrongColor','fk-blackoutReveal','fk-jackpot',
+  'fk-falseRarity','fk-shadowSilhouette','fk-brokenSeal','fk-glitchReveal','fk-scannerError','fk-doubleReveal'];
 // Per-pattern pacing (ms). Total = charge+hint+frame+twist + 2·flipHalf + burst.
 // Elite fakeouts land in 2.2–2.7s, Mythic in 2.5–3.2s, Jackpot strongest (~3.1s).
 const FAKEOUT_TIMING = {
@@ -6120,7 +6121,13 @@ const FAKEOUT_TIMING = {
   eclipseReveal:   { charge:420, hint:200, frame:300, twist:620, flipHalf:320, burst:640 }, // ~2.82s
   wrongColor:      { charge:420, hint:200, frame:320, twist:560, flipHalf:320, burst:620 }, // ~2.76s
   blackoutReveal:  { charge:400, hint:180, frame:240, twist:720, flipHalf:320, burst:680 }, // ~2.86s
-  jackpot:         { charge:440, hint:200, frame:300, twist:760, flipHalf:340, burst:720 }, // ~3.10s
+  jackpot:         { charge:440, hint:200, frame:300, twist:760, flipHalf:340, burst:720 },
+  falseRarity:     { charge:360, hint:160, frame:300, twist:440, flipHalf:300, burst:560 },
+  shadowSilhouette:{ charge:420, hint:200, frame:320, twist:560, flipHalf:320, burst:640 },
+  brokenSeal:      { charge:320, hint:150, frame:240, twist:520, flipHalf:300, burst:560 },
+  glitchReveal:    { charge:360, hint:160, frame:300, twist:420, flipHalf:300, burst:560 },
+  scannerError:    { charge:380, hint:180, frame:280, twist:520, flipHalf:300, burst:580 },
+  doubleReveal:    { charge:380, hint:180, frame:260, twist:760, flipHalf:320, burst:620 }, // ~3.10s
 };
 
 // the active fakeout plan for the in-flight reveal (null = normal reveal)
@@ -6562,7 +6569,7 @@ function _runSurpriseReveal(result, plan, screen) {
     _revealMark('FakeoutUpgrade', 'fake=' + fakeTier + '→true=' + trueTier + ' twist=' + T.twist + 'ms');
 
     // doubleUpgrade: premium → ELITE → mythic (two visible upgrades, one burst)
-    if(pattern === 'doubleUpgrade') {
+    if(pattern === 'doubleUpgrade' || pattern === 'doubleReveal') {
       screen.classList.remove('reveal--'+fakeTier);
       screen.classList.add('reveal--elite');
       setLabel((REVEAL_CFG.elite && REVEAL_CFG.elite.label) || 'ELITE');
