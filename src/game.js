@@ -6434,7 +6434,6 @@ function _finalizeReveal() {
   // final card face (no flip animation when skipping straight to the result)
   const img = $('cardDrawRevealedImg');
   _populateRevealedCard(result, tier);
-  img.classList.remove('flip-in');
   img.style.display = 'block';
   // rarity stamp settled (faded so it never covers the art at rest)
   const label = $('cardDrawRarityLabel');
@@ -6527,7 +6526,7 @@ function _refreshDescScroll() {
   if(!scroll || !wrap) return;
   scroll.scrollTop = 0;
   wrap.classList.remove('has-overflow');
-  // measure after layout settles (content + flip-in width are applied first)
+  // measure after layout settles (card art is already staged)
   requestAnimationFrame(() => {
     if(scroll.scrollHeight - scroll.clientHeight > 2) wrap.classList.add('has-overflow');
   });
@@ -6548,7 +6547,7 @@ function _populateRevealedCard(result, tier) {
   }
   const card = result.card;
   img.src = card.img || '';
-  img.className = 'aura-'+tier; // flip-in class is added separately after this
+  img.className = 'aura-'+tier;
   $('cardDrawRevealedName').textContent = card.name;
   const tierEl = $('cardDrawRevealedTier');
   tierEl.textContent = tier.toUpperCase();
@@ -6896,7 +6895,6 @@ function revealCard(e) {
 
       // ── STATE: BURST (face is fully visible; back is now removed) ──
       after(flipHalf, () => {
-        hiddenEl.style.display = 'none';
         screen.classList.remove('is-flipping');
         screen.classList.add('is-burst');
         _revealState = 'burst';
