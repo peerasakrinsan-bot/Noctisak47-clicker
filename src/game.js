@@ -8,6 +8,7 @@ import { normalizeCardFusionState, getCardStarAbilityBonus, applyOwnedCardStarPa
 // ── shorthand $ — ต้องอยู่ก่อนทุกอย่างที่ใช้ $ ──
 const $ = id => document.getElementById(id);
 import { playCardDetailVfx, clearCardDetailVfx, playCardRevealVfx, clearCardRevealVfx } from './cardInspectionVfx.js';
+import { mountThreeCard, disposeThreeCard } from './threeCardShowcase.js';
 
 // ── ป้องกัน pinch-zoom / double-tap zoom ทั้งหมด ──
 document.addEventListener('gesturestart',  e => e.preventDefault(), {passive:false});
@@ -6560,6 +6561,7 @@ function _skipReveal() {
 // Full reset back to the idle state (called on every screen open)
 function _resetCardDrawScreen() {
   const screen = $('cardDrawScreen');
+  disposeThreeCard($('cardDrawRevealVfx'));
   if(_revealTimers.length) { _revealTimers.forEach(clearTimeout); _revealTimers = []; }
   _detachSkip();
   _revealState = 'idle';
@@ -6841,7 +6843,11 @@ function _runSurpriseReveal(result, plan, screen) {
         _revealMark('RevealComplete', 'trueRarity=' + trueCfg.label + ' burst=' + T.burst + 'ms');
         setLabel(trueCfg.label);
         _spawnRevealParticles(trueTier);
-        if (result && result.card && (tier === 'elite' || tier === 'mythic')) playCardRevealVfx(result.card.id,tier,$('cardDrawRevealVfx'));
+        if (result && result.card && (tier === 'elite' || tier === 'mythic')) {
+          playCardRevealVfx(result.card.id,tier,$('cardDrawRevealVfx'));
+          // Mount after the existing single CSS flip has completed; never start a second flip.
+          mountThreeCard($('cardDrawRevealVfx'), { src: result.card.img, rarity: tier, interactive: true });
+        }
         _revealHaptic([trueTier === 'mythic' ? 40 : 28]);
         const revealed = $('cardDrawRevealed');
         revealed.style.display = 'flex';
@@ -7466,6 +7472,10 @@ function openCardModal(card) {
   _cdBuildParticles(card.rarity, themeColor);
   if (card.rarity === 'elite' || card.rarity === 'mythic') playCardDetailVfx(card.id,card.rarity,document.getElementById('cardDetailVfxHost'));
 
+  // Premium 3D inspection is lazy-loaded and cosmetic-only; CSS remains the fallback.
+  const detailFrame = document.getElementById('cardDetailFrame');
+  if (detailFrame) mountThreeCard(detailFrame, { src: card.img || img.src, rarity: card.rarity, interactive: true });
+
   renderCardFusionPanel(card);
   $('cardModal').style.display = 'flex';
 
@@ -7483,6 +7493,7 @@ function openCardModal(card) {
 
 function closeCardModal() {
   $('cardModal').style.display = 'none';
+  disposeThreeCard(document.getElementById('cardDetailFrame'));
   // Pause + tear down modal VFX so nothing animates behind a hidden modal.
   const content = document.getElementById('cardModalContent');
   if (content) {
