@@ -6738,11 +6738,9 @@ function _runSurpriseReveal(result, plan, screen) {
     whenReady(async () => {
       const img = $('cardDrawRevealedImg');
       _populateRevealedCard(result, trueTier);
-      img.style.opacity = '0';
       img.style.display = 'block';
       try { if(img.decode && img.getAttribute('src')) await img.decode(); } catch(e) {}
       if(_revealState !== 'flipping') return; // skip/finalize may have won while decode was pending
-      img.style.opacity = '';
       img.classList.remove('flip-in');
       void img.offsetWidth;
       img.classList.add('flip-in');
@@ -6894,10 +6892,8 @@ function revealCard(e) {
       const img = $('cardDrawRevealedImg');
       $('cardDrawFlash').classList.remove('fire');
       _populateRevealedCard(result, tier);
-      img.style.opacity = '0';
       img.style.display = 'block';
       try { if(img.decode && img.getAttribute('src')) await img.decode(); } catch(e) {}
-      img.style.opacity = '';
       img.classList.remove('flip-in');
       void img.offsetWidth;
       img.classList.add('flip-in');

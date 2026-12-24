@@ -1624,9 +1624,9 @@
   /* ── single flip: rotate the card back once, then fade the face in at midpoint.
      The revealed face must NOT perform a second counter-rotation. ── */
   #cardDrawHidden.flip-out { animation:revealFlipOut var(--flip-half) ease-in forwards; pointer-events:none; }
-  #cardDrawRevealedImg.flip-in { animation:revealFaceIn var(--flip-half) ease-out forwards; }
+  #cardDrawRevealedImg.flip-in { animation:revealFaceIn var(--flip-half) ease-out both; }
   @keyframes revealFlipOut { from{ transform:rotateY(0deg) scale(1);} to{ transform:rotateY(90deg) scale(0.97);} }
-  @keyframes revealFaceIn { from{ opacity:0; transform:none; } to{ opacity:1; transform:none; } }
+  @keyframes revealFaceIn { from{ opacity:1; transform:rotateY(-90deg); } to{ opacity:1; transform:rotateY(0deg); } }
 
   /* ══ TRANSIENT REVEAL FX (all transform/opacity; one-shot) ══ */
   /* energy ring — expands from behind the card on charge */
@@ -2224,13 +2224,11 @@
      the reward reveal. Particle COUNTS are tuned in JS (REVEAL_CFG), not via
      a Flash-Effect CSS override.
 
-     OS prefers-reduced-motion remains the ONLY accessibility gentling, and it
-     does NOT alter the reveal state machine — every stage still executes; we
-     soften ONLY the one genuinely rotational motion (the 3D card flip spin
-     becomes a calm fade swap) to avoid vestibular discomfort. */
+    /* Reduced-motion preference settles both card layers immediately; never
+     replace the physical flip with an opacity fade. */
   @media (prefers-reduced-motion: reduce) {
     #cardDrawHidden.flip-out { animation:none !important; }
-    #cardDrawRevealedImg.flip-in { animation:cardRevealInfoIn 0.3s ease forwards !important; }
+    #cardDrawRevealedImg.flip-in { animation:none !important; transform:none !important; }
   }
 
   .res-btn {
