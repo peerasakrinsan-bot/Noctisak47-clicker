@@ -6424,7 +6424,8 @@ function _finalizeReveal() {
   _revealSurprise = null;
   const hiddenEl = $('cardDrawHidden');
   hiddenEl.classList.remove('charging','flip-out');
-  hiddenEl.style.display = 'none';
+  hiddenEl.style.display = 'block';
+  $('cardDrawInner').classList.add('is-flipped');
   $('cardDrawFlash').classList.remove('fire');
   // force the TRUE rarity palette — strip any leftover fake reveal--* class so
   // a skipped/finished surprise can never settle on the fake colour.
@@ -6433,7 +6434,6 @@ function _finalizeReveal() {
   // final card face (no flip animation when skipping straight to the result)
   const img = $('cardDrawRevealedImg');
   _populateRevealedCard(result, tier);
-  img.classList.remove('flip-in');
   img.style.display = 'block';
   // rarity stamp settled (faded so it never covers the art at rest)
   const label = $('cardDrawRarityLabel');
@@ -6491,6 +6491,7 @@ function _resetCardDrawScreen() {
   const hidden = $('cardDrawHidden');
   hidden.style.display = 'block';
   hidden.classList.remove('charging','flip-out');
+  $('cardDrawInner').classList.remove('is-flipped');
   $('cardDrawHiddenImg').src = CARD_HIDDEN_IMG;
 
   const img = $('cardDrawRevealedImg');
@@ -6525,7 +6526,7 @@ function _refreshDescScroll() {
   if(!scroll || !wrap) return;
   scroll.scrollTop = 0;
   wrap.classList.remove('has-overflow');
-  // measure after layout settles (content + flip-in width are applied first)
+  // measure after layout settles (card art is already staged)
   requestAnimationFrame(() => {
     if(scroll.scrollHeight - scroll.clientHeight > 2) wrap.classList.add('has-overflow');
   });
@@ -6546,7 +6547,7 @@ function _populateRevealedCard(result, tier) {
   }
   const card = result.card;
   img.src = card.img || '';
-  img.className = 'aura-'+tier; // flip-in class is added separately after this
+  img.className = 'aura-'+tier;
   $('cardDrawRevealedName').textContent = card.name;
   const tierEl = $('cardDrawRevealedTier');
   tierEl.textContent = tier.toUpperCase();
@@ -6741,15 +6742,11 @@ function _runSurpriseReveal(result, plan, screen) {
       img.style.display = 'block';
       try { if(img.decode && img.getAttribute('src')) await img.decode(); } catch(e) {}
       if(_revealState !== 'flipping') return; // skip/finalize may have won while decode was pending
-      img.classList.remove('flip-in');
-      void img.offsetWidth;
-      img.classList.add('flip-in');
       hiddenEl.classList.remove('charging');
-      hiddenEl.classList.add('flip-out');
+      $('cardDrawInner').classList.add('is-flipped');
       fireFlash();
 
       after(T.flipHalf, () => {
-        hiddenEl.style.display = 'none';
         screen.classList.remove('is-flipping');
         screen.classList.add('is-burst');
         _revealState = 'burst';
@@ -6894,14 +6891,10 @@ function revealCard(e) {
       _populateRevealedCard(result, tier);
       img.style.display = 'block';
       try { if(img.decode && img.getAttribute('src')) await img.decode(); } catch(e) {}
-      img.classList.remove('flip-in');
-      void img.offsetWidth;
-      img.classList.add('flip-in');
-      hiddenEl.classList.add('flip-out');
+      $('cardDrawInner').classList.add('is-flipped');
 
       // ── STATE: BURST (face is fully visible; back is now removed) ──
       after(flipHalf, () => {
-        hiddenEl.style.display = 'none';
         screen.classList.remove('is-flipping');
         screen.classList.add('is-burst');
         _revealState = 'burst';

@@ -1,4 +1,4 @@
-// CARD REVEAL TIMING AUDIT — normal single-flip path only.
+// CARD REVEAL TIMING AUDIT — single 180-degree wrapper flip.
 import { readFileSync } from 'node:fs';
 
 const src = readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
@@ -34,12 +34,12 @@ ok(/elapsed\s*<\s*MIN_SKIP_MS/.test(src.slice(src.indexOf('function _skipReveal'
 ok(/FAKEOUT_CHANCE\s*=\s*\{\s*elite:\s*0,\s*mythic:\s*0\s*\}/.test(src), 'fakeout path is disabled for stable reveal');
 for (const tier of tiers) {
   const c = configs[tier] || {};
-  const total = (c.charge || 0) + (c.hint || 0) + 2 * (c.flipHalf || 0) + (c.burst || 0);
+  const total = (c.charge || 0) + (c.hint || 0) + (c.flipHalf || 0) + (c.burst || 0);
   ok(total >= 900, tier + ' reveal remains deliberate (' + total + 'ms)');
 }
 const normal = src.slice(src.indexOf('function revealCard'), src.indexOf('function collectCard'));
-ok((normal.match(/hiddenEl\.classList\.add\('flip-out'\)/g) || []).length === 1, 'exactly one flip-out is scheduled in normal reveal');
-ok(/whenReady\(async\s*\(\)\s*=>\s*\{[\s\S]*?await img\.decode\(\)[\s\S]*?img\.classList\.add\('flip-in'\);[\s\S]*?hiddenEl\.classList\.add\('flip-out'\);[\s\S]*?after\(flipHalf/.test(normal), 'decoded face fades in concurrently with the back flip');
-ok(/hiddenEl\.style\.display\s*=\s*'none'/.test(normal), 'back is removed only after the overlapping flip completes');
+ok((normal.match(/\$\('cardDrawInner'\)\.classList\.add\('is-flipped'\)/g) || []).length === 1, 'exactly one 180-degree wrapper flip is scheduled');
+ok(/whenReady\(async\s*\(\)\s*=>\s*\{[\s\S]*?await img\.decode\(\)[\s\S]*?\$\('cardDrawInner'\)\.classList\.add\('is-flipped'\)[\s\S]*?after\(flipHalf/.test(normal), 'decoded face is ready before the single flip completes');
+ok(!/hiddenEl\.style\.display\s*=\s*'none'/.test(normal), 'back face remains in the 3D stack and is hidden by backface-visibility');
 console.log('\n' + (fails ? '❌' : '✅') + ' card reveal timing audit: ' + fails + ' failure(s)');
 process.exit(fails ? 1 : 0);

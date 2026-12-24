@@ -1547,22 +1547,37 @@
     width:100%; aspect-ratio:3/4;
     perspective:1000px;
   }
-  /* card back + revealed face share the stage box (absolute fill) so the
-     transient FX layers stay perfectly centred on the card art */
-  #cardDrawHidden {
-    position:absolute; inset:0; z-index:3; cursor:pointer;
-    backface-visibility:hidden; transform-style:preserve-3d;
+  /* One 3D object owns the entire flip. Faces never animate independently. */
+  #cardDrawInner {
+    position:absolute; inset:0; z-index:3;
+    transform:rotateY(0deg);
+    transform-style:preserve-3d;
+    -webkit-transform-style:preserve-3d;
+    transition:transform var(--flip-half, 420ms) cubic-bezier(.22,.72,.18,1);
+    will-change:transform;
+  }
+  #cardDrawInner.is-flipped { transform:rotateY(180deg); }
+  .card-face {
+    position:absolute; inset:0;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+  }
+  .card-back {
+    cursor:pointer;
+    transform:rotateY(0deg);
     touch-action:manipulation; -webkit-tap-highlight-color:transparent;
   }
-  #cardDrawHiddenImg { width:100%; height:100%; object-fit:cover; border-radius:8px; display:block; pointer-events:none; }
-  #cardDrawRevealedImg {
-    position:absolute; inset:0; z-index:3;
+  .card-front { transform:rotateY(180deg); }
+  #cardDrawHiddenImg, #cardDrawRevealedImg {
     width:100%; height:100%; object-fit:cover; border-radius:8px;
-    backface-visibility:hidden;
+    display:block; pointer-events:none;
   }
-  /* idle: card back floats + rainbow "hidden rarity" aura (idle only) */
-  #cardDrawScreen.is-idle #cardDrawHidden {
-    animation:cardDrawFloat 2s ease-in-out infinite, cardDrawAura 3s linear infinite;
+  /* Idle float stays on the perspective stage; glow stays on the image. */
+  #cardDrawScreen.is-idle #cardDrawStage {
+    animation:cardDrawFloat 2s ease-in-out infinite;
+  }
+  #cardDrawScreen.is-idle #cardDrawHiddenImg {
+    animation:cardDrawAura 3s linear infinite;
   }
   @keyframes cardDrawFloat {
     0%,100%{ transform:translateY(0); }
@@ -1580,10 +1595,11 @@
   /* ── tap impact + suspense charge: press down, then rise & hold lifted ──
      The .charging class is kept through the HINT phase so the lifted hold
      persists until the flip starts (transform only). */
-  #cardDrawHidden.charging {
-    animation:
-      revealChargePress var(--charge-dur) cubic-bezier(.34,1.56,.64,1) forwards,
-      revealChargeGlow  var(--charge-dur) ease-in forwards;
+  #cardDrawScreen.is-charging #cardDrawStage {
+    animation:revealChargePress var(--charge-dur) cubic-bezier(.34,1.56,.64,1) forwards;
+  }
+  #cardDrawScreen.is-charging #cardDrawHiddenImg {
+    animation:revealChargeGlow var(--charge-dur) ease-in forwards;
   }
   @keyframes revealChargePress {
     0%   { transform:translateY(0) scale(1); }
@@ -1603,7 +1619,7 @@
      Card stays lifted (held by .charging); rarity colour pulses behind it
      via the burst layer + a second energy ring + a static rarity glow on
      the back. Pure transform/opacity (+ one static filter). Rarer = longer. */
-  #cardDrawScreen.is-hinting #cardDrawHidden {
+  #cardDrawScreen.is-hinting #cardDrawHiddenImg {
     filter:drop-shadow(0 0 20px color-mix(in srgb, var(--rc) 80%, transparent));
   }
   #cardDrawScreen.is-hinting .reveal-energy-ring { animation:revealHintRing var(--hint-dur) ease-out forwards; }
@@ -1621,12 +1637,7 @@
   /* mythic/elite get one extra ray tease during the hint */
   #cardDrawScreen.reveal--elite.is-hinting  .reveal-rays,
   #cardDrawScreen.reveal--mythic.is-hinting .reveal-rays { animation:revealRays var(--hint-dur) ease-out forwards; }
-  /* ── single flip: rotate the card back once, then fade the face in at midpoint.
-     The revealed face must NOT perform a second counter-rotation. ── */
-  #cardDrawHidden.flip-out { animation:revealFlipOut var(--flip-half) ease-in forwards; pointer-events:none; }
-  #cardDrawRevealedImg.flip-in { animation:revealFaceIn var(--flip-half) ease-out both; }
-  @keyframes revealFlipOut { from{ transform:rotateY(0deg) scale(1);} to{ transform:rotateY(90deg) scale(0.97);} }
-  @keyframes revealFaceIn { from{ opacity:1; transform:rotateY(-90deg); } to{ opacity:1; transform:rotateY(0deg); } }
+  /* The single .card-inner transition performs the complete 180-degree flip. */
 
   /* ══ TRANSIENT REVEAL FX (all transform/opacity; one-shot) ══ */
   /* energy ring — expands from behind the card on charge */
@@ -1822,43 +1833,43 @@
   }
 
   /* ── the face-down card "frame" reacts; one bespoke animation per pattern ── */
-  #cardDrawScreen.fk-delayedUpgrade  #cardDrawHidden,
-  #cardDrawScreen.fk-frameCrack      #cardDrawHidden,
-  #cardDrawScreen.fk-particleReverse #cardDrawHidden,
-  #cardDrawScreen.fk-eclipseReveal   #cardDrawHidden {
+  #cardDrawScreen.fk-delayedUpgrade  #cardDrawHiddenImg,
+  #cardDrawScreen.fk-frameCrack      #cardDrawHiddenImg,
+  #cardDrawScreen.fk-particleReverse #cardDrawHiddenImg,
+  #cardDrawScreen.fk-eclipseReveal   #cardDrawHiddenImg {
     animation:surpriseShake var(--trans-dur,460ms) cubic-bezier(.36,.07,.19,.97) both;
   }
-  #cardDrawScreen.fk-colorCorruption #cardDrawHidden,
-  #cardDrawScreen.fk-wrongColor      #cardDrawHidden {
+  #cardDrawScreen.fk-colorCorruption #cardDrawHiddenImg,
+  #cardDrawScreen.fk-wrongColor      #cardDrawHiddenImg {
     animation:fkFlicker var(--trans-dur,460ms) steps(3,end) both;
   }
-  #cardDrawScreen.fk-doubleUpgrade   #cardDrawHidden {
+  #cardDrawScreen.fk-doubleUpgrade   #cardDrawHiddenImg {
     animation:surpriseGlitch calc(var(--trans-dur,760ms) / 2) cubic-bezier(.36,.07,.19,.97) both;
   }
-  #cardDrawScreen.fk-shadowReveal    #cardDrawHidden,
-  #cardDrawScreen.fk-shadowSilhouette #cardDrawHidden {
+  #cardDrawScreen.fk-shadowReveal    #cardDrawHiddenImg,
+  #cardDrawScreen.fk-shadowSilhouette #cardDrawHiddenImg {
     animation:fkShadowDark var(--trans-dur,560ms) ease-in-out both;
   }
-  #cardDrawScreen.fk-falseRarity #cardDrawHidden,
-  #cardDrawScreen.fk-brokenSeal #cardDrawHidden {
+  #cardDrawScreen.fk-falseRarity #cardDrawHiddenImg,
+  #cardDrawScreen.fk-brokenSeal #cardDrawHiddenImg {
     animation:surpriseShake var(--trans-dur,520ms) cubic-bezier(.36,.07,.19,.97) both;
   }
-  #cardDrawScreen.fk-glitchReveal #cardDrawHidden {
+  #cardDrawScreen.fk-glitchReveal #cardDrawHiddenImg {
     animation:fkFlicker var(--trans-dur,460ms) steps(3,end) both;
   }
-  #cardDrawScreen.fk-scannerError #cardDrawHidden {
+  #cardDrawScreen.fk-scannerError #cardDrawHiddenImg {
     animation:fkScannerScan var(--trans-dur,520ms) steps(2,end) both;
   }
-  #cardDrawScreen.fk-doubleReveal #cardDrawHidden {
+  #cardDrawScreen.fk-doubleReveal #cardDrawHiddenImg {
     animation:surpriseGlitch calc(var(--trans-dur,760ms) / 2) cubic-bezier(.36,.07,.19,.97) both;
   }
-  #cardDrawScreen.fk-heartbeatPause  #cardDrawHidden {
+  #cardDrawScreen.fk-heartbeatPause  #cardDrawHiddenImg {
     animation:surpriseHeartbeat 640ms ease-out both;
   }
-  #cardDrawScreen.fk-blackoutReveal  #cardDrawHidden {
+  #cardDrawScreen.fk-blackoutReveal  #cardDrawHiddenImg {
     animation:fkImpact var(--trans-dur,720ms) ease-out both;
   }
-  #cardDrawScreen.fk-jackpot         #cardDrawHidden {
+  #cardDrawScreen.fk-jackpot         #cardDrawHiddenImg {
     animation:fkColorCycle 380ms linear 2, surpriseShake 760ms cubic-bezier(.36,.07,.19,.97) both;
   }
   /* frame-crack flash (golden-white seams) — crack patterns + jackpot */
@@ -1940,7 +1951,7 @@
      fakeout state sequence itself still runs. */
   @media (prefers-reduced-motion: reduce) {
     .reveal-surprise-veil { opacity:0 !important; transition:none !important; }
-    #cardDrawScreen[class*="fk-"] #cardDrawHidden { animation:none !important; }
+    #cardDrawScreen[class*="fk-"] #cardDrawHiddenImg { animation:none !important; }
     #cardDrawScreen[class*="fk-"] #cardDrawHidden::after { display:none !important; }
   }
 
@@ -2227,8 +2238,7 @@
     /* Reduced-motion preference settles both card layers immediately; never
      replace the physical flip with an opacity fade. */
   @media (prefers-reduced-motion: reduce) {
-    #cardDrawHidden.flip-out { animation:none !important; }
-    #cardDrawRevealedImg.flip-in { animation:none !important; transform:none !important; }
+    #cardDrawInner { transition:none !important; }
   }
 
   .res-btn {
