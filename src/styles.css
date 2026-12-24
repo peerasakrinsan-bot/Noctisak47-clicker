@@ -8048,3 +8048,15 @@ body.low-vfx .card-inspection-vfx,body.flash-off .card-inspection-vfx{animation:
 @media (prefers-reduced-motion: reduce) {
   .three-card-canvas { display:none !important; }
 }
+
+/* Compact manual PWA update controls in pause/settings. */
+.pause-update-panel { margin: 10px 0 12px; padding: 9px 10px; border: 1px solid rgba(120,145,180,.24); background: rgba(8,14,25,.72); }
+.pause-update-meta { display:flex; justify-content:space-between; gap:8px; align-items:center; margin-bottom:7px; font:10px 'Oswald',sans-serif; letter-spacing:1px; color:#9ba8bc; }
+#appUpdateStatus { text-align:right; color:#9ba8bc; }
+#appUpdateStatus[data-state="available"] { color:#45d9ff; }
+#appUpdateStatus[data-state="error"] { color:#ff7777; }
+.pause-update-actions { display:flex; gap:7px; }
+.pause-update-actions button { flex:1; min-height:34px; padding:6px 8px; border:1px solid rgba(90,180,220,.4); background:rgba(15,35,55,.8); color:#dceeff; font:11px 'Oswald',sans-serif; letter-spacing:1px; }
+.pause-update-actions button[hidden] { display:none; }
+.pause-update-actions button:disabled { opacity:.55; }
+@media (prefers-reduced-motion: reduce) { .pause-update-actions button { transition:none; } }
