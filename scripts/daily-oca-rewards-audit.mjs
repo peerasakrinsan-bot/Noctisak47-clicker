@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 
 const game = fs.readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
 const expected = [
-  ['standard', 3], ['standard', 5], ['premium', 2],
-  ['standard', 7], ['premium', 3], ['elite', 1], ['elite', 2],
+  ['standard', 3], ['standard', 5], ['premium', 3],
+  ['standard', 7], ['premium', 5], ['elite', 2], ['elite', 3],
 ];
 const match = game.match(/const DQ_REWARDS = \[([\s\S]*?)\];/);
 assert.ok(match, 'daily OCA reward table exists');
