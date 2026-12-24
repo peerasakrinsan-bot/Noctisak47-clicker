@@ -6495,6 +6495,7 @@ function _resetCardDrawScreen() {
 
   const img = $('cardDrawRevealedImg');
   img.style.display = 'none';
+  img.style.opacity = '';
   img.className = '';
   img.src = '';
 
