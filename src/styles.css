@@ -8060,3 +8060,20 @@ body.low-vfx .card-inspection-vfx,body.flash-off .card-inspection-vfx{animation:
 .pause-update-actions button[hidden] { display:none; }
 .pause-update-actions button:disabled { opacity:.55; }
 @media (prefers-reduced-motion: reduce) { .pause-update-actions button { transition:none; } }
+
+
+/* 3D card inspection: keep the complete rotated card inside a generous, scrollable detail area. */
+#cardDetailFrame {
+  min-height: clamp(360px, 56vh, 520px);
+  overflow: visible !important;
+}
+#cardDetailFrame.three-card-active {
+  isolation: isolate;
+  overflow: visible !important;
+}
+.three-card-canvas {
+  max-width: none !important;
+  max-height: none !important;
+  overflow: visible;
+  contain: none;
+}
