@@ -14,7 +14,7 @@ assert.match(html, /id="appUpdateStatus"/);
 assert.doesNotMatch(html, /PWA: Service Worker[\s\S]*reg\.waiting\.postMessage/, 'legacy eager activation block must be removed');
 assert.match(main, /import '\.\/pwaUpdates\.js'/);
 assert.match(update, /registration\.update\(\)/);
-assert.match(update, /navigator\.serviceWorker\.controllerchange/);
+assert.match(update, /navigator\.serviceWorker\.addEventListener\('controllerchange'/, 'controller changes must be handled through addEventListener');
 assert.match(update, /worker\.postMessage\(\{ type: 'SKIP_WAITING' \}\)/);
 assert.match(update, /CHECK_INTERVAL_MS/);
 assert.match(update, /UPDATE CHECK FAILED/);
