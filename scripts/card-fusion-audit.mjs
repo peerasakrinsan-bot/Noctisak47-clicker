@@ -66,7 +66,7 @@ const treasureCard = { id:'treasure', apply(s) { s.cs_ocaDropBonus = .20; } };
 const treasureState = {};
 applyOwnedCardStarPassives(treasureState, [treasureCard], ['treasure'], { treasure:5 });
 assert.ok(Math.abs(treasureState.cs_ocaDropBonus - .01) < 1e-12, '5-star treasure card contributes a permanent OCA chance bonus');
-assert.equal(getCardStarPassivePreview(treasureCard, 5).cs_ocaDropBonus, .01, 'OCA passive is previewable in Awakening');
+assert.ok(Math.abs(getCardStarPassivePreview(treasureCard, 5).cs_ocaDropBonus - .01) < 1e-12, 'OCA passive is previewable in Awakening');
 
 assert.deepEqual(Object.keys(CARD_STAR_PASSIVE_OVERRIDES).sort(), ['al','dp','ew','hg','jk','orb','sw','tg','vr','zo']);
 for (const [id, stats] of Object.entries(CARD_STAR_PASSIVE_OVERRIDES)) {

@@ -89,8 +89,8 @@ const HEROES = [
   {
     id: 'noctisak47',
     name: 'NOCTISAK47',
-    img: 'boxer.png',
-    icon: 'boxer_icon.webp',
+    img: 'assets/characters/boxer.png',
+    icon: 'assets/characters/boxer_icon.webp',
     role: 'SHADOW STRIKER',         // style label (ไม่ใช่ชื่อคลาส)
     passive: 'overdrive_shot',
     blurb: 'สายปืนสมดุล–แม่นยำ–คริต • ทุก 5 หมัดที่เข้า ยิง Overdrive Shot ที่ไม่พลาด',
@@ -99,8 +99,8 @@ const HEROES = [
   {
     id: 'toei',
     name: 'TOEI',
-    img: 'toei_boxer.png',
-    icon: 'toei_boxer_icon.webp',
+    img: 'assets/characters/toei_boxer.png',
+    icon: 'assets/characters/toei_boxer_icon.webp',
     role: 'HOLY GUARD',             // style label
     passive: 'power_punch',
     blurb: 'สายหนัก–อึด–เจาะเกราะ • ทุก 4 หมัดที่เข้า หมัดถัดไปกลายเป็น Power Punch',
@@ -109,8 +109,8 @@ const HEROES = [
   {
     id: 'apologize',
     name: 'APOLOGIZE',
-    img: 'apologize.png',
-    icon: 'apologize_icon.webp',
+    img: 'assets/characters/apologize.png',
+    icon: 'assets/characters/apologize_icon.webp',
     role: 'IRON FIST',              // style label
     passive: 'apology_counter',
     blurb: 'สายลื่นไหล–หลบ–สวนกลับ • หลบสำเร็จแล้วสวน Apology Counter ที่ไม่พลาด',
@@ -202,26 +202,26 @@ const MYTHIC_EVENT_ENEMIES = [
 // future stage boss pool พร้อมต่อยอด — กำลังรวมใกล้เคียงกันแต่สไตล์/มินเนียนต่าง
 const BOSSES = {
   suang: {
-    id: 'suang', name: 'SUANG', img: 'suang.png', icon: 'suang_icon.webp',
+    id: 'suang', name: 'SUANG', img: 'assets/characters/suang.png', icon: 'assets/characters/suang_icon.webp',
     blurb: 'เจ้าแห่งสังเวียน Stage 1 — มาพร้อมลูกสมุน 2 ตัว',
     base: { hp: 420, atk: 16, def: 6 },
     minions: ['hungerfly', 'snore'],
   },
   // ── FUTURE BOSS HOOKS (ยังไม่เปิดใน MVP) ──
   xuang: {
-    id: 'xuang', name: 'XUANG', img: 'xuang.png', icon: 'xuang_icon.webp',
+    id: 'xuang', name: 'XUANG', img: 'assets/characters/xuang.png', icon: 'assets/characters/xuang_icon.webp',
     blurb: 'สายเลือดเดือด — ดาเมจสูง',
     base: { hp: 360, atk: 20, def: 5 },
     minions: ['hungerfly', 'hungerfly'],
   },
   morgan: {
-    id: 'morgan', name: 'ARTHUR MORGAN', img: 'morgan.png', icon: 'morgan_icon.webp',
+    id: 'morgan', name: 'ARTHUR MORGAN', img: 'assets/characters/morgan.png', icon: 'assets/characters/morgan_icon.webp',
     blurb: 'มือปืนเก๋าเกม — สมดุลรอบด้าน',
     base: { hp: 440, atk: 15, def: 7 },
     minions: ['snore', 'snore'],
   },
   rukawa: {
-    id: 'rukawa', name: 'RUKAWA', img: 'rukawa.png', icon: 'rukawa_icon.webp',
+    id: 'rukawa', name: 'RUKAWA', img: 'assets/characters/rukawa.png', icon: 'assets/characters/rukawa_icon.webp',
     blurb: 'จอมเทคนิค — สมุนอึด',
     base: { hp: 400, atk: 14, def: 8 },
     minions: ['zoombie', 'zoombie'],
