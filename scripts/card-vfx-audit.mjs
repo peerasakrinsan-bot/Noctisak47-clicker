@@ -104,7 +104,7 @@ for (const c of emCards) {
   if (!mapped.has(c.id)) { bad(`Elite/Mythic card "${c.id}" (${c.rarity}) has NO VFX_MAP entry`); missing++; }
 }
 if (!missing) ok(`all ${emCards.length} Elite/Mythic cards have a VFX_MAP entry`);
-const activationMissing = emCards.filter((c) => !/activate:\s*\[/.test((block.match(new RegExp('\\b'+c.id+':\\s*\\{[\\s\\S]*?\\n\\s{2}\\w+:\\s*\\{')) || [''])[0]));
+const activationMissing = emCards.filter((c) => !VFX_MAP[c.id] || !VFX_MAP[c.id].on || !VFX_MAP[c.id].on.activate);
 if (activationMissing.length) bad('cards missing activation VFX: ' + activationMissing.map(c=>c.id).join(', '));
 else ok('all Elite/Mythic cards define a dedicated activation VFX');
 
