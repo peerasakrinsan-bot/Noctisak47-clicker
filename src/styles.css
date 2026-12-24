@@ -2305,6 +2305,18 @@
     text-shadow:0 0 24px rgba(255,255,255,0.25); line-height:1;
   }
   #timerDisplay.urgent { color:var(--red); animation:flash 0.4s infinite alternate; text-shadow:0 0 20px rgba(255,34,51,0.7); }
+  /* Compact final-seconds callout, shown only while the authoritative timer is 10..1. */
+  #finalCountdown {
+    display:none; width:max-content; margin:5px auto 0; padding:2px 10px;
+    border:1px solid rgba(255,34,51,.72); border-radius:4px;
+    background:rgba(70,0,8,.82); color:#fff; font-size:14px; font-weight:700;
+    line-height:1.15; letter-spacing:2px; text-shadow:0 0 10px rgba(255,34,51,.8);
+    box-shadow:0 0 12px rgba(255,34,51,.28);
+  }
+  #finalCountdown.show { display:block; animation:final-countdown-pop .22s ease-out; }
+  #finalCountdown.critical { color:#fff; background:rgba(150,0,12,.94); border-color:#ff6670; box-shadow:0 0 18px rgba(255,34,51,.65); }
+  @keyframes final-countdown-pop { from { transform:scale(1.22); opacity:.55; } to { transform:scale(1); opacity:1; } }
+  @media (prefers-reduced-motion:reduce) { #finalCountdown.show { animation:none; } }
   .ui-right { display:flex; align-items:center; justify-content:flex-end; gap:8px; }
   #scoreDisplay { font-size:10px; color:#666; letter-spacing:1px; text-align:right; }
   #scoreDisplay span { color:var(--gold); font-size:18px; display:block; line-height:1; margin-top:2px; }
