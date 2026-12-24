@@ -11876,11 +11876,11 @@ $('saveModal').addEventListener('click', e => { if(e.target === $('saveModal')) 
 const DQ_REWARDS = [
   { type:'standard', amount:3 },
   { type:'standard', amount:5 },
-  { type:'premium',  amount:2 },
-  { type:'standard', amount:7 },
   { type:'premium',  amount:3 },
-  { type:'elite',    amount:1 },
+  { type:'standard', amount:7 },
+  { type:'premium',  amount:5 },
   { type:'elite',    amount:2 },
+  { type:'elite',    amount:3 },
 ];
 const DQ_DOT_COLORS = DQ_REWARDS.map(r => ({ standard:'#aaaaaa', premium:'#0088ff', elite:'#ffcc00' }[r.type]));
 const DQ_COLORS = DQ_DOT_COLORS;
