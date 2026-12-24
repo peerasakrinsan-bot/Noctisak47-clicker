@@ -10283,8 +10283,16 @@ function _getRing(){
   const r=_rPool.pop()||document.createElement('div');
   r.className='impact'; return r;
 }
-function _retParticle(p){ p.style.animation='none'; _pPool.push(p); }
-function _retRing(r){ r.style.animation='none'; _rPool.push(r); }
+// Keep reusable DOM pools bounded so long sessions cannot retain an ever-growing
+// number of detached effect nodes. Active effects are still removed by their callers.
+function _retParticle(p){
+  p.style.animation='none';
+  if(_pPool.length < 64) _pPool.push(p);
+}
+function _retRing(r){
+  r.style.animation='none';
+  if(_rPool.length < 12) _rPool.push(r);
+}
 function _getBreakImpact(heavy){
   const el=_biPool.pop()||document.createElement('div');
   el.className='break-impact'+(heavy?' heavy':'');
@@ -10309,7 +10317,9 @@ function spawnFX(x,y,isGun,isBomb,skipRing,weight){
     const dist=20+Math.random()*20;
     const sz=3+Math.random()*1.2;                    // tiny dust — same for normal & crit
     const life=0.15+Math.random()*0.05;              // fades fast (calm screen)
-    p.style.cssText=`left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;background:#ff3344;--dx:${Math.cos(ang)*dist}px;--dy:${Math.sin(ang)*dist}px;animation:particle ${life}s forwards;`;
+    // One pooled node only: layered radial gradients create a crisp hot core
+    // and soft edge without adding DOM, blur filters, or extra particle objects.
+    p.style.cssText=`left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;background:radial-gradient(circle at 38% 38%,#fff2f4 0 12%,#ff7a88 28%,#ff3344 58%,rgba(255,51,68,0) 76%);--dx:${Math.cos(ang)*dist}px;--dy:${Math.sin(ang)*dist}px;animation:particle ${life}s cubic-bezier(.16,.72,.28,1) forwards;`;
     fx.appendChild(p);
     setTimeout(()=>{ p.remove(); _retParticle(p); },300);
     return;
@@ -10340,15 +10350,17 @@ function spawnFX(x,y,isGun,isBomb,skipRing,weight){
 }
 
 function spawnBreakFX(x,y,heavy){
+  // BREAK remains deliberately capped at 1–2 pooled nodes; the stronger read
+  // comes from a brighter core and a longer outward travel, not particle volume.
   const count=heavy?2:1;
   const color=getGodColor();
   const frag=document.createDocumentFragment();
   for(let i=0;i<count;i++){
     const p=_getParticle();
     const angle=(i/count)*Math.PI*2;
-    p.style.cssText=`left:${x}px;top:${y}px;width:3px;height:3px;background:${color};--dx:${Math.cos(angle)*(20+Math.random()*28)}px;--dy:${Math.sin(angle)*(20+Math.random()*28)}px;animation:particle ${0.18+Math.random()*0.07}s forwards;`;
+    p.style.cssText=`left:${x}px;top:${y}px;width:4px;height:4px;background:radial-gradient(circle,#fff 0 14%,${color} 38%,transparent 76%);--dx:${Math.cos(angle)*(26+Math.random()*24)}px;--dy:${Math.sin(angle)*(26+Math.random()*24)}px;animation:particle ${0.22+Math.random()*0.06}s cubic-bezier(.12,.72,.24,1) forwards;`;
     frag.appendChild(p);
-    setTimeout(()=>{ p.remove(); _retParticle(p); },260);
+    setTimeout(()=>{ p.remove(); _retParticle(p); },300);
   }
   fx.appendChild(frag);
 }
