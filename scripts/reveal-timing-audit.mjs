@@ -39,6 +39,7 @@ for (const tier of tiers) {
 }
 const normal = src.slice(src.indexOf('function revealCard'), src.indexOf('function collectCard'));
 ok((normal.match(/hiddenEl\.classList\.add\('flip-out'\)/g) || []).length === 1, 'exactly one flip-out is scheduled in normal reveal');
-ok(/after\(flipHalf,\s*\(\)\s*=>\s*whenReady/.test(normal), 'face swap occurs once at the flip midpoint');
+ok(/whenReady\(async\s*\(\)\s*=>\s*\{[\s\S]*?await img\.decode\(\)[\s\S]*?img\.classList\.add\('flip-in'\);[\s\S]*?hiddenEl\.classList\.add\('flip-out'\);[\s\S]*?after\(flipHalf/.test(normal), 'decoded face fades in concurrently with the back flip');
+ok(/hiddenEl\.style\.display\s*=\s*'none'/.test(normal), 'back is removed only after the overlapping flip completes');
 console.log('\n' + (fails ? '❌' : '✅') + ' card reveal timing audit: ' + fails + ' failure(s)');
 process.exit(fails ? 1 : 0);

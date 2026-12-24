@@ -6495,6 +6495,7 @@ function _resetCardDrawScreen() {
 
   const img = $('cardDrawRevealedImg');
   img.style.display = 'none';
+  img.style.opacity = '';
   img.className = '';
   img.src = '';
 
@@ -6732,16 +6733,25 @@ function _runSurpriseReveal(result, plan, screen) {
     screen.classList.add('is-flipping');
     _revealState = 'flipping';
     _revealMark('RevealFlip', 'flipHalf=' + T.flipHalf + 'ms');
-    hiddenEl.classList.add('flip-out');
-    after(T.flipHalf, () => whenReady(() => {
-      hiddenEl.style.display = 'none';
+    // Decode and stage the actual face BEFORE the flip starts. Fade it in
+    // concurrently with the back rotating away so the two layers always overlap.
+    whenReady(async () => {
       const img = $('cardDrawRevealedImg');
-      fireFlash();
       _populateRevealedCard(result, trueTier);
+      img.style.opacity = '0';
       img.style.display = 'block';
-      img.classList.remove('flip-in'); void img.offsetWidth; img.classList.add('flip-in');
+      try { if(img.decode && img.getAttribute('src')) await img.decode(); } catch(e) {}
+      if(_revealState !== 'flipping') return; // skip/finalize may have won while decode was pending
+      img.style.opacity = '';
+      img.classList.remove('flip-in');
+      void img.offsetWidth;
+      img.classList.add('flip-in');
+      hiddenEl.classList.remove('charging');
+      hiddenEl.classList.add('flip-out');
+      fireFlash();
 
       after(T.flipHalf, () => {
+        hiddenEl.style.display = 'none';
         screen.classList.remove('is-flipping');
         screen.classList.add('is-burst');
         _revealState = 'burst';
@@ -6764,7 +6774,7 @@ function _runSurpriseReveal(result, plan, screen) {
           _revealMark('Settled');
         });
       });
-    }));
+    });
   }
 }
 
@@ -6810,9 +6820,8 @@ function revealCard(e) {
 
   $('cardDrawHint').classList.add('hidden');
 
-  // Preload AND decode the revealed art before the midpoint swap. onload alone
-  // only confirms the resource arrived; it does not guarantee a decoded frame
-  // is ready to paint, which can expose a one-frame gap after hiding the card back.
+  // Preload/decode the revealed art before starting either flip layer. The face
+  // is staged and decoded before the back rotates, preventing a blank midpoint.
   let _imgReady = !(result && result.card && result.card.img);
   if(!_imgReady) {
     const pre = new Image();
@@ -6879,24 +6888,24 @@ function revealCard(e) {
     screen.classList.add('is-flipping');
     _revealState = 'flipping';
     _revealMark('RevealFlip', 'flipHalf=' + flipHalf + 'ms');
-    hiddenEl.classList.remove('charging');
-    hiddenEl.classList.add('flip-out');
-
-    // ── SWAP at the flip midpoint (wait for the image if needed) ──
-    after(flipHalf, () => whenReady(() => {
+    // Stage and decode the real face while the back is still fully visible.
+    // Start both animations together: the face fades in as the back rotates out.
+    whenReady(async () => {
       const img = $('cardDrawRevealedImg');
-
-      // Prepare the decoded face first, then swap both layers in the same task.
-      // The browser cannot paint an empty stage between hiding the back and
-      // showing the face, even on slower mobile GPUs.
       $('cardDrawFlash').classList.remove('fire');
       _populateRevealedCard(result, tier);
+      img.style.opacity = '0';
       img.style.display = 'block';
-      img.classList.remove('flip-in'); void img.offsetWidth; img.classList.add('flip-in');
-      hiddenEl.style.display = 'none';
+      try { if(img.decode && img.getAttribute('src')) await img.decode(); } catch(e) {}
+      img.style.opacity = '';
+      img.classList.remove('flip-in');
+      void img.offsetWidth;
+      img.classList.add('flip-in');
+      hiddenEl.classList.add('flip-out');
 
-      // ── STATE: BURST (card face is up; fire the rarity impact) ──
+      // ── STATE: BURST (face is fully visible; back is now removed) ──
       after(flipHalf, () => {
+        hiddenEl.style.display = 'none';
         screen.classList.remove('is-flipping');
         screen.classList.add('is-burst');
         _revealState = 'burst';
@@ -6929,7 +6938,7 @@ function revealCard(e) {
           _revealMark('Settled');
         });
       });
-    }));
+    });
     }); // close HINTING → FLIPPING (after hintMs)
   });   // close CHARGING → HINTING (after chargeMs)
 }
