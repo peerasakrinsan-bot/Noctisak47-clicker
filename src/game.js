@@ -12233,7 +12233,8 @@ function renderWeeklyPanel() {
       const pct  = $('wqPct' + t.n);
       const ratio = Math.min(1, (t.goal1 || 0) / t.max1);
       if (bar)  bar.style.width  = (ratio * 100).toFixed(1) + '%';
-      if (prog) prog.textContent = (t.goal1 || 0).toLocaleString() + ' / ' + t.max1.toLocaleString();
+      // Keep the displayed count consistent with the capped progress bar.
+      if (prog) prog.textContent = Math.min(t.goal1 || 0, t.max1).toLocaleString() + ' / ' + t.max1.toLocaleString();
       if (prog) prog.className   = ratio >= 1 ? 'done' : '';
       if (pct)  pct.textContent  = Math.round(ratio * 100) + '%';
     }
@@ -12246,8 +12247,8 @@ function renderWeeklyPanel() {
       const prog3a = $('wqProg3a'); const prog3b = $('wqProg3b');
       if (bar3a)  bar3a.style.width  = (ra * 100).toFixed(1) + '%';
       if (bar3b)  bar3b.style.width  = (rb * 100).toFixed(1) + '%';
-      if (prog3a) { prog3a.textContent = (wq.breakSuccess || 0) + ' / 40'; prog3a.className = ra >= 1 ? 'done' : ''; }
-      if (prog3b) { prog3b.textContent = (wq.ak47Complete || 0) + ' / 60'; prog3b.className = rb >= 1 ? 'done' : ''; }
+      if (prog3a) { prog3a.textContent = Math.min(wq.breakSuccess || 0, 40) + ' / 40'; prog3a.className = ra >= 1 ? 'done' : ''; }
+      if (prog3b) { prog3b.textContent = Math.min(wq.ak47Complete || 0, 60) + ' / 60'; prog3b.className = rb >= 1 ? 'done' : ''; }
     }
 
     // claim button
@@ -12293,9 +12294,11 @@ function renderDailyPanel() {
     const cell = document.createElement('div');
     cell.className = 'rm-day-cell' + (claimed ? ' day-claimed' : isNext ? ' day-next' : '');
     cell.style.setProperty('--color', color);
+    cell.setAttribute('aria-label', 'Day ' + (i + 1) + ': ' + (claimed ? 'claimed' : isNext ? 'next reward' : 'locked') + ', ' + tierName);
+    cell.title = 'Day ' + (i + 1) + (claimed ? ' — Claimed' : isNext ? ' — Next reward' : ' — Locked');
     cell.innerHTML =
       '<div class="rm-day-num">' + (i + 1) + '</div>' +
-      '<div class="rm-day-dot"></div>' +
+      '<div class="rm-day-dot">' + (claimed ? '✓' : '') + '</div>' +
       '<div class="rm-day-tier">' + tierName + '</div>';
     grid.appendChild(cell);
   }
@@ -12306,8 +12309,8 @@ function renderDailyPanel() {
       const todayKey = getDailyTodayKey();
       const claimed  = dq.lastClaimDate === todayKey;
       info.textContent = claimed
-        ? 'Today\'s reward claimed — Day ' + dq.streak + ' / 7'
-        : 'Day ' + ((dq.streak || 0) + 1) + ' reward available — play a run!';
+        ? 'Today\'s reward claimed — Day ' + dq.streak + ' / 7 · Resets 06:00'
+        : 'Day ' + ((dq.streak || 0) + 1) + ' reward available — play a run! · Resets 06:00';
     }
   }
 }
