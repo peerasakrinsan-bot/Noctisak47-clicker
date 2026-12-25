@@ -215,7 +215,7 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
 
 export function pauseThreeCard(host) {
   const state = host && instances.get(host);
-  if (!state) return;
+  if (!state) { if (host) generations.set(host, (generations.get(host) || 0) + 1); return; }
   state.paused = true;
   cancelAnimationFrame(state.raf);
   state.raf = 0;
