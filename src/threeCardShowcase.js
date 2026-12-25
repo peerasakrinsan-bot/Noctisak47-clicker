@@ -128,15 +128,16 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   const geometry=new THREE.PlaneGeometry(cardWidth,cardHeight,1,1);
 
   if (host.id==='cardDetailFrame') {
-    host.style.width=INSPECTION_CARD_WIDTH;
-    host.style.maxWidth='320px';
-    host.style.minWidth='0';
-    host.style.aspectRatio=imageWidth+' / '+imageHeight;
-    host.style.height='auto';
-    host.style.maxHeight='none';
-    host.style.minHeight='0';
-    host.style.margin='0 auto';
-    host.style.flex='0 0 auto';
+    host.style.setProperty('width', INSPECTION_CARD_WIDTH, 'important');
+    host.style.setProperty('max-width', '320px', 'important');
+    host.style.setProperty('min-width', '0', 'important');
+    host.style.setProperty('aspect-ratio', imageWidth + ' / ' + imageHeight, 'important');
+    host.style.setProperty('height', 'auto', 'important');
+    host.style.setProperty('max-height', 'none', 'important');
+    host.style.setProperty('min-height', '0', 'important');
+    host.style.setProperty('margin', '0 auto', 'important');
+    host.style.setProperty('flex', '0 0 auto', 'important');
+    host.style.boxSizing = 'border-box';
     host.dataset.alphaBounds=contentBounds.scanned
       ? [contentBounds.x,contentBounds.y,contentBounds.width,contentBounds.height].join(',')
       : 'full-image';
@@ -166,16 +167,33 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
 
   const resize = () => {
     if (!host.isConnected) return;
-    const width = Math.max(1, host.getBoundingClientRect().width);
-    const height = Math.max(1, host.getBoundingClientRect().height);
+    const parentWidth = host.parentElement?.getBoundingClientRect().width || host.getBoundingClientRect().width;
+    if (host.id === 'cardDetailFrame' && parentWidth > 0) {
+      const targetWidth = Math.min(parentWidth * 0.43, 320);
+      // Set an explicit height as well as aspect-ratio: older grid/flex rules
+      // otherwise leave this absolute-canvas host at the former tall-stage size.
+      host.style.setProperty('width', targetWidth + 'px', 'important');
+      host.style.setProperty('height', (targetWidth * cardHeight / cardWidth) + 'px', 'important');
+    }
+    const rect = host.getBoundingClientRect();
+    const width = Math.max(1, rect.width);
+    const height = Math.max(1, rect.height);
     const aspect = width / height;
     renderer.setSize(width, height, false);
     camera.aspect = aspect;
 
-    // Fit the card half-diagonal so every corner stays visible when tilted/flipped.
+    // Fit the card's projected bounds at the maximum interactive tilt.
+    // This preserves a large card without using its diagonal on both axes.
     const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const halfDiagonal = Math.hypot(cardWidth * 0.5, cardHeight * 0.5);
-    camera.position.z = Math.max(halfDiagonal / half, halfDiagonal / (half * camera.aspect)) * CARD_FIT_MARGIN;
+    const maxTiltX = 0.22;
+    const maxTiltY = 0.30;
+    const fitHalfHeight = Math.abs(Math.cos(maxTiltX)) * cardHeight * 0.5 +
+      Math.abs(Math.sin(maxTiltX)) * cardWidth * 0.5;
+    const fitHalfWidth = Math.abs(Math.cos(maxTiltY)) * cardWidth * 0.5 +
+      Math.abs(Math.sin(maxTiltY)) * cardHeight * 0.5;
+    const verticalDistance = fitHalfHeight / half;
+    const horizontalDistance = fitHalfWidth / (half * camera.aspect);
+    camera.position.z = Math.max(verticalDistance, horizontalDistance) * CARD_FIT_MARGIN;
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
   };
