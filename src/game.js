@@ -9,7 +9,7 @@ import { getOcaInventoryBatchRemaining, hasOcaInventoryBatchNext } from './ocaIn
 // ── shorthand $ — ต้องอยู่ก่อนทุกอย่างที่ใช้ $ ──
 const $ = id => document.getElementById(id);
 import { playCardDetailVfx, clearCardDetailVfx, playCardRevealVfx, clearCardRevealVfx } from './cardInspectionVfx.js';
-import { mountThreeCard, disposeThreeCard } from './threeCardShowcase.js';
+import { mountThreeCard, disposeThreeCard, pauseThreeCard, resumeThreeCard } from './threeCardShowcase.js';
 
 // ── ป้องกัน pinch-zoom / double-tap zoom ทั้งหมด ──
 document.addEventListener('gesturestart',  e => e.preventDefault(), {passive:false});
@@ -7426,6 +7426,71 @@ function _cdTriggerBurst() {
   _cdTriggerBurst._t = setTimeout(() => content && content.classList.remove('triggered'), 950);
 }
 
+
+let _cardFullscreenActive = false;
+let _cardFullscreenPointer = null;
+let _cardFullscreenMoved = false;
+let _cardFullscreenStart = null;
+let _cardFullscreenCardId = null;
+
+async function openCardFullscreen3D() {
+  const card = CARD_POOL.find(item => item.id === _cdActiveCardId);
+  const overlay = document.getElementById('cardFullscreen3D');
+  const host = document.getElementById('cardFullscreen3DHost');
+  if (!card || !overlay || !host) return;
+  _cardFullscreenCardId = card.id;
+  _cardFullscreenActive = true;
+  overlay.classList.add('is-open');
+  overlay.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('card-fullscreen-open');
+  const ok = await mountThreeCard(host, { src: card.img, rarity: card.rarity, interactive: true });
+  if (!ok && _cardFullscreenActive) {
+    overlay.classList.add('is-fallback');
+    const fallback = document.getElementById('cardFullscreenFallback');
+    if (fallback) fallback.src = card.img || '';
+  }
+}
+
+function closeCardFullscreen3D() {
+  const overlay = document.getElementById('cardFullscreen3D');
+  if (!overlay) return;
+  _cardFullscreenActive = false;
+  _cardFullscreenMoved = false;
+  _cardFullscreenStart = null;
+  overlay.classList.remove('is-open', 'is-fallback');
+  overlay.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('card-fullscreen-open');
+  pauseThreeCard(document.getElementById('cardFullscreen3DHost'));
+}
+
+function bindCardFullscreenControls() {
+  const overlay = document.getElementById('cardFullscreen3D');
+  const host = document.getElementById('cardFullscreen3DHost');
+  const close = document.getElementById('cardFullscreenClose');
+  if (!overlay || !host || overlay.dataset.bound === '1') return;
+  overlay.dataset.bound = '1';
+  close?.addEventListener('click', event => { event.stopPropagation(); closeCardFullscreen3D(); });
+  overlay.addEventListener('pointerdown', event => {
+    if (!_cardFullscreenActive || event.target === close) return;
+    _cardFullscreenPointer = event.pointerId;
+    _cardFullscreenStart = { x:event.clientX, y:event.clientY };
+    _cardFullscreenMoved = false;
+  });
+  overlay.addEventListener('pointermove', event => {
+    if (_cardFullscreenPointer !== event.pointerId || !_cardFullscreenStart) return;
+    if (Math.hypot(event.clientX - _cardFullscreenStart.x, event.clientY - _cardFullscreenStart.y) > 8) _cardFullscreenMoved = true;
+  });
+  const finish = event => {
+    if (_cardFullscreenPointer !== event.pointerId) return;
+    const shouldClose = !_cardFullscreenMoved;
+    _cardFullscreenPointer = null;
+    _cardFullscreenStart = null;
+    if (shouldClose && _cardFullscreenActive && event.target !== close) closeCardFullscreen3D();
+  };
+  overlay.addEventListener('pointerup', finish);
+  overlay.addEventListener('pointercancel', () => { _cardFullscreenPointer = null; _cardFullscreenStart = null; });
+}
+
 function openCardModal(card) {
   // Defense-in-depth: never reveal a card the player has not unlocked, no matter
   // which path calls this. Locked cards stay secret.
@@ -7435,6 +7500,7 @@ function openCardModal(card) {
   const img = $('cardModalImg');
   img.src = card.img||'';
   img.className = 'aura-'+card.rarity;
+  img.onclick = openCardFullscreen3D;
   $('cardModalName').textContent = card.name;
   const tierEl = $('cardModalTier');
   tierEl.textContent = card.rarity.toUpperCase();
@@ -7497,27 +7563,18 @@ function openCardModal(card) {
     content.dataset.cdTheme = '';
     content.style.removeProperty('--cd-theme');
   }
-  _cdBuildParticles(card.rarity, themeColor);
-  if (card.rarity === 'elite' || card.rarity === 'mythic') playCardDetailVfx(card.id,card.rarity,document.getElementById('cardDetailVfxHost'));
-
-  // Lay out the modal before starting Three.js. The 3D host stays hidden until
-  // its texture dimensions and the single camera-fit calculation are ready.
+  // Detail mode is intentionally 2D-only. No renderer, canvas, WebGL or 3D loop.
   const detailFrame = document.getElementById('cardDetailFrame');
-  if (detailFrame) {
-    disposeThreeCard(detailFrame);
-    detailFrame.classList.add('three-card-sizing-pending');
-  }
+  const fullscreenHost = document.getElementById('cardFullscreen3DHost');
+  if (fullscreenHost) disposeThreeCard(fullscreenHost);
+  if (detailFrame) detailFrame.classList.remove('three-card-sizing-pending', 'three-card-active');
+  const particleHost = document.getElementById('cardDetailParticles');
+  if (particleHost) particleHost.replaceChildren();
+  const vfxHost = document.getElementById('cardDetailVfxHost');
+  if (vfxHost) vfxHost.replaceChildren();
+
   renderCardFusionPanel(card);
   $('cardModal').style.display = 'flex';
-  if (detailFrame) {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (detailFrame.isConnected && $('cardModal').style.display === 'flex') {
-          mountThreeCard(detailFrame, { src: card.img || img.src, rarity: card.rarity, interactive: true });
-        }
-      });
-    });
-  }
 
   // Open choreography: modal fades in → hero card rises → aura/shimmer activate
   // → ability sections reveal → one selection burst. All GPU-only (transform/
@@ -7533,7 +7590,8 @@ function openCardModal(card) {
 
 function closeCardModal() {
   $('cardModal').style.display = 'none';
-  disposeThreeCard(document.getElementById('cardDetailFrame'));
+  closeCardFullscreen3D();
+  disposeThreeCard(document.getElementById('cardFullscreen3DHost'));
   // Pause + tear down modal VFX so nothing animates behind a hidden modal.
   const content = document.getElementById('cardModalContent');
   if (content) {
@@ -7542,9 +7600,11 @@ function closeCardModal() {
     clearTimeout(_cdTriggerBurst._t);
   }
   const host = document.getElementById('cardDetailParticles');
-  if (host) host.innerHTML = '';   // drop orb nodes — no idle DOM/animation
+  if (host) host.replaceChildren();
   _cdActiveCardId = null;
 }
+
+bindCardFullscreenControls();
 
 function startGame() {
   _currentRunId = _newRunId();
