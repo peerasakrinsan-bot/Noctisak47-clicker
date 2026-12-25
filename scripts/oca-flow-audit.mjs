@@ -22,7 +22,7 @@ const commit = game.match(/function _commitOcaInventoryDraw\(\)\s*\{([\s\S]*?)\n
 assert.match(commit, /if \(!result \|\| !result\.card\)/, 'missing card never consumes a ticket');
 assert.match(commit, /save\.ocaTickets\[type\]--/, 'ticket decrement happens in the tap-commit function');
 assert.match(commit, /_awardCardDuplicate\(committedResult\.card, committedResult\)/, 'duplicate rewards are granted during tap commit');
-assert.match(commit, /unlockCard\(result\.card\.id\)/, 'new cards are granted during tap commit');
+assert.match(commit, /unlockCard\(committedResult\.card\.id\)/, 'new cards are granted during tap commit');
 assert.match(commit, /doSave\(\)/, 'ticket and card reward are persisted after tap commit');
 
 const ticketFlow = game.match(/function useOcaTicket\(type\)\s*\{([\s\S]*?)\n\}/)?.[1] || '';
