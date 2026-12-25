@@ -912,6 +912,9 @@
   .cc-card.rarity-premium.unlocked   { border-color:#0088ff; box-shadow:0 0 6px rgba(0,136,255,0.4); }
   .cc-card.rarity-elite.unlocked     { border-color:#c8a400; box-shadow:0 0 9px rgba(255,204,0,0.45), inset 0 0 10px rgba(255,204,0,0.06); }
   .cc-card.rarity-mythic.unlocked    { border-color:#ff2233; box-shadow:0 0 10px rgba(255,34,51,0.5), inset 0 0 12px rgba(255,34,51,0.08); }
+  /* Collection grid uses the same neutral outer frame for every rarity.
+     Mythic identity remains in its dedicated aura / animated VFX layers. */
+  .cc-card.rarity-mythic.unlocked { border-color:#444; box-shadow:none; }
   .cc-card img { width:100%; height:100%; object-fit:cover; display:block; }
   .cc-card-locked {
     width:100%; height:100%; display:flex; align-items:center; justify-content:center;
