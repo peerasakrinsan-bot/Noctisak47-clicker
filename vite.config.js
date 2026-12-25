@@ -1,4 +1,9 @@
 import { defineConfig } from 'vite';
+import { execSync } from 'node:child_process';
+
+const APP_VERSION = process.env.VERCEL_GIT_COMMIT_SHA
+  || process.env.GITHUB_SHA
+  || (() => { try { return execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim(); } catch { return 'dev'; } })();
 
 // NOCTISAK47 ถูก deploy บน GitHub Pages ใต้ subpath
 // (https://peerasakrinsan-bot.github.io/Noctisak47-clicker/) และตัว PWA
@@ -12,10 +17,17 @@ export default defineConfig({
   // was built. Remove together with debugOverlay.js once cache/deploy is resolved.
   define: {
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+    __APP_VERSION__: JSON.stringify(APP_VERSION),
   },
   // ไฟล์ static ทั้งหมด (รูป/เสียง/cards/, manifest.json, sw.js) อยู่ใน public/
   // และถูกคัดลอกลง dist/ ตามชื่อเดิมเป๊ะ ๆ — runtime string paths ในเกมจึงใช้ได้เหมือนเดิม.
   publicDir: 'public',
+  plugins: [{
+    name: 'noctisak47-version-json',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version: APP_VERSION, commit: APP_VERSION }, null, 2) + '\\n' });
+    },
+  }],
   build: {
     outDir: 'dist',
     emptyOutDir: true,
