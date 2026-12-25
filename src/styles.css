@@ -8165,3 +8165,21 @@ body.low-vfx .card-inspection-vfx,body.flash-off .card-inspection-vfx{animation:
   max-height:none !important;
   overflow:visible !important;
 }
+
+
+/* 3D inspection should show only the floating card, never an empty stage outline. */
+#cardModalContent.card-detail-vfx #cardDetailFrame,
+#cardModalContent.card-detail-vfx #cardDetailFrame.three-card-active {
+  border:0 !important;
+  outline:0 !important;
+  box-shadow:none !important;
+  background:transparent !important;
+}
+#cardModalContent.card-detail-vfx #cardDetailFrame::before,
+#cardModalContent.card-detail-vfx #cardDetailFrame::after,
+#cardModalContent.card-detail-vfx #cardDetailFrame .card-detail-frame-glow {
+  display:none !important;
+  content:none !important;
+  opacity:0 !important;
+  box-shadow:none !important;
+}
