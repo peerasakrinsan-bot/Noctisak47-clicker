@@ -8883,3 +8883,83 @@ body.card-fullscreen-open { overflow:hidden; }
   #cardDrawOcaNextBtn { height: 42px !important; min-height: 42px !important; }
   #cardDrawCollectBtn { height: 38px !important; min-height: 38px !important; }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   GLOBAL UI LANGUAGE — SHARP / ANGULAR
+   Shared visual rule for all interface surfaces. Keep round geometry
+   only for gameplay indicators and intentionally circular symbols.
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --ui-radius: 0px;
+  --ui-border: 1px solid rgba(255,255,255,.18);
+}
+
+/* Interface surfaces, controls, cards and navigation use square corners. */
+#gameRoot :where(
+  button,
+  input,
+  select,
+  textarea,
+  [role="button"],
+  [class*="card"],
+  [class*="panel"],
+  [class*="modal"],
+  [class*="dialog"],
+  [class*="box"],
+  [class*="button"],
+  [class*="btn"],
+  [class*="tab"],
+  [class*="badge"],
+  [class*="slot"],
+  [class*="item"],
+  [class*="row"],
+  [class*="header"],
+  [class*="container"]
+) {
+  border-radius: var(--ui-radius) !important;
+}
+
+/* Preserve circles that communicate game state or represent circular icons. */
+#gameRoot :where(
+  .slr-lv,
+  .css-coin,
+  .css-star,
+  .css-trophy,
+  .dq-dot,
+  .wq-badge,
+  .wp-slot,
+  .wp-slot img,
+  .break-target,
+  .blh-token,
+  .cv-coin,
+  .cv-ccoin,
+  .cv-debtcoin,
+  .cv-pulse,
+  .cv-shadowburst,
+  .cv-odglow,
+  .cv-drain,
+  .cv-comboring,
+  .cv-bossflare,
+  .cv-moon-disc,
+  .cv-moon-ring,
+  .cv-eclipse,
+  .cv-feverwave,
+  .cv-holy-core,
+  .cv-demonsigil,
+  .cv-debtseal,
+  .cv-collectorpull,
+  .cv-vzero,
+  .civx-ring,
+  .civx-ring-2,
+  .civx-orbit-glyphs,
+  .card-fullscreen-close,
+  #cardDrawOcaCloseBtn
+) {
+  border-radius: 50% !important;
+}
+
+/* Angular focus treatment stays visible without adding rounded outlines. */
+#gameRoot :where(button, input, select, textarea, [role="button"]):focus-visible {
+  outline: 2px solid var(--gold, #ffcc00);
+  outline-offset: 2px;
+}
