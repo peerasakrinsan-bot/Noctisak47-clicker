@@ -7393,18 +7393,6 @@ function _cdPremiumTheme(id) {
 
 let _cdActiveCardId = null;
 
-// Fire a short selection/activation burst (Elite sparkle / Mythic activation).
-function _cdTriggerBurst() {
-  const content = document.getElementById('cardModalContent');
-  if (!content) return;
-  content.classList.remove('triggered');
-  void content.offsetWidth;            // restart one-shot animations
-  content.classList.add('triggered');
-  clearTimeout(_cdTriggerBurst._t);
-  _cdTriggerBurst._t = setTimeout(() => content && content.classList.remove('triggered'), 950);
-}
-
-
 let _cardFullscreenActive = false;
 let _cardFullscreenPointer = null;
 let _cardFullscreenMoved = false;
@@ -7575,7 +7563,6 @@ function closeCardModal() {
   if (content) {
     clearCardDetailVfx();
     content.classList.remove('opened', 'active', 'triggered');
-    clearTimeout(_cdTriggerBurst._t);
   }
   const host = document.getElementById('cardDetailParticles');
   if (host) host.replaceChildren();
