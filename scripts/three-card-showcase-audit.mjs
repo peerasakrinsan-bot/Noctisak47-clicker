@@ -29,11 +29,11 @@ assert.match(showcase, /renderer\.setSize\(width, height, false\)/, 'renderer mu
 assert.match(showcase, /fitFraction = Math\.min\(hostWidth \/ width, hostHeight \/ height\) \* 0\.92/, 'camera fit must account for the expanded canvas and leave 8% tilt margin');
 assert.doesNotMatch(showcase, /camera\.position\.z = Math\.max\([\s\S]*?\) \* 1\.08;/, 'camera must not apply a second zoom-out after canvas compensation');
 assert.match(showcase, /inset:-12%;width:124%;height:124%/, 'transparent canvas must extend beyond the layout host');
-assert.match(showcase, /const resize = \(\) => \{[\s\\S]*?camera\.position\.z = fitDistance \\/ 1\.10/, 'one camera fit function must apply the 10 percent size increase');
+assert.match(showcase, /const resize = \(\) => \{[\s\S]*?camera\.position\.z = fitDistance \/ 1\.10/, 'one camera fit function must apply the 10 percent size increase');
 assert.match(showcase, /resize\(\);\s*renderer\.render\(scene, camera\);\s*if \(isDetail\) host\.classList\.remove\('three-card-sizing-pending'\);/, 'first render must be fitted before the card becomes visible');
-assert.match(game, /style\.display = 'flex';[\s\\S]*?requestAnimationFrame\(\(\) => \{[\s\\S]*?mountThreeCard\(detailFrame/, 'detail card must mount only after modal display and layout');
-assert.match(styles, /three-card-sizing-pending[\s\\S]*?visibility:hidden !important/, 'card must stay hidden until first fitted render');
-assert.match(styles, /#cardDetailFrame\.card-detail-frame,[\s\\S]*?transition:none !important/, 'legacy hero scale transition must not resize the card');
+assert.match(game, /style\.display = 'flex';[\s\S]*?requestAnimationFrame\(\(\) => \{[\s\S]*?mountThreeCard\(detailFrame/, 'detail card must mount only after modal display and layout');
+assert.match(styles, /three-card-sizing-pending[\s\S]*?visibility:hidden !important/, 'card must stay hidden until first fitted render');
+assert.match(styles, /#cardDetailFrame\.card-detail-frame,[\s\S]*?transition:none !important/, 'legacy hero scale transition must not resize the card');
 assert.match(showcase, /rarity === 'mythic'.*0x9c5cff.*rarity === 'elite'.*0xffc45e/s, 'rarity rim light colors must remain');
 assert.match(styles, /#cardModalContent\.card-detail-vfx #cardDetailFrame[\s\S]*?min-height:0 !important[\s\S]*?height:auto !important/, 'inspection host must not retain the oversized min-height');
 assert.match(styles, /#cardModalContent\.card-detail-vfx \{[\s\S]*?overflow-y:auto/, 'whole detail modal must scroll');
