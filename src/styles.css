@@ -8200,3 +8200,5 @@ body.card-fullscreen-open { overflow:hidden; }
  #cardDrawDescWrap { max-height:7dvh; }
  #cardDrawOcaNextBtn { height:52px;min-height:52px; }
 }
+
+#cardDrawScreen:not(.is-idle) #cardDrawOcaCloseBtn { display:none!important; }
