@@ -9,7 +9,8 @@
 // ใหม่และล้าง cache เก่า — คง offline-first behavior เดิมไว้ครบ.
 // source public/sw.js ถูกปล่อยให้เป็นเวอร์ชัน generic ไม่ถูกแก้.
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';\nimport { execSync } from 'node:child_process';
+import { join } from 'node:path';
+import { execSync } from 'node:child_process';
 
 const dist = join(process.cwd(), 'dist');
 const swPath = join(dist, 'sw.js');
@@ -27,7 +28,8 @@ const bundles = existsSync(assetsDir)
       .map((f) => './assets/' + f)
   : [];
 
-let sw = readFileSync(swPath, 'utf8');\nconst appVersion = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || (() => { try { return execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim(); } catch { return 'dev'; } })();\nsw = sw.replaceAll('__APP_VERSION__', appVersion);
+let sw = readFileSync(swPath, 'utf8');
+const appVersion = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || (() => { try { return execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim(); } catch { return 'dev'; } })();\nsw = sw.replaceAll('__APP_VERSION__', appVersion);
 
 // 1) ฉีด bundle เข้า PRECACHE_ASSETS array (หลังวงเล็บเปิด)
 const marker = 'const PRECACHE_ASSETS = [';
