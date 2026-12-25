@@ -8320,3 +8320,126 @@ body.card-fullscreen-open { overflow:hidden; }
   #cardDrawOcaNextBtn { height: 46px; min-height: 46px; }
   #cardDrawCollectBtn { height: 42px; min-height: 42px; }
 }
+
+
+/* OCA REVEAL LAYOUT HOTFIX — preserve the card anchor and keep all UI below it.
+   The previous override calculated #cardDrawBelow.top as a viewport coordinate,
+   although it is positioned relative to #cardDrawArea. That double-counted the
+   anchor and caused the hint/actions to overlap or fall outside the viewport. */
+#cardDrawArea {
+  /* Keep the existing card size and centre; only the below-card layer changes. */
+  width: var(--oca-card-width, min(45vw, 36dvh, 220px));
+  max-width: var(--oca-card-width, min(45vw, 36dvh, 220px));
+}
+#cardDrawBelow {
+  left: 50%;
+  top: 100%;
+  right: auto;
+  bottom: auto;
+  transform: translateX(-50%);
+  width: min(90vw, 520px);
+  max-height: calc(
+    100dvh - var(--card-anchor-top, 33%) -
+    (var(--oca-card-width, min(45vw, 36dvh, 220px)) * 0.666667) -
+    max(12px, env(safe-area-inset-bottom, 0px)) - 12px
+  );
+  height: auto;
+  margin: 12px 0 0;
+  gap: clamp(5px, 1vh, 9px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+#cardDrawHint {
+  order: 1;
+  margin: 4px 0 2px;
+  width: 100%;
+  min-height: 18px;
+  line-height: 1.4;
+  color: #ffdf70;
+  text-shadow: 0 1px 5px rgba(0,0,0,.95), 0 0 12px rgba(255,204,0,.55);
+  text-align: center;
+}
+#cardDrawRevealed { order: 0; }
+#cardDrawOcaBatchStatus { order: 2; }
+#cardDrawCollectBtn,
+#cardDrawOcaNextBtn {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 6;
+  display: block;
+  margin: 0;
+  pointer-events: auto;
+  text-align: center;
+  white-space: nowrap;
+}
+#cardDrawCollectBtn {
+  order: 3;
+  min-height: 60px;
+  height: 60px;
+  padding: 10px 14px;
+  font-size: clamp(15px, 4.2vw, 18px);
+  letter-spacing: 3px;
+  border: 1px solid #ffcc00;
+  background: #ffcc00;
+  color: #080808;
+  visibility: hidden;
+  animation: none;
+}
+#cardDrawCollectBtn.visible {
+  visibility: visible;
+  animation: none;
+}
+#cardDrawOcaNextBtn {
+  order: 4;
+  min-height: 48px;
+  height: 48px;
+  padding: 8px 14px;
+  margin-top: 2px;
+  border: 1px solid rgba(255,255,255,.55);
+  background: rgba(0,0,0,.78);
+  color: #f4f4f4;
+  font-size: clamp(14px, 3.8vw, 16px);
+  letter-spacing: 3px;
+}
+#cardDrawOcaNextBtn.visible { display: block; }
+#cardDrawOcaExitBtn {
+  order: 3;
+  width: 100%;
+  max-width: 100%;
+}
+#cardDrawOcaAgainBtn { order: 5; }
+
+/* Keep the hint clear of the card and retain usable controls on compact phones. */
+@media (max-height: 720px) {
+  #cardDrawBelow {
+    max-height: calc(
+      100dvh - var(--card-anchor-top, 31%) -
+      (var(--oca-card-width, min(45vw, 34dvh, 220px)) * 0.666667) -
+      max(6px, env(safe-area-inset-bottom, 0px)) - 8px
+    );
+    margin-top: 8px;
+    gap: 4px;
+  }
+  #cardDrawHint { margin: 2px 0; }
+  #cardDrawCollectBtn { min-height: 54px; height: 54px; }
+  #cardDrawOcaNextBtn { min-height: 46px; height: 46px; }
+}
+@media (max-height: 580px) {
+  #cardDrawBelow {
+    max-height: calc(
+      100dvh - var(--card-anchor-top, 27%) -
+      (var(--oca-card-width, min(42vw, 27dvh, 180px)) * 0.666667) -
+      max(4px, env(safe-area-inset-bottom, 0px)) - 6px
+    );
+    margin-top: 6px;
+    gap: 3px;
+  }
+  #cardDrawCollectBtn { min-height: 44px; height: 44px; font-size: 14px; }
+  #cardDrawOcaNextBtn { min-height: 40px; height: 40px; font-size: 13px; }
+}
