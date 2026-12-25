@@ -7534,10 +7534,6 @@ function openCardModal(card) {
   const fullscreenHost = document.getElementById('cardFullscreen3DHost');
   if (fullscreenHost) disposeThreeCard(fullscreenHost);
   if (detailFrame) detailFrame.classList.remove('three-card-sizing-pending', 'three-card-active');
-  const particleHost = document.getElementById('cardDetailParticles');
-  if (particleHost) particleHost.replaceChildren();
-  const vfxHost = document.getElementById('cardDetailVfxHost');
-  if (vfxHost) vfxHost.replaceChildren();
 
   renderCardFusionPanel(card);
   $('cardModal').style.display = 'flex';
