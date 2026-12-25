@@ -9067,7 +9067,7 @@ body.card-fullscreen-open { overflow:hidden; }
   box-sizing:border-box; overflow:visible;
 }
 #cardModalContent.card-detail-vfx .card-fusion-panel {
-  flex:0 0 auto; width:100%; max-width:none; margin:0; padding:7px 9px;
+  flex:0 0 auto; width:100%; max-width:none; margin:0; padding:5px 8px;
   display:flex; flex-direction:column; gap:1px; overflow:visible;
   border-radius:8px;
 }
@@ -9075,7 +9075,7 @@ body.card-fullscreen-open { overflow:hidden; }
   min-height:16px; align-items:center; font-size:12px; line-height:16px;
 }
 #cardModalContent.card-detail-vfx .cf-stars {
-  height:25px; margin:0; font-size:22px; line-height:25px; letter-spacing:4px;
+  height:22px; margin:0; font-size:20px; line-height:22px; letter-spacing:4px;
 }
 #cardModalContent.card-detail-vfx .cf-bonus {
   min-height:17px; font-size:12px; line-height:17px; letter-spacing:.7px;
@@ -9097,7 +9097,7 @@ body.card-fullscreen-open { overflow:hidden; }
   margin-top:2px; font-size:12px; line-height:15px; letter-spacing:.45px;
 }
 #cardModalContent.card-detail-vfx .cf-materials {
-  gap:7px; margin:4px 0; grid-template-columns:1fr 1fr;
+  gap:7px; margin:3px 0; grid-template-columns:1fr 1fr;
 }
 #cardModalContent.card-detail-vfx .cf-materials>div {
   min-width:0; height:44px; padding:4px 6px; display:flex;
