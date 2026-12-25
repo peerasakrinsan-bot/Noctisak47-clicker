@@ -8135,3 +8135,26 @@ body.low-vfx .card-inspection-vfx,body.flash-off .card-inspection-vfx{animation:
     max-width:280px !important;
   }
 }
+
+
+/* Keep the detail-card footprint deterministic from its first visible frame. */
+#cardModalContent.card-detail-vfx #cardDetailFrame {
+  width:min(47.3%, 280px) !important;
+  max-width:280px !important;
+}
+#cardModalContent.card-detail-vfx #cardDetailFrame.card-detail-frame,
+#cardModalContent.card-detail-vfx #cardDetailFrame.three-card-active,
+#cardModalContent.card-detail-vfx #cardDetailFrame.three-card-sizing-pending {
+  transform:none !important;
+  transition:none !important;
+  opacity:1 !important;
+}
+#cardModalContent.card-detail-vfx #cardDetailFrame.three-card-sizing-pending {
+  visibility:hidden !important;
+}
+#cardModalContent.card-detail-vfx #cardDetailFrame .three-card-canvas {
+  opacity:1;
+}
+@media(max-width:620px) {
+  #cardModalContent.card-detail-vfx #cardDetailFrame { width:47.3% !important; }
+}
