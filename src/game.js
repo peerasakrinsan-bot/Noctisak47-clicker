@@ -12819,6 +12819,7 @@ function cmShowEvolutionReveal(newTier) {
 Object.assign(window, {
   // ── navigation / run lifecycle ──
   NOCTISAK47_SAVE_NOW: () => doSave('version-update'),
+  NOCTISAK47_CAN_APPLY_UPDATE: () => !gameRunning || gamePaused,
   startGame, goMainMenu, retryGame, pauseGame, resumeGame, pauseGoMainMenu,
   // ── exposed for Boss Loop Hero mode (separate overlay) ──
   showMainMenu, stopBGM, playBGM,
