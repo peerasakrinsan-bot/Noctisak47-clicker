@@ -394,26 +394,25 @@
   <div id="cardModalContent" class="card-detail-vfx">
     <!-- modal background aura (rarity stage-light) — sits behind content -->
     <div id="cardDetailAura" class="card-detail-aura" aria-hidden="true"></div>
-    <!-- hero card frame: image + injected rarity VFX layers -->
-    <div id="cardDetailFrame" class="card-detail-frame">
-      <img id="cardModalImg" src="" alt="">
-      <div class="card-detail-frame-glow" aria-hidden="true"></div>
-      <div class="card-detail-sweep" aria-hidden="true"></div>
-    </div>
-    <div id="cardModalName"></div>
-    <div id="cardModalTier"></div>
-    <!-- scrollable ability zone: long Elite/Mythic descriptions scroll INSIDE
-         this fixed-height area instead of growing the modal and pushing the
-         CLOSE button off-screen. Image / title / rarity / CLOSE stay fixed;
-         only this inner area scrolls. -->
-    <div id="cardModalDescWrap" class="card-detail-description-wrap">
-      <div id="cardModalDescScroll" class="card-detail-description-scroll">
-        <div id="cardModalEffect"></div>
-        <div id="cardModalTradeoff"></div>
+    <div id="cardModalTopScroll" class="card-detail-top-scroll">
+      <div id="cardDetailFrame" class="card-detail-frame">
+        <img id="cardModalImg" src="" alt="">
+        <div class="card-detail-frame-glow" aria-hidden="true"></div>
+        <div class="card-detail-sweep" aria-hidden="true"></div>
+      </div>
+      <div id="cardModalName"></div>
+      <div id="cardModalTier"></div>
+      <div id="cardModalDescWrap" class="card-detail-description-wrap">
+        <div id="cardModalDescScroll" class="card-detail-description-scroll">
+          <div id="cardModalEffect"></div>
+          <div id="cardModalTradeoff"></div>
+        </div>
       </div>
     </div>
-    <div id="cardFusionPanel" class="card-fusion-panel"></div>
-    <button class="back-btn" onclick="closeCardModal()" style="margin-top:16px;flex-shrink:0;"><span class="back-arrow"></span>CLOSE</button>
+    <div id="cardModalFooter" class="card-detail-footer">
+      <div id="cardFusionPanel" class="card-fusion-panel"></div>
+      <button class="back-btn" onclick="closeCardModal()"><span class="back-arrow"></span>CLOSE</button>
+    </div>
   </div>
 </div>
 

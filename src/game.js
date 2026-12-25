@@ -5922,8 +5922,6 @@ function renderCardFusionPanel(card) {
   const copies = getCardFusionCopies(card.id);
   const required = star < 5 ? getCardFusionRequirement(star + 1) : 0;
   const cost = star < 5 ? getCardFusionCost(star + 1, card.rarity) : 0;
-  const abilityMultiplier = getCardStarAbilityBonus(star);
-  const nextAbilityMultiplier = star < 5 ? getCardStarAbilityBonus(star + 1) : abilityMultiplier;
   const abilityPreview = _getCardStarAbilityPreview(card, star, star + 1);
   const canUpgrade = star < 5 && copies >= required && save.coins >= cost;
   const stars = Array.from({length:5}, (_,i) => i < star ? '★' : '☆').join('');
@@ -5941,7 +5939,8 @@ function renderCardFusionPanel(card) {
   }
   if (star < 5) {
     body += '<div class="cf-materials"><div><small>DUPLICATE COPIES</small><strong>' + copies + ' / ' + required + '</strong></div><div><small>ZENY COST</small><strong>' + formatNum(cost) + '</strong></div></div>';
-    let buttonText = canUpgrade ? 'AWAKEN TO ' + (star + 1) + ' ★' : copies < required ? 'NEED ' + (required - copies) + ' MORE COPY' : 'NOT ENOUGH ZENY';
+    const missingCopies = required - copies;
+    const buttonText = canUpgrade ? 'AWAKEN TO ' + (star + 1) + ' ★' : missingCopies > 0 ? 'NEED ' + missingCopies + ' MORE ' + (missingCopies === 1 ? 'COPY' : 'COPIES') : 'NOT ENOUGH ZENY';
     body += '<button class="cf-upgrade-btn" type="button" data-card-upgrade="' + card.id + '" ' + (canUpgrade ? '' : 'disabled') + '>' + buttonText + '</button>';
     body += '<div class="cf-next-hint">NEXT: ' + nextNames[star] + '</div>';
   } else {
@@ -7351,7 +7350,7 @@ function renderCardCollection() {
       const name = document.createElement('span'); name.className = 'cc-card-name'; name.textContent = card.name;
       const progress = document.createElement('span'); progress.className = 'cc-card-progress';
       if (starRank >= 5) progress.textContent = '★ MAX';
-      else { const required = getCardFusionRequirement(starRank + 1), copies = getCardFusionCopies(card.id); progress.textContent = '★ ' + starRank + ' · ' + copies + '/' + required; if (copies >= required) div.classList.add('fusion-ready'); }
+      else { const required = getCardFusionRequirement(starRank + 1), copies = getCardFusionCopies(card.id); progress.textContent = '★ ' + starRank + ' · COPIES ' + copies + '/' + required; if (copies >= required) div.classList.add('fusion-ready'); }
       meta.append(name, progress); div.appendChild(meta);
       // Card Mastery visual overlay (no save/cloud calls)
       cmDecorateCollectionCard(div, card);
@@ -7371,41 +7370,20 @@ function renderCardCollection() {
   // to avoid race where IntersectionObserver root is display:none at creation time.
   // renderCardCollection() only builds DOM; observer wiring happens after screen is visible.
 
-  // PERF R2: single delegated tap listener on grid (avoids N listeners for N cards)
-  // Guard: only attach once per grid element lifetime (innerHTML='' doesn't remove grid listeners)
+  // PERF R2: one delegated click listener handles mouse, touch and keyboard activation.
+  // Do not cancel touchend: doing so can suppress the browser's synthesized click
+  // on mobile, leaving the card apparently unresponsive.
+  // Guard: only attach once per grid element lifetime (innerHTML='' keeps grid listeners).
   if (!grid._perfR2ListenersAttached) {
     grid._perfR2ListenersAttached = true;
-    let _tapStartX = 0, _tapStartY = 0, _tapStartT = 0, _tapTargetId = null;
-
-    grid.addEventListener('touchstart', e => {
-      const touch = e.touches[0];
-      _tapStartX = touch.clientX;
-      _tapStartY = touch.clientY;
-      _tapStartT = Date.now();
-      // Find nearest UNLOCKED cc-card ancestor — locked ? slots are not tappable
-      const ccCard = e.target.closest('.cc-card.unlocked');
-      _tapTargetId = ccCard ? ccCard.dataset.cardId : null;
-    }, { passive: true });
-
-    grid.addEventListener('touchend', e => {
-      if (!_tapTargetId) return;
-      const touch = e.changedTouches[0];
-      const dx = Math.abs(touch.clientX - _tapStartX);
-      const dy = Math.abs(touch.clientY - _tapStartY);
-      const dt = Date.now() - _tapStartT;
-      if (dx < 8 && dy < 8 && dt < 300) {
-        e.preventDefault();
-        const card = CARD_POOL.find(c => c.id === _tapTargetId);
-        if (card) openCardModal(card);
-      }
-      _tapTargetId = null;
-    }, { passive: false });
-
     grid.addEventListener('click', e => {
-      const ccCard = e.target.closest('.cc-card.unlocked');
+      const target = e.target instanceof Element ? e.target : e.target?.parentElement;
+      const ccCard = target && target.closest('.cc-card.unlocked');
       if (!ccCard) return;
-      const card = CARD_POOL.find(c => c.id === ccCard.dataset.cardId);
-      if (card) openCardModal(card);
+      const cardId = String(ccCard.dataset.cardId || '');
+      if (!cardId) return;
+      const card = CARD_POOL.find(c => String(c.id) === cardId);
+      if (card && isCardUnlocked(card.id)) openCardModal(card);
     });
   }
 }
@@ -7545,13 +7523,12 @@ function openCardModal(card) {
   // whether the text overflows its fixed-height slot to toggle the fade hint.
   const descScroll = $('cardModalDescScroll');
   const descWrap   = $('cardModalDescWrap');
+  const detailScroll = $('cardModalTopScroll');
   if (descScroll && descWrap) {
-    descScroll.scrollTop = 0;
     descWrap.classList.remove('has-overflow');
-    requestAnimationFrame(() => {
-      if (descScroll.scrollHeight - descScroll.clientHeight > 2) descWrap.classList.add('has-overflow');
-    });
+    descScroll.scrollTop = 0;
   }
+  if (detailScroll) detailScroll.scrollTop = 0;
 
   // ── Detail-modal rarity VFX: inherit the grid card's rarity identity ──
   const content = $('cardModalContent');
@@ -7589,6 +7566,19 @@ function openCardModal(card) {
 
   renderCardFusionPanel(card);
   $('cardModal').style.display = 'flex';
+
+  // Reset after the modal is visible so a previous card's scroll position can
+  // never leak into the next card. No smooth behavior: this is an instant reset.
+  requestAnimationFrame(() => {
+    const topScroll = $('cardModalTopScroll');
+    const desc = $('cardModalDescScroll');
+    if (topScroll) topScroll.scrollTop = 0;
+    if (desc) {
+      desc.scrollTop = 0;
+      const wrap = $('cardModalDescWrap');
+      if (wrap && desc.scrollHeight - desc.clientHeight > 2) wrap.classList.add('has-overflow');
+    }
+  });
 
   // Open choreography: modal fades in → hero card rises → aura/shimmer activate
   // → ability sections reveal → one selection burst. All GPU-only (transform/
