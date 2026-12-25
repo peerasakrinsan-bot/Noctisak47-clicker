@@ -28,19 +28,21 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   const fallback = host.querySelector('img') || host.parentElement?.querySelector('img') || null;
   let THREE;
   try {
-    if (!('WebGLRenderingContext' in window)) return false;
+    if (!('WebGLRenderingContext' in window)) { if (isDetail) host.classList.remove('three-card-sizing-pending'); return false; }
     THREE = await loadThree();
   } catch (error) {
     console.warn('[ThreeCard] Three.js unavailable; keeping CSS card.', error);
+    if (isDetail) host.classList.remove('three-card-sizing-pending');
     return false;
   }
-  if (!host.isConnected || generations.get(host) !== generation) return false;
+  if (!host.isConnected || generations.get(host) !== generation) { if (isDetail && host.isConnected) host.classList.remove('three-card-sizing-pending'); return false; }
 
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
   } catch (error) {
     console.warn('[ThreeCard] WebGL initialization failed; keeping CSS card.', error);
+    if (isDetail) host.classList.remove('three-card-sizing-pending');
     return false;
   }
 
@@ -85,6 +87,7 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
     renderer.dispose();
     canvas.remove();
     console.warn('[ThreeCard] Card texture failed; keeping CSS card.', error);
+    if (isDetail) host.classList.remove('three-card-sizing-pending');
     return false;
   }
   if (!host.isConnected || generations.get(host) !== generation) {
