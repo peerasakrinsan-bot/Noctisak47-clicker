@@ -8,7 +8,7 @@ import { getOcaInventoryBatchRemaining, hasOcaInventoryBatchNext } from './ocaIn
 // ════════════════════ MAIN GAME (เดิม inline block #2) ════════════════════
 // ── shorthand $ — ต้องอยู่ก่อนทุกอย่างที่ใช้ $ ──
 const $ = id => document.getElementById(id);
-import { playCardDetailVfx, clearCardDetailVfx, playCardRevealVfx, clearCardRevealVfx } from './cardInspectionVfx.js';
+import { clearCardDetailVfx, playCardRevealVfx, clearCardRevealVfx } from './cardInspectionVfx.js';
 import { mountThreeCard, disposeThreeCard, pauseThreeCard, resumeThreeCard } from './threeCardShowcase.js';
 
 // ── ป้องกัน pinch-zoom / double-tap zoom ทั้งหมด ──
@@ -7367,7 +7367,6 @@ function renderCardCollection() {
 // shimmer, spotlight sweep, themed ability accents and (Mythic) soul orbs.
 // Cosmetic only — never touches card logic / save / cs_* / balance. Honors
 // prefers-reduced-motion + body.low-vfx / body.flash-off (Low VFX Mode).
-const _CD_MOTES = { elite: 4, mythic: 8 };   // Elite = burst-only, Mythic = ambient orbs
 
 // Premium detail-modal THEME accents (secondary only). The Premium *frame*
 // colour is a fixed rarity identity (electric cyan / premium blue) defined in
@@ -7393,27 +7392,6 @@ function _cdPremiumTheme(id) {
 }
 
 let _cdActiveCardId = null;
-
-// Build the per-card themed orb pool inside the frame's particle layer.
-// Mythic floats ambiently; Elite stays idle until a burst (.triggered).
-function _cdBuildParticles(rarity, themeColor) {
-  const host = document.getElementById('cardDetailParticles');
-  if (!host) return;
-  host.innerHTML = '';
-  const n = _CD_MOTES[rarity] || 0;
-  if (!n) return;
-  let html = '';
-  for (let i = 0; i < n; i++) {
-    const left  = (6 + (i + 0.5) * (88 / n)).toFixed(1);
-    const dur   = (5.5 + (i % 4) * 1.3).toFixed(1);
-    const delay = (i * 0.7).toFixed(1);
-    const color = rarity === 'mythic'
-      ? (themeColor || _MYTHIC_MOTE_COLORS[i % _MYTHIC_MOTE_COLORS.length])
-      : (themeColor || '#ffe680');
-    html += `<i class="card-detail-mote" style="left:${left}%;--mdur:${dur}s;--mdelay:${delay}s;--mote:${color}"></i>`;
-  }
-  host.innerHTML = html;
-}
 
 // Fire a short selection/activation burst (Elite sparkle / Mythic activation).
 function _cdTriggerBurst() {
@@ -7583,7 +7561,7 @@ function openCardModal(card) {
     content.classList.add('opened');
     requestAnimationFrame(() => {
       content.classList.add('active');
-      _cdTriggerBurst();
+      // No orbit/glyph/particle burst in card detail; keep the existing modal reveal timing.
     });
   });
 }
