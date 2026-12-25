@@ -17,9 +17,10 @@ function hasExistingController() {
 
 function isSafeToReload() {
   try {
+    if (document.hidden) return false;
     return typeof window.NOCTISAK47_CAN_APPLY_UPDATE === 'function'
       ? window.NOCTISAK47_CAN_APPLY_UPDATE() === true
-      : !document.hidden;
+      : false;
   } catch (error) {
     console.warn('[PWA update] safe-state check failed; defer activation', error);
     return false;
@@ -127,6 +128,8 @@ async function registerAndCheck() {
     }
 
     registration.addEventListener('updatefound', () => watchInstallingWorker(registration));
+    // A worker may already be installing when register() resolves.
+    if (registration.installing) watchInstallingWorker(registration);
     await registration.update();
     if (registration.waiting && hasExistingController()) {
       pendingActivation = true;
