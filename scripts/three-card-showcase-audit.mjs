@@ -22,7 +22,7 @@ assert.match(game, /mountThreeCard\(\$\('cardDrawRevealVfx'\)/, 'card reveal mus
 assert.match(game, /disposeThreeCard\(document\.getElementById\('cardDetailFrame'\)\)/, 'inspection cleanup must dispose the renderer');
 assert.match(game, /disposeThreeCard\(\$\('cardDrawRevealVfx'\)\)/, 'reveal reset must dispose the renderer');
 assert.match(styles, /three-card-fallback-hidden/, 'CSS fallback presentation must be supported');
-assert.match(showcase, /host\.style\.width = '55%'/, 'inspection host must compensate for the transparent canvas so the visible card reaches about 42% of the modal');
+assert.match(showcase, /host\.style\.width = '49%'/, 'inspection host must compensate for the transparent canvas so the visible card reaches about 42% of the modal');
 assert.match(showcase, /host\.style\.maxWidth = 'none'/, 'inspection host must not retain a legacy max-width cap');
 assert.match(showcase, /host\.style\.aspectRatio = imageWidth \+ ' \/ ' \+ imageHeight/, 'inspection host must use the source image aspect ratio');
 assert.match(showcase, /renderer\.setSize\(width, height, false\)/, 'renderer must use the measured card box size');
