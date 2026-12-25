@@ -7,7 +7,7 @@ const styles = fs.readFileSync('src/styles.css', 'utf8');
 
 assert.match(showcase, /import\(\/\* @vite-ignore \*\/ THREE_CDN\)/, 'Three.js must load lazily');
 assert.match(showcase, /WebGLRenderer/, 'Three.js renderer must be used');
-assert.match(showcase, /Math\.min\(window\.devicePixelRatio \|\| 1, 1\.5\)/, 'renderer pixel ratio must be capped');
+assert.match(showcase, /Math\.min\(window\.devicePixelRatio \|\| 1, 2\)/, 'renderer pixel ratio must be capped at 2');
 assert.match(showcase, /visibilitychange/, 'rendering must pause when the document is hidden');
 assert.match(showcase, /ResizeObserver/, 'showcase must respond to host resizing');
 assert.match(showcase, /imageWidth \/ imageHeight/, 'card plane must use the source image aspect ratio');
@@ -24,14 +24,21 @@ assert.match(game, /mountThreeCard\(\$\('cardDrawRevealVfx'\)/, 'card reveal mus
 assert.match(game, /disposeThreeCard\(document\.getElementById\('cardDetailFrame'\)\)/, 'inspection cleanup must dispose the renderer');
 assert.match(game, /disposeThreeCard\(\$\('cardDrawRevealVfx'\)\)/, 'reveal reset must dispose the renderer');
 assert.match(styles, /three-card-fallback-hidden/, 'CSS fallback presentation must be supported');
-assert.match(showcase, /host\.style\.width = 'min\(70%, 280px\)'/, 'inspection host width must be bounded to card scale');
+assert.match(showcase, /host\.style\.width = 'min\(43%, 280px\)'/, 'inspection card width must target 43% of the modal');
 assert.match(showcase, /host\.style\.aspectRatio = imageWidth \+ ' \/ ' \+ imageHeight/, 'inspection host must use the source image aspect ratio');
 assert.match(showcase, /renderer\.setSize\(width, height, false\)/, 'renderer must use the measured card box size');
-assert.match(showcase, /camera\.position\.z = Math\.max\(cardHeight \/ 2 \/ half, cardWidth \/ 2 \/ \(half \* camera\.aspect\)\) \* CARD_FIT_MARGIN/, 'camera must fit card height and width against the current aspect ratio');
+assert.match(showcase, /fitFraction = Math\.min\(hostWidth \/ width, hostHeight \/ height\) \* 0\.92/, 'camera fit must leave 8% within the card host');
+assert.match(showcase, /\) \* 1\.08/, 'camera fit must include the 8% tilt safety margin');
+assert.match(showcase, /inset:-12%;width:124%;height:124%/, 'transparent canvas must extend beyond the layout host');
+assert.match(showcase, /requestAnimationFrame\(\(\) => requestAnimationFrame\(resize\)\)/, 'initial sizing must wait for modal layout');
+assert.match(showcase, /rarity === 'mythic'.*0x9c5cff.*rarity === 'elite'.*0xffc45e/s, 'rarity rim light colors must remain');
 assert.match(styles, /#cardModalContent\.card-detail-vfx #cardDetailFrame[\s\S]*?min-height:0 !important[\s\S]*?height:auto !important/, 'inspection host must not retain the oversized min-height');
 assert.match(styles, /#cardModalContent\.card-detail-vfx \{[\s\S]*?overflow-y:auto/, 'whole detail modal must scroll');
 assert.match(styles, /#cardModalDescScroll \{[\s\S]*?max-height:none[\s\S]*?overflow:visible/, 'ability text must not create a nested scroll viewport');
 assert.match(styles, /#cardModalDescWrap,[\s\S]*?#cardFusionPanel,[\s\S]*?flex-shrink:0/, 'ability and awakening sections must not shrink into each other');
-assert.ok(styles.includes('#cardDetailFrame.three-card-active') && styles.includes('overflow: visible !important'), 'inspection frame must not clip rotated card corners');
+assert.ok(styles.includes('#cardDetailFrame.three-card-active') && styles.includes('overflow:visible !important'), 'inspection frame must not clip rotated card corners');
+assert.match(styles, /\.card-detail-frame-glow \{ display:none !important; \}/, 'thin rectangular frame overlay must be removed without disabling the stage aura');
+assert.match(styles, /#cardDetailFrame::before \{ content:none !important; \}/, 'frame pseudo outline must be removed');
+assert.match(styles, /\.three-card-canvas[\s\S]*?background:transparent !important/, 'canvas must remain transparent');
 
 console.log('Three.js card showcase audit passed.');
