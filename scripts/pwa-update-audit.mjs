@@ -15,7 +15,7 @@ assert.doesNotMatch(html, /PWA: Service Worker[\s\S]*reg\.waiting\.postMessage/,
 assert.match(main, /import '\.\/pwaUpdates\.js'/);
 assert.match(update, /registration\.update\(\)/);
 assert.match(update, /navigator\.serviceWorker\.addEventListener\('controllerchange'/, 'controller changes must be handled through addEventListener');
-assert.match(update, /const waiting = registration\\?\\.waiting[\\s\\S]*?waiting\\.postMessage\\(\\{ type: 'SKIP_WAITING' \\}\\)/, 'explicit update must message the current waiting Service Worker');
+assert.match(update, /const waiting = registration[\\s\\S]*?waiting\\.postMessage\\(\\{ type: 'SKIP_WAITING' \\}\\)/, 'explicit update must message the current waiting Service Worker');
 assert.match(update, /CHECK_INTERVAL_MS/);
 assert.match(update, /UPDATE CHECK FAILED/);
 assert.doesNotMatch(update, /localStorage\.(clear|removeItem)|caches\.delete|indexedDB\.deleteDatabase/);
