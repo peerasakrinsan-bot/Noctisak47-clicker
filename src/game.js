@@ -1401,6 +1401,7 @@ let _ocaMode = false;
 let _ocaRepeatPurchaseBusy = false;
 
 function _openOcaDraw(result, onDone) {
+  if (!result || !result.card) return false;
   _ocaMode = true;
   _ocaRepeatPurchaseBusy = false;
   _cardDrawResult = result;
@@ -1413,6 +1414,7 @@ function _openOcaDraw(result, onDone) {
   _hideAllScreens();
   $('cardDrawScreen').style.display = 'flex';
   updateOcaInventoryBatchUI(false);
+  return true;
 }
 
 function buyOCA(btnEl) {
@@ -6892,6 +6894,9 @@ function _runSurpriseReveal(result, plan, screen) {
 
 function revealCard(e) {
   const screen = $('cardDrawScreen');
+  // A face-down card is interactive only while a real reward is pending.
+  // This prevents a stale/empty overlay from rendering COLLECTION COMPLETE.
+  if (!_cardDrawResult || !_cardDrawResult.card) return;
   // only the idle → charging transition starts here; any later tap is routed
   // to the skip handler (_onSkipTap), so this guard just blocks restarts.
   if(_revealState !== 'idle') return;
@@ -7051,8 +7056,11 @@ function revealCard(e) {
 }
 
 function collectCard() {
-  clearCardRevealVfx();
   const result = _cardDrawResult;
+  // COLLECT is valid only for a real, fully settled reward. This also makes
+  // the touchstart + click pair and rapid double taps idempotent.
+  if (!result || !result.card || _revealState !== 'settled') return;
+  clearCardRevealVfx();
   const onDone = window._cardDrawOnDone;
   const isOCA = _ocaMode;
   const inventoryBatchType = isOCA ? _ocaInventoryBatchType : null;
@@ -7060,7 +7068,9 @@ function collectCard() {
   // Reset the active card immediately to prevent double collection.
   _cardDrawResult = null;
   window._cardDrawOnDone = null;
-  _ocaMode = false;
+  // Keep OCA mode alive while this same-tier inventory batch is waiting for
+  // OPEN NEXT. It is cleared only when the batch actually finishes.
+  if (!inventoryBatchType) _ocaMode = false;
   _ocaRepeatPurchaseBusy = false;
   updateOcaAgainButton();
 
@@ -7085,10 +7095,19 @@ function collectCard() {
   markCardOpenBatch(null);
   scheduleCloudSync('card_opened', { silentToast: false, batchToast: false, reason: 'card_opened' });
   if (inventoryBatchType && hasOcaInventoryBatchNext(inventoryBatchType, save.ocaTickets)) {
-    _ocaTicketInProgress = false; _resetCardDrawScreen(); $('cardDrawScreen').style.display = 'flex';
-    updateOcaInventoryBatchUI(true); return;
+    _ocaMode = true;
+    _ocaTicketInProgress = false;
+    _resetCardDrawScreen();
+    $('cardDrawScreen').style.display = 'flex';
+    updateOcaInventoryBatchUI(true);
+    return;
   }
-  if (inventoryBatchType) { _ocaInventoryBatchType = null; _ocaTicketInProgress = false; updateOcaInventoryBatchUI(false); }
+  if (inventoryBatchType) {
+    _ocaMode = false;
+    _ocaInventoryBatchType = null;
+    _ocaTicketInProgress = false;
+    updateOcaInventoryBatchUI(false);
+  }
   $('cardDrawScreen').style.display = 'none';
   if (hasNextRunCard) {
     openCardDraw(onDone, { result: runState.results[runState.index] });
@@ -12091,12 +12110,15 @@ function updateOcaInventoryBatchUI(showNext = false) {
 }
 function openNextOcaTicket() {
   const type = _ocaInventoryBatchType;
-  if (!type || _ocaTicketInProgress || !save.ocaTickets || (save.ocaTickets[type] || 0) <= 0) { updateOcaInventoryBatchUI(false); return; }
+  if (!_ocaMode || !type || _ocaTicketInProgress || !save.ocaTickets || (save.ocaTickets[type] || 0) <= 0) {
+    updateOcaInventoryBatchUI(false);
+    return false;
+  }
   updateOcaInventoryBatchUI(false);
-  useOcaTicket(type);
+  return useOcaTicket(type);
 }
 function useOcaTicket(type) {
-  if (_ocaTicketInProgress) return;
+  if (_ocaTicketInProgress || (_ocaMode && _cardDrawResult)) return false;
   if (!['standard','premium','elite'].includes(type)) return;
   if (_ocaInventoryBatchType && _ocaInventoryBatchType !== type) return;
   if (!save.ocaTickets || (save.ocaTickets[type] || 0) <= 0) return;
@@ -12104,12 +12126,7 @@ function useOcaTicket(type) {
   _ocaTicketInProgress = true;
 
   try {
-    save.ocaTickets[type]--;
-    markSaveDirty('card_purchase');
-    doSave();
-    scheduleCloudSync('card_purchase');
-
-    // Select drop weights by ticket grade
+    // Select drop weights and prepare a valid reward before consuming the ticket.
     var weights;
     if      (type === 'premium') weights = CARD_DROP_WEIGHTS_PITY5;
     else if (type === 'elite')   weights = CARD_DROP_WEIGHTS_PITY25;
@@ -12128,7 +12145,19 @@ function useOcaTicket(type) {
     // Pick random card from tier pool
     var pool = CARD_POOL.filter(function(c) { return c.rarity === tier; });
     var card = pool.length ? pool[Math.floor(Math.random() * pool.length)] : CARD_POOL[0];
+    if (!card) {
+      _ocaTicketInProgress = false;
+      _ocaInventoryBatchType = null;
+      updateOcaInventoryBatchUI(false);
+      return false;
+    }
     var reward = _prepareCardReward(card);
+
+    // Commit exactly one ticket only after a valid card reward exists.
+    save.ocaTickets[type]--;
+    markSaveDirty('card_purchase');
+    doSave();
+    scheduleCloudSync('card_purchase');
 
     _openOcaDraw(
       Object.assign({ card: card, tier: tier }, reward),
@@ -12139,6 +12168,7 @@ function useOcaTicket(type) {
         openCardCollection();
       }
     );
+    return true;
   } catch(e) {
     _ocaTicketInProgress = false;
     throw e;
@@ -12830,7 +12860,7 @@ Object.assign(window, {
   openBossSkinPreview, closeBossSkinPreview,
   openArenaShop, closeArenaShop, buyArena, applyArena,
   // ── OCA ──
-  buyOCA, confirmOCA, cancelOCA, useOcaTicket,
+  buyOCA, confirmOCA, cancelOCA, useOcaTicket, openNextOcaTicket,
   // ── cards ──
   openCardCollection, closeCardCollection, closeCardModal, upgradeCardStar,
   collectCard, revealCard,
