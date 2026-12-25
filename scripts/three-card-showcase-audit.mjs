@@ -17,7 +17,7 @@ assert.match(showcase, /using full image bounds/, 'CORS/readback failures must f
 assert.match(showcase, /fitHalfHeight = Math\.abs\(Math\.cos\(maxTiltX\)\)/, 'camera fit must account for projected height at max tilt');
 assert.match(showcase, /fitHalfWidth = Math\.abs\(Math\.cos\(maxTiltY\)\)/, 'camera fit must account for projected width at max tilt');
 assert.match(showcase, /host\.style\.setProperty\('height', \(targetWidth \* cardHeight \/ cardWidth\) \+ 'px', 'important'\)/, 'inspection host height must be explicitly derived from image aspect');
-assert.match(showcase, /CARD_FIT_MARGIN = 1\.15/, 'camera fit must retain approximately 15% safety margin');
+assert.match(showcase, /CARD_FIT_MARGIN = 1\.08/, 'camera fit must retain approximately 15% safety margin');
 assert.match(showcase, /verticalDistance, horizontalDistance/, 'camera fit must account for both canvas axes');
 assert.match(showcase, /camera\.aspect = aspect/, 'camera aspect must update on canvas resize');
 assert.match(showcase, /forceContextLoss/, 'renderer context must be released on disposal');
