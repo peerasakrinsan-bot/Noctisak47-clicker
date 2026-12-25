@@ -5936,8 +5936,9 @@ function renderCardFusionPanel(card) {
   } else {
     body += '<div class="cf-compact-passive">NO PERMANENT PASSIVE</div>';
   }
+  let buttonText = '';
   if (star < 5) {
-    let buttonText = canUpgrade ? 'AWAKEN TO ' + (star + 1) + ' ★' : copies < required ? 'NEED ' + (required - copies) + ' MORE ' + (required - copies === 1 ? 'COPY' : 'COPIES') : 'NOT ENOUGH ZENY';
+    buttonText = canUpgrade ? 'AWAKEN TO ' + (star + 1) + ' ★' : copies < required ? 'NEED ' + (required - copies) + ' MORE ' + (required - copies === 1 ? 'COPY' : 'COPIES') : 'NOT ENOUGH ZENY';
     body += '<div class="cf-compact-materials"><span><small>COPIES</small><strong>' + copies + ' / ' + required + '</strong></span><span><small>ZENY</small><strong>' + formatNum(cost) + '</strong></span></div>';
     // Upgrade action is rendered beside CLOSE in the persistent footer.
   } else {
