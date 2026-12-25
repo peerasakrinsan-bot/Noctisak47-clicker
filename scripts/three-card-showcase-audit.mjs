@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 const showcase = fs.readFileSync('src/threeCardShowcase.js', 'utf8');
 const game = fs.readFileSync('src/game.js', 'utf8');
 const styles = fs.readFileSync('src/styles.css', 'utf8');
+const mod = showcase;
 
 assert.match(showcase, /import\(\/\* @vite-ignore \*\/ THREE_CDN\)/, 'Three.js must load lazily');
 assert.match(showcase, /WebGLRenderer/, 'Three.js renderer must be used');
@@ -17,9 +18,12 @@ assert.match(showcase, /camera\.aspect = aspect/, 'camera aspect must update on 
 assert.match(showcase, /forceContextLoss/, 'renderer context must be released on disposal');
 assert.match(showcase, /prefers-reduced-motion/, 'reduced motion must be respected');
 assert.match(showcase, /keeping CSS card|keeping CSS card/i, 'WebGL fallback must be available');
-assert.match(game, /mountThreeCard\(detailFrame/, 'card inspection must mount the 3D showcase');
+assert.doesNotMatch(game, /mountThreeCard\(detailFrame/, 'normal card detail must not mount Three.js');
+assert.match(game, /mountThreeCard\(host, \{ src: card\.img, rarity: card\.rarity, interactive: true \}\)/, 'fullscreen mode must mount the selected card in Three.js');
+assert.match(game, /pauseThreeCard\(document\.getElementById\('cardFullscreen3DHost'\)\)/, 'fullscreen close must pause the reusable renderer');
+assert.match(game, /Math\.hypot\(event\.clientX - _cardFullscreenStart\.x, event\.clientY - _cardFullscreenStart\.y\) > 8/, 'drag must not be treated as a tap-to-close');
 assert.match(game, /mountThreeCard\(\$\('cardDrawRevealVfx'\)/, 'card reveal must mount after the existing flip');
-assert.match(game, /disposeThreeCard\(document\.getElementById\('cardDetailFrame'\)\)/, 'inspection cleanup must dispose the renderer');
+assert.match(game, /disposeThreeCard\(document\.getElementById\('cardFullscreen3DHost'\)\)/, 'popup close must dispose fullscreen renderer resources');
 assert.match(game, /disposeThreeCard\(\$\('cardDrawRevealVfx'\)\)/, 'reveal reset must dispose the renderer');
 assert.match(styles, /three-card-fallback-hidden/, 'CSS fallback presentation must be supported');
 assert.match(showcase, /host\.style\.width = '47.3%'/, 'inspection host must increase by 10 percent from the previous 43 percent target');
@@ -31,7 +35,8 @@ assert.doesNotMatch(showcase, /camera\.position\.z = Math\.max\([\s\S]*?\) \* 1\
 assert.match(showcase, /inset:-12%;width:124%;height:124%/, 'transparent canvas must extend beyond the layout host');
 assert.match(showcase, /const resize = \(\) => \{[\s\S]*?camera\.position\.z = fitDistance \/ CARD_DISPLAY_SCALE/, 'one camera fit function must apply the 10 percent size increase');
 assert.match(showcase, /resize\(\);\s*renderer\.render\(scene, camera\);\s*if \(isDetail\) host\.classList\.remove\('three-card-sizing-pending'\);/, 'first render must be fitted before the card becomes visible');
-assert.match(game, /style\.display = 'flex';[\s\S]*?requestAnimationFrame\(\(\) => \{[\s\S]*?mountThreeCard\(detailFrame/, 'detail card must mount only after modal display and layout');
+assert.match(game, /img\.onclick = openCardFullscreen3D/, 'tapping the 2D card must open fullscreen 3D');
+assert.match(game, /function closeCardFullscreen3D\(\)[\s\S]*?pauseThreeCard/, 'fullscreen close must pause the renderer');
 assert.match(styles, /three-card-sizing-pending[\s\S]*?visibility:hidden !important/, 'card must stay hidden until first fitted render');
 assert.match(styles, /#cardDetailFrame\.card-detail-frame,[\s\S]*?transition:none !important/, 'legacy hero scale transition must not resize the card');
 assert.match(showcase, /rarity === 'mythic'.*0x9c5cff.*rarity === 'elite'.*0xffc45e/s, 'rarity rim light colors must remain');
@@ -40,7 +45,7 @@ assert.match(styles, /#cardModalContent\.card-detail-vfx \{[\s\S]*?overflow-y:au
 assert.match(styles, /#cardModalDescScroll \{[\s\S]*?max-height:none[\s\S]*?overflow:visible/, 'ability text must not create a nested scroll viewport');
 assert.match(styles, /#cardModalDescWrap,[\s\S]*?#cardFusionPanel,[\s\S]*?flex-shrink:0/, 'ability and awakening sections must not shrink into each other');
 assert.ok(styles.includes('#cardDetailFrame.three-card-active') && styles.includes('overflow:visible !important'), 'inspection frame must not clip rotated card corners');
-assert.match(styles, /\.card-detail-frame-glow \{ display:none !important; \}/, 'thin rectangular frame overlay must be removed without disabling the stage aura');
+assert.match(styles, /#cardModalContent\.card-detail-vfx #cardDetailFrame \.card-detail-frame-glow \{ display:block !important; \}/, 'rarity frame glow must remain visible in 2D mode');
 assert.match(styles, /#cardDetailFrame::before \{ content:none !important; \}/, 'frame pseudo outline must be removed');
 assert.match(styles, /\.three-card-canvas[\s\S]*?background:transparent !important/, 'canvas must remain transparent');
 
@@ -51,3 +56,6 @@ assert.match(showcase, /camera\.position\.z = fitDistance \/ CARD_DISPLAY_SCALE/
 assert.match(showcase, /new THREE\.PlaneGeometry\(cardWidth, cardHeight\), new THREE\.ShaderMaterial/, 'sweep shader must use the exact card plane dimensions');
 assert.match(showcase, /float diagonal=vUv\.x\+vUv\.y\*0\.42/, 'sweep highlight must be rendered in card UV space');
 assert.match(showcase, /float edge=.*smoothstep/, 'sweep highlight must be bounded by card UV edges');
+
+assert.match(mod, /export function pauseThreeCard/, 'fullscreen renderer must support pausing without disposal');
+assert.match(mod, /export function resumeThreeCard/, 'fullscreen renderer must be reusable');
