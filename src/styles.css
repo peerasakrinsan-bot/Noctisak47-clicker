@@ -8128,7 +8128,7 @@ body.low-vfx .card-inspection-vfx,body.flash-off .card-inspection-vfx{animation:
 
 /* Card detail: lightweight 2D hero + on-demand fullscreen Three.js. */
 #cardDetailFrame { width:min(49.8%, 322px) !important; aspect-ratio:auto; height:auto; margin-inline:auto; flex:0 0 auto; position:relative; cursor:zoom-in; }
-#cardDetailFrame #cardModalImg { display:block; width:100%; height:auto; object-fit:contain; position:relative; z-index:1; }
+#cardModalContent.card-detail-vfx #cardDetailFrame #cardModalImg { display:block; width:100% !important; height:auto !important; max-width:none !important; max-height:none !important; object-fit:contain; position:relative; z-index:1; margin:0 auto; }
 #cardDetailFrame .card-detail-sweep { pointer-events:none; z-index:2; }
 #cardDetailFrame .card-detail-frame-glow { display:block !important; pointer-events:none; z-index:3; }
 #cardModalContent.card-detail-vfx #cardDetailFrame { width:min(49.8%,322px) !important; max-width:322px !important; }
