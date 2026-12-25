@@ -8083,14 +8083,16 @@ body.low-vfx .card-inspection-vfx,body.flash-off .card-inspection-vfx{animation:
 
 /* 3D inspection sizing: the host follows the actual card ratio, not a tall stage. */
 #cardModalContent.card-detail-vfx #cardDetailFrame {
-  width:min(70%,280px) !important;
-  max-width:280px !important;
+  width:43% !important;
+  max-width:320px !important;
+  min-width:0 !important;
   min-height:0 !important;
   height:auto !important;
   max-height:none !important;
-  aspect-ratio:auto;
-  margin:0 auto;
-  flex:0 0 auto;
+  aspect-ratio:auto !important; /* Runtime sets the exact image ratio and pixel height. */
+  margin:0 auto !important;
+  flex:0 0 auto !important;
+  align-self:center !important;
   border:0 !important;
   outline:0 !important;
   box-shadow:none !important;
@@ -8121,8 +8123,8 @@ body.low-vfx .card-inspection-vfx,body.flash-off .card-inspection-vfx{animation:
 }
 @media(max-width:620px) {
   #cardModalContent.card-detail-vfx #cardDetailFrame {
-    width:min(70%,280px) !important;
-    max-width:280px !important;
+    width:43% !important;
+    max-width:320px !important;
   }
 }
 
