@@ -22,11 +22,12 @@ assert.match(game, /mountThreeCard\(\$\('cardDrawRevealVfx'\)/, 'card reveal mus
 assert.match(game, /disposeThreeCard\(document\.getElementById\('cardDetailFrame'\)\)/, 'inspection cleanup must dispose the renderer');
 assert.match(game, /disposeThreeCard\(\$\('cardDrawRevealVfx'\)\)/, 'reveal reset must dispose the renderer');
 assert.match(styles, /three-card-fallback-hidden/, 'CSS fallback presentation must be supported');
-assert.match(showcase, /host\.style\.width = 'min\(43%, 280px\)'/, 'inspection card width must target 43% of the modal');
+assert.match(showcase, /host\.style\.width = '55%'/, 'inspection host must compensate for the transparent canvas so the visible card reaches about 42% of the modal');
+assert.match(showcase, /host\.style\.maxWidth = 'none'/, 'inspection host must not retain a legacy max-width cap');
 assert.match(showcase, /host\.style\.aspectRatio = imageWidth \+ ' \/ ' \+ imageHeight/, 'inspection host must use the source image aspect ratio');
 assert.match(showcase, /renderer\.setSize\(width, height, false\)/, 'renderer must use the measured card box size');
-assert.match(showcase, /fitFraction = Math\.min\(hostWidth \/ width, hostHeight \/ height\) \* 0\.92/, 'camera fit must leave 8% within the card host');
-assert.match(showcase, /\) \* 1\.08/, 'camera fit must include the 8% tilt safety margin');
+assert.match(showcase, /fitFraction = Math\.min\(hostWidth \/ width, hostHeight \/ height\) \* 0\.92/, 'camera fit must account for the expanded canvas and leave 8% tilt margin');
+assert.doesNotMatch(showcase, /camera\.position\.z = Math\.max\([\s\S]*?\) \* 1\.08;/, 'camera must not apply a second zoom-out after canvas compensation');
 assert.match(showcase, /inset:-12%;width:124%;height:124%/, 'transparent canvas must extend beyond the layout host');
 assert.match(showcase, /requestAnimationFrame\(\(\) => requestAnimationFrame\(resize\)\)/, 'initial sizing must wait for modal layout');
 assert.match(showcase, /rarity === 'mythic'.*0x9c5cff.*rarity === 'elite'.*0xffc45e/s, 'rarity rim light colors must remain');
