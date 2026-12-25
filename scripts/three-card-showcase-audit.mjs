@@ -14,7 +14,9 @@ assert.match(showcase, /imageWidth\/imageHeight/, 'card plane must use the scann
 assert.match(showcase, /getImageData\(0, 0, naturalWidth, naturalHeight\)/, 'front artwork alpha bounds must be scanned');
 assert.match(showcase, /frontTexture\.repeat\.set\(contentBounds.width\/naturalWidth,contentBounds.height\/naturalHeight\)/, 'front UVs must match non-transparent bounds');
 assert.match(showcase, /using full image bounds/, 'CORS/readback failures must fall back to the complete image');
-assert.match(showcase, /halfDiagonal = Math\.hypot\(cardWidth \* 0\.5, cardHeight \* 0\.5\)/, 'camera fit must bound all four corners during tilt and flip');
+assert.match(showcase, /fitHalfHeight = Math\.abs\(Math\.cos\(maxTiltX\)\)/, 'camera fit must account for projected height at max tilt');
+assert.match(showcase, /fitHalfWidth = Math\.abs\(Math\.cos\(maxTiltY\)\)/, 'camera fit must account for projected width at max tilt');
+assert.match(showcase, /host\.style\.setProperty\('height', \(targetWidth \* cardHeight \/ cardWidth\) \+ 'px', 'important'\)/, 'inspection host height must be explicitly derived from image aspect');
 assert.match(showcase, /CARD_FIT_MARGIN = 1\.15/, 'camera fit must retain approximately 15% safety margin');
 assert.match(showcase, /verticalDistance, horizontalDistance/, 'camera fit must account for both canvas axes');
 assert.match(showcase, /camera\.aspect = aspect/, 'camera aspect must update on canvas resize');
@@ -29,7 +31,8 @@ assert.match(styles, /three-card-fallback-hidden/, 'CSS fallback presentation mu
 assert.match(showcase, /INSPECTION_CARD_WIDTH = '43%'/, 'inspection card must target 43% of modal width');
 assert.match(showcase, /host\.style\.aspectRatio = imageWidth \+ ' \/ ' \+ imageHeight/, 'inspection host must use the source image aspect ratio');
 assert.match(showcase, /renderer\.setSize\(width, height, false\)/, 'renderer must use the measured card box size');
-assert.match(showcase, /halfDiagonal = Math\.hypot\(cardWidth \* 0\.5, cardHeight \* 0\.5\)/, 'camera must fit full rotated card bounds');
+assert.match(showcase, /verticalDistance = fitHalfHeight \/ half/, 'camera must fit projected card height');
+assert.match(showcase, /horizontalDistance = fitHalfWidth \/ \(half \* camera\.aspect\)/, 'camera must fit projected card width');
 assert.match(styles, /#cardModalContent\.card-detail-vfx #cardDetailFrame[\s\S]*?width:43% !important[\s\S]*?min-height:0 !important[\s\S]*?height:auto !important/, 'inspection frame must be 43% modal width with no fixed height');
 assert.match(styles, /#cardModalContent\.card-detail-vfx \{[\s\S]*?overflow-y:auto/, 'whole detail modal must scroll');
 assert.match(styles, /#cardModalDescScroll \{[\s\S]*?max-height:none[\s\S]*?overflow:visible/, 'ability text must not create a nested scroll viewport');
