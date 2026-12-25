@@ -8161,3 +8161,22 @@ body.low-vfx .card-inspection-vfx,body.flash-off .card-inspection-vfx{animation:
 @media(max-width:620px) {
   #cardModalContent.card-detail-vfx #cardDetailFrame { width:47.3% !important; }
 }
+
+
+/* Card detail: lightweight 2D hero + on-demand fullscreen Three.js. */
+#cardDetailFrame { width:min(49.8%, 322px) !important; aspect-ratio:auto; height:auto; margin-inline:auto; flex:0 0 auto; position:relative; cursor:zoom-in; }
+#cardDetailFrame #cardModalImg { display:block; width:100%; height:auto; object-fit:contain; position:relative; z-index:1; }
+#cardDetailFrame .card-detail-sweep { pointer-events:none; z-index:2; }
+#cardDetailFrame .card-detail-frame-glow { display:block !important; pointer-events:none; z-index:3; }
+#cardDetailFrame #cardDetailParticles, #cardDetailFrame #cardDetailVfxHost { display:none !important; }
+#cardModalContent.card-detail-vfx #cardDetailFrame { width:min(49.8%,322px) !important; max-width:322px !important; }
+.card-fullscreen-3d { position:fixed; inset:0; z-index:100000; display:none; align-items:center; justify-content:center; padding:5vh 5vw; background:rgba(3,5,12,.97); touch-action:none; }
+.card-fullscreen-3d.is-open { display:flex; }
+.card-fullscreen-3d-host { position:relative; width:min(82vw, 62vh, 560px); height:min(88vh, 92vw, 760px); display:flex; align-items:center; justify-content:center; overflow:visible; }
+.card-fullscreen-3d-host .three-card-canvas { position:absolute !important; inset:-12% !important; width:124% !important; height:124% !important; pointer-events:auto !important; }
+.card-fullscreen-fallback { display:none; max-width:90vw; max-height:88vh; object-fit:contain; }
+.card-fullscreen-3d.is-fallback .card-fullscreen-3d-host { display:none; }
+.card-fullscreen-3d.is-fallback .card-fullscreen-fallback { display:block; }
+.card-fullscreen-close { position:absolute; top:max(16px,env(safe-area-inset-top)); right:max(16px,env(safe-area-inset-right)); z-index:5; width:44px; height:44px; border:1px solid rgba(255,255,255,.35); border-radius:50%; background:rgba(20,24,35,.85); color:#fff; font-size:30px; line-height:1; }
+body.card-fullscreen-open { overflow:hidden; }
+@media(max-width:620px) { #cardModalContent.card-detail-vfx #cardDetailFrame { width:min(72%,322px) !important; } .card-fullscreen-3d-host { width:84vw; height:86vh; } }
