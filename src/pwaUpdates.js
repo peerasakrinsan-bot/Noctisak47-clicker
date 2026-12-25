@@ -43,9 +43,9 @@ function reloadOnce() {
   if (reloadHandled) return;
   reloadHandled = true;
   try {
-    const version = registration?.active?.scriptURL || 'updated';
-    if (sessionStorage.getItem(RELOAD_GUARD_KEY) === version) return;
-    sessionStorage.setItem(RELOAD_GUARD_KEY, version);
+    const previousReload = Number(sessionStorage.getItem(RELOAD_GUARD_KEY) || 0);
+    if (Date.now() - previousReload < 15000) return;
+    sessionStorage.setItem(RELOAD_GUARD_KEY, String(Date.now()));
   } catch {}
   location.reload();
 }
