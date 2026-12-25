@@ -29,7 +29,7 @@ assert.match(showcase, /renderer\.setSize\(width, height, false\)/, 'renderer mu
 assert.match(showcase, /fitFraction = Math\.min\(hostWidth \/ width, hostHeight \/ height\) \* 0\.92/, 'camera fit must account for the expanded canvas and leave 8% tilt margin');
 assert.doesNotMatch(showcase, /camera\.position\.z = Math\.max\([\s\S]*?\) \* 1\.08;/, 'camera must not apply a second zoom-out after canvas compensation');
 assert.match(showcase, /inset:-12%;width:124%;height:124%/, 'transparent canvas must extend beyond the layout host');
-assert.match(showcase, /const resize = \(\) => \{[\s\S]*?camera\.position\.z = fitDistance \/ 1\.10/, 'one camera fit function must apply the 10 percent size increase');
+assert.match(showcase, /const resize = \(\) => \{[\s\S]*?camera\.position\.z = fitDistance \/ CARD_DISPLAY_SCALE/, 'one camera fit function must apply the 10 percent size increase');
 assert.match(showcase, /resize\(\);\s*renderer\.render\(scene, camera\);\s*if \(isDetail\) host\.classList\.remove\('three-card-sizing-pending'\);/, 'first render must be fitted before the card becomes visible');
 assert.match(game, /style\.display = 'flex';[\s\S]*?requestAnimationFrame\(\(\) => \{[\s\S]*?mountThreeCard\(detailFrame/, 'detail card must mount only after modal display and layout');
 assert.match(styles, /three-card-sizing-pending[\s\S]*?visibility:hidden !important/, 'card must stay hidden until first fitted render');
@@ -45,3 +45,9 @@ assert.match(styles, /#cardDetailFrame::before \{ content:none !important; \}/, 
 assert.match(styles, /\.three-card-canvas[\s\S]*?background:transparent !important/, 'canvas must remain transparent');
 
 console.log('Three.js card showcase audit passed.');
+
+assert.match(showcase, /const CARD_DISPLAY_SCALE = 1\.15/, 'card display scale must increase by approximately 15 percent');
+assert.match(showcase, /camera\.position\.z = fitDistance \/ CARD_DISPLAY_SCALE/, 'camera fit must apply the same card enlargement at initial render and resize');
+assert.match(showcase, /new THREE\.PlaneGeometry\(cardWidth, cardHeight\), new THREE\.ShaderMaterial/, 'sweep shader must use the exact card plane dimensions');
+assert.match(showcase, /float diagonal=vUv\.x\+vUv\.y\*0\.42/, 'sweep highlight must be rendered in card UV space');
+assert.match(showcase, /float edge=.*smoothstep/, 'sweep highlight must be bounded by card UV edges');

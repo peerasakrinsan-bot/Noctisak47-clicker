@@ -1,6 +1,7 @@
 // Lazy, isolated Three.js card presentation. The game remains fully usable without WebGL.
 const THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 const CARD_FIT_MARGIN = 1.15;
+const CARD_DISPLAY_SCALE = 1.15;
 let threePromise;
 const instances = new WeakMap();
 const generations = new WeakMap();
@@ -127,11 +128,11 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   back.position.z = -0.012;
   group.add(front, back);
 
-  const foil = new THREE.Mesh(new THREE.PlaneGeometry(cardWidth * 1.004, cardHeight * 1.004), new THREE.ShaderMaterial({
+  const foil = new THREE.Mesh(new THREE.PlaneGeometry(cardWidth, cardHeight), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { uTime: { value: 0 }, uColor: { value: rarity === 'mythic' ? new THREE.Color('#b77aff') : rarity === 'elite' ? new THREE.Color('#ffcb68') : new THREE.Color('#5bdcff') } },
     vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-    fragmentShader: 'varying vec2 vUv; uniform float uTime; uniform vec3 uColor; void main(){float sweep=pow(max(0.0,1.0-abs(vUv.x-(fract(uTime*0.16)*1.5-0.25))*3.2),3.0);float bands=0.5+0.5*sin((vUv.x+vUv.y+uTime*0.08)*18.0);float alpha=(0.035+sweep*0.17)*bands;gl_FragColor=vec4(uColor,alpha);}'
+    fragmentShader: 'varying vec2 vUv; uniform float uTime; uniform vec3 uColor; void main(){float phase=fract(uTime*0.22);float diagonal=vUv.x+vUv.y*0.42;float center=mix(-0.55,1.55,phase);float band=exp(-pow((diagonal-center)*5.2,2.0));float core=exp(-pow((diagonal-center)*13.0,2.0));float edge= smoothstep(0.0,0.12,vUv.x)*smoothstep(0.0,0.12,1.0-vUv.x)*smoothstep(0.0,0.12,vUv.y)*smoothstep(0.0,0.12,1.0-vUv.y);float glint=(band*0.20+core*0.34)*edge;float base=0.025*edge;gl_FragColor=vec4(mix(uColor,vec3(1.0),core*0.72),base+glint);}'
   }));
   foil.position.z = 0.018;
   group.add(foil);
@@ -158,7 +159,7 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
       cardHeight / 2 / (half * fitFraction),
       cardWidth / 2 / (half * aspect * fitFraction)
     ) * CARD_FIT_MARGIN;
-    camera.position.z = fitDistance / 1.10;
+    camera.position.z = fitDistance / CARD_DISPLAY_SCALE;
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
     return true;
