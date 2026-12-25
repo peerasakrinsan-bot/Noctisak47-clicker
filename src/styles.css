@@ -8183,3 +8183,7 @@ body.low-vfx .card-inspection-vfx,body.flash-off .card-inspection-vfx{animation:
   opacity:0 !important;
   box-shadow:none !important;
 }
+
+
+/* Prevent the CSS placeholder from flashing at a different size before 3D fit is ready. */
+#cardDetailFrame.three-card-pending { visibility:hidden !important; }
