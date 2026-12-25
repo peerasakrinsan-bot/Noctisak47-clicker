@@ -1399,9 +1399,13 @@ function renderShop() {
 // ── OCA DRAW — ใช้ cardDrawScreen เดิม ไม่เล่น BGM ──
 let _ocaMode = false;
 let _ocaRepeatPurchaseBusy = false;
+// Pending rolls survive an EXIT/reopen in this session, preventing rerolls.
+let _ocaInventoryMode = false;
+let _ocaInventoryPendingDraws = Object.create(null);
 
 function _openOcaDraw(result, onDone) {
   if (!result || !result.card) return false;
+  _ocaInventoryMode = false;
   _ocaMode = true;
   _ocaRepeatPurchaseBusy = false;
   _cardDrawResult = result;
@@ -6556,8 +6560,14 @@ function _finalizeReveal() {
   _showDupeBanner(result);
   $('cardDrawHint').classList.add('hidden');
   $('cardDrawCollectBtn').classList.add('visible');
+  $('cardDrawCollectBtn').disabled = false;
+  if (_ocaInventoryMode) $('cardDrawOcaExitBtn').disabled = true;
   screen.classList.add('is-settled');
   _revealState = 'settled';
+  if (_ocaInventoryMode) {
+    _ocaTicketInProgress = false;
+    updateOcaInventoryBatchUI(true);
+  }
   updateOcaAgainButton();
   _detachSkip();
 }
@@ -6584,6 +6594,7 @@ function _skipReveal() {
 // Full reset back to the idle state (called on every screen open)
 function _resetCardDrawScreen() {
   const screen = $('cardDrawScreen');
+  $('cardDrawStage').style.display = '';
   disposeThreeCard($('cardDrawRevealVfx'));
   if(_revealTimers.length) { _revealTimers.forEach(clearTimeout); _revealTimers = []; }
   _detachSkip();
@@ -6884,6 +6895,11 @@ function _runSurpriseReveal(result, plan, screen) {
           label.classList.remove('pop'); label.style.opacity = '0';
           _showDupeBanner(result);
           $('cardDrawCollectBtn').classList.add('visible');
+          $('cardDrawCollectBtn').disabled = false;
+          if (_ocaInventoryMode) {
+            _ocaTicketInProgress = false;
+            updateOcaInventoryBatchUI(true);
+          }
           updateOcaAgainButton();
           _revealMark('Settled');
         });
@@ -6894,9 +6910,12 @@ function _runSurpriseReveal(result, plan, screen) {
 
 function revealCard(e) {
   const screen = $('cardDrawScreen');
-  // A face-down card is interactive only while a real reward is pending.
-  // This prevents a stale/empty overlay from rendering COLLECTION COMPLETE.
-  if (!_cardDrawResult || !_cardDrawResult.card) return;
+  // Inventory tickets are charged and awarded atomically on the first card tap.
+  if (_ocaInventoryMode) {
+    if (_revealState !== 'idle' || !_commitOcaInventoryDraw()) return;
+  } else if (!_cardDrawResult || !_cardDrawResult.card) {
+    return;
+  }
   // only the idle → charging transition starts here; any later tap is routed
   // to the skip handler (_onSkipTap), so this guard just blocks restarts.
   if(_revealState !== 'idle') return;
@@ -6980,6 +6999,11 @@ function revealCard(e) {
   screen.classList.remove('is-idle');
   screen.classList.add('is-charging');
   _revealState = 'charging';
+  if (_ocaInventoryMode) updateOcaInventoryBatchUI(false);
+  $('cardDrawCollectBtn').disabled = true;
+  $('cardDrawOcaNextBtn').disabled = true;
+  $('cardDrawOcaExitBtn').disabled = true;
+  $('cardDrawOcaAgainBtn').disabled = true;
   _revealMark('ChargeStart', 'dur=' + chargeMs + 'ms');
   // route every subsequent tap to the skip handler (safe: listeners added now
   // do not fire for the tap currently being dispatched)
@@ -7046,6 +7070,11 @@ function revealCard(e) {
           label.style.opacity = '0'; // fade the stamp so it never covers art at rest
           _showDupeBanner(result);
           $('cardDrawCollectBtn').classList.add('visible');
+          $('cardDrawCollectBtn').disabled = false;
+          if (_ocaInventoryMode) {
+            _ocaTicketInProgress = false;
+            updateOcaInventoryBatchUI(true);
+          }
           updateOcaAgainButton();
           _revealMark('Settled');
         });
@@ -7056,6 +7085,10 @@ function revealCard(e) {
 }
 
 function collectCard() {
+  if (_ocaInventoryMode) {
+    if (_revealState === 'settled') exitOcaTicketOpening();
+    return;
+  }
   const result = _cardDrawResult;
   // COLLECT is valid only for a real, fully settled reward. This also makes
   // the touchstart + click pair and rapid double taps idempotent.
@@ -12105,74 +12138,149 @@ function updateOcaInventoryBatchUI(showNext = false) {
   const remaining = validType ? getOcaInventoryBatchRemaining(type, save.ocaTickets) : 0;
   const status = $('cardDrawOcaBatchStatus');
   const nextBtn = $('cardDrawOcaNextBtn');
-  if (status) { status.textContent = validType ? `${type.toUpperCase()} TICKETS LEFT: ${remaining}` : ''; status.classList.toggle('visible', validType); }
-  if (nextBtn) { nextBtn.textContent = `OPEN NEXT · ${remaining} LEFT`; nextBtn.classList.toggle('visible', !!(showNext && hasOcaInventoryBatchNext(type, save.ocaTickets))); nextBtn.disabled = !showNext || !validType || remaining <= 0 || _ocaTicketInProgress; }
+  const exitBtn = $('cardDrawOcaExitBtn');
+  const collectBtn = $('cardDrawCollectBtn');
+  if (status) {
+    status.textContent = validType ? `${type.toUpperCase()} TICKETS LEFT: ${remaining}` : '';
+    status.classList.toggle('visible', !!(_ocaInventoryMode && validType));
+  }
+  if (collectBtn) collectBtn.textContent = _ocaInventoryMode ? 'COLLECT & EXIT' : 'COLLECT';
+  if (exitBtn) {
+    const faceDown = _ocaInventoryMode && _revealState === 'idle' && _ocaTicketInProgress;
+    exitBtn.classList.toggle('visible', faceDown);
+    exitBtn.disabled = !faceDown;
+  }
+  if (nextBtn) {
+    const visible = !!(_ocaInventoryMode && showNext && hasOcaInventoryBatchNext(type, save.ocaTickets));
+    nextBtn.textContent = `OPEN NEXT · ${remaining} LEFT`;
+    nextBtn.classList.toggle('visible', visible);
+    nextBtn.disabled = !visible || _ocaTicketInProgress;
+  }
+  if (collectBtn) collectBtn.disabled = _revealState !== 'settled';
 }
+
+function _showOcaInventoryComplete() {
+  _cardDrawResult = null;
+  _revealState = 'settled';
+  _ocaTicketInProgress = false;
+  $('cardDrawScreen').classList.remove('is-idle','is-charging','is-hinting','is-flipping','is-burst');
+  $('cardDrawScreen').classList.add('is-settled');
+  $('cardDrawStage').style.display = 'none';
+  $('cardDrawRevealedImg').src = '';
+  $('cardDrawRevealedImg').style.display = 'none';
+  _populateRevealedCard(null, null);
+  const completeInfo = $('cardDrawRevealed');
+  completeInfo.style.display = 'flex';
+  completeInfo.classList.remove('show'); void completeInfo.offsetWidth; completeInfo.classList.add('show');
+  $('cardDrawHint').classList.add('hidden');
+  $('cardDrawCollectBtn').classList.add('visible');
+  updateOcaInventoryBatchUI(false);
+}
+
+function _commitOcaInventoryDraw() {
+  const type = _ocaInventoryBatchType;
+  const pending = _ocaInventoryPendingDraws[type];
+  const result = pending && pending.result;
+  if (!_ocaInventoryMode || !_ocaTicketInProgress || !pending) return false;
+  if (!result || !result.card) {
+    _showOcaInventoryComplete();
+    return false;
+  }
+  if (!save.ocaTickets || (save.ocaTickets[type] || 0) <= 0) {
+    delete _ocaInventoryPendingDraws[type];
+    exitOcaTicketOpening();
+    return false;
+  }
+
+  // Re-evaluate duplicate status at commit time in case collection state changed
+  // while this pending roll was left face-down and the player exited.
+  const committedResult = Object.assign({}, result, _prepareCardReward(result.card));
+  // One tap commits the ticket and card reward together, then persists once.
+  save.ocaTickets[type]--;
+  if (committedResult.isDupe) {
+    _awardCardDuplicate(committedResult.card, committedResult);
+  } else {
+    unlockCard(committedResult.card.id);
+    _csLastCards = null;
+    save.savedCards = null;
+  }
+  delete _ocaInventoryPendingDraws[type];
+  _cardDrawResult = committedResult;
+  markSaveDirty('card_opened');
+  doSave();
+  markCardOpenBatch(null);
+  scheduleCloudSync('card_opened', { silentToast: false, batchToast: false, reason: 'card_opened' });
+  updateOcaTicketUI();
+  updateOcaInventoryBatchUI(false);
+  return true;
+}
+
+function exitOcaTicketOpening() {
+  if (!_ocaInventoryMode) return false;
+  if (_revealState !== 'idle' && _revealState !== 'settled') return false;
+  // Keep an uncommitted roll cached in memory so EXIT/reopen cannot reroll it.
+  _resetCardDrawScreen();
+  $('cardDrawScreen').style.display = 'none';
+  _cardDrawResult = null;
+  window._cardDrawOnDone = null;
+  _ocaInventoryMode = false;
+  _ocaMode = false;
+  _ocaTicketInProgress = false;
+  _ocaInventoryBatchType = null;
+  _ocaRepeatPurchaseBusy = false;
+  updateOcaInventoryBatchUI(false);
+  openCardCollection();
+  return true;
+}
+
 function openNextOcaTicket() {
   const type = _ocaInventoryBatchType;
-  if (!_ocaMode || !type || _ocaTicketInProgress || !save.ocaTickets || (save.ocaTickets[type] || 0) <= 0) {
+  if (!_ocaInventoryMode || !_ocaMode || !type || _revealState !== 'settled' || _ocaTicketInProgress || !save.ocaTickets || (save.ocaTickets[type] || 0) <= 0) {
     updateOcaInventoryBatchUI(false);
     return false;
   }
-  updateOcaInventoryBatchUI(false);
   return useOcaTicket(type);
 }
+
 function useOcaTicket(type) {
-  if (_ocaTicketInProgress || (_ocaMode && _cardDrawResult)) return false;
-  if (!['standard','premium','elite'].includes(type)) return;
-  if (_ocaInventoryBatchType && _ocaInventoryBatchType !== type) return;
-  if (!save.ocaTickets || (save.ocaTickets[type] || 0) <= 0) return;
+  if (!['standard','premium','elite'].includes(type)) return false;
+  if (_ocaTicketInProgress) return false;
+  if (_ocaInventoryMode && _revealState !== 'settled' && _revealState !== 'idle') return false;
+  if (!save.ocaTickets || (save.ocaTickets[type] || 0) <= 0) return false;
+
+  // Reuse a pending roll after EXIT; otherwise roll once and cache it.
+  let pending = _ocaInventoryPendingDraws[type];
+  if (!pending) {
+    const weights = type === 'premium' ? CARD_DROP_WEIGHTS_PITY5
+      : type === 'elite' ? CARD_DROP_WEIGHTS_PITY25 : CARD_DROP_WEIGHTS;
+    const tiers = Object.keys(weights);
+    const total = tiers.reduce((sum, key) => sum + weights[key], 0);
+    let roll = Math.random() * total;
+    let tier = tiers[tiers.length - 1];
+    for (const key of tiers) {
+      roll -= weights[key];
+      if (roll <= 0) { tier = key; break; }
+    }
+    const pool = CARD_POOL.filter(card => card.rarity === tier);
+    const card = pool.length ? pool[Math.floor(Math.random() * pool.length)] : CARD_POOL[0];
+    pending = { result: card ? Object.assign({ card, tier }, _prepareCardReward(card)) : null };
+    _ocaInventoryPendingDraws[type] = pending;
+  }
+
+  _ocaMode = true;
+  _ocaInventoryMode = true;
   _ocaInventoryBatchType = type;
   _ocaTicketInProgress = true;
-
-  try {
-    // Select drop weights and prepare a valid reward before consuming the ticket.
-    var weights;
-    if      (type === 'premium') weights = CARD_DROP_WEIGHTS_PITY5;
-    else if (type === 'elite')   weights = CARD_DROP_WEIGHTS_PITY25;
-    else                         weights = CARD_DROP_WEIGHTS;
-
-    // Roll tier
-    var tiers = Object.keys(weights);
-    var total = tiers.reduce(function(s, t) { return s + weights[t]; }, 0);
-    var r = Math.random() * total;
-    var tier = tiers[tiers.length - 1];
-    for (var i = 0; i < tiers.length; i++) {
-      r -= weights[tiers[i]];
-      if (r <= 0) { tier = tiers[i]; break; }
-    }
-
-    // Pick random card from tier pool
-    var pool = CARD_POOL.filter(function(c) { return c.rarity === tier; });
-    var card = pool.length ? pool[Math.floor(Math.random() * pool.length)] : CARD_POOL[0];
-    if (!card) {
-      _ocaTicketInProgress = false;
-      _ocaInventoryBatchType = null;
-      updateOcaInventoryBatchUI(false);
-      return false;
-    }
-    var reward = _prepareCardReward(card);
-
-    // Commit exactly one ticket only after a valid card reward exists.
-    save.ocaTickets[type]--;
-    markSaveDirty('card_purchase');
-    doSave();
-    scheduleCloudSync('card_purchase');
-
-    _openOcaDraw(
-      Object.assign({ card: card, tier: tier }, reward),
-      function() {
-        _ocaTicketInProgress = false;
-        _ocaInventoryBatchType = null;
-        updateOcaInventoryBatchUI(false);
-        openCardCollection();
-      }
-    );
-    return true;
-  } catch(e) {
-    _ocaTicketInProgress = false;
-    throw e;
-  }
+  _cardDrawResult = null;
+  window._cardDrawOnDone = null;
+  $('cardDrawPityBanner').textContent = '';
+  $('cardDrawPityBanner').style.display = 'none';
+  _resetCardDrawScreen();
+  _hideAllScreens();
+  $('cardDrawScreen').style.display = 'flex';
+  if (!pending.result || !pending.result.card) _showOcaInventoryComplete();
+  else updateOcaInventoryBatchUI(false);
+  return true;
 }
 
 function updateOcaTicketUI() {
@@ -12863,7 +12971,7 @@ Object.assign(window, {
   buyOCA, confirmOCA, cancelOCA, useOcaTicket, openNextOcaTicket,
   // ── cards ──
   openCardCollection, closeCardCollection, closeCardModal, upgradeCardStar,
-  collectCard, revealCard,
+  collectCard, revealCard, exitOcaTicketOpening,
   // ── pre-run reroll (card slot) ──
   _csBack, _csConfirmClick, _csRerollClick,
   _rerollConfirmCancel, _rerollConfirmExecute,

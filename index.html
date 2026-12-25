@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="NOCTISAK47">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#ff2233">
-<meta name="app-version" content="2026.12.25.1">
+<meta name="app-version" content="2026.12.25.2">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="format-detection" content="telephone=no">
 <!-- บังคับ browser ไม่ cache HTML หลัก -->
@@ -16,7 +16,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 
-<link rel="manifest" href="./manifest.json?v=2026.12.25.1">
+<link rel="manifest" href="./manifest.json?v=2026.12.25.2">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/ui/apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="167x167" href="/assets/ui/apple-touch-icon-167x167.png">
 <link rel="apple-touch-icon" sizes="152x152" href="/assets/ui/apple-touch-icon-152x152.png">
@@ -499,14 +499,11 @@
       </div>
       <div id="cardDrawHint">TAP CARD TO REVEAL</div>
       <div id="cardDrawOcaBatchStatus" aria-live="polite"></div>
-      <button id="cardDrawCollectBtn"
-        onclick="collectCard()"
-        ontouchstart="event.preventDefault();collectCard();">COLLECT</button>
-      <button id="cardDrawOcaNextBtn" type="button" disabled onclick="openNextOcaTicket()"
-        ontouchstart="event.preventDefault();openNextOcaTicket();">OPEN NEXT</button>
+      <button id="cardDrawOcaExitBtn" type="button" disabled onclick="exitOcaTicketOpening()">EXIT</button>
+      <button id="cardDrawCollectBtn" disabled onclick="collectCard()">COLLECT</button>
+      <button id="cardDrawOcaNextBtn" type="button" disabled onclick="openNextOcaTicket()">OPEN NEXT</button>
       <button id="cardDrawOcaAgainBtn" type="button" disabled aria-hidden="true"
-        onclick="buyOCAAgain()"
-        ontouchstart="event.preventDefault();buyOCAAgain();">BUY OCA AGAIN</button>
+        onclick="buyOCAAgain()">BUY OCA AGAIN</button>
     </div>
   </div>
 </div>
