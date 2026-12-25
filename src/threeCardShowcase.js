@@ -139,7 +139,7 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   foil.position.z = 0.018;
   group.add(foil);
 
-  const state = { renderer, scene, camera, group, geometry, frontTexture, backTexture, materials: [front.material, back.material, foil.material], foil, raf: 0, observer: null, resize: null, pointer: null, pointerLeave: null, visible: true, paused: false, src, start: performance.now(), host, fallback, cardWidth, cardHeight };
+  const state = { renderer, scene, camera, group, geometry, frontTexture, backTexture, materials: [front.material, back.material, foil.material], foil, raf: 0, observer: null, resize: null, pointer: null, pointerLeave: null, visible: true, paused: false, src, interactive, start: performance.now(), host, fallback, cardWidth, cardHeight };
   instances.set(host, state);
 
   // One deterministic fit function is used for the initial reveal and every
@@ -219,6 +219,11 @@ export function pauseThreeCard(host) {
   state.paused = true;
   cancelAnimationFrame(state.raf);
   state.raf = 0;
+  state.observer?.disconnect();
+  state.observer = null;
+  if (state.pointer) host.removeEventListener('pointermove', state.pointer);
+  if (state.pointerLeave) host.removeEventListener('pointerleave', state.pointerLeave);
+  document.removeEventListener('visibilitychange', state.visibility);
 }
 
 export function resumeThreeCard(host) {
@@ -226,6 +231,12 @@ export function resumeThreeCard(host) {
   if (!state || document.hidden) return false;
   state.paused = false;
   state.resize?.();
+  if (!state.observer) { state.observer = new ResizeObserver(() => state.resize?.()); state.observer.observe(host); }
+  if (state.interactive && state.pointer) {
+    host.addEventListener('pointermove', state.pointer, { passive:true });
+    host.addEventListener('pointerleave', state.pointerLeave, { passive:true });
+  }
+  document.addEventListener('visibilitychange', state.visibility);
   cancelAnimationFrame(state.raf);
   state.raf = requestAnimationFrame(state.tick);
   return true;
