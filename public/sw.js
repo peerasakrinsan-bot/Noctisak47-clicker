@@ -1,5 +1,5 @@
 // NOCTISAK47: OVERDRIVE RAMPAGE — Service Worker
-const APP_VERSION = '__APP_VERSION__';
+const APP_VERSION = '__APP_VERSION__-oca-ticket-flow-20261225.1';
 const CACHE_NAME = 'noctisak47-' + APP_VERSION;
 
 // Precache = first-run / default-offline experience only. Heavy progressive
