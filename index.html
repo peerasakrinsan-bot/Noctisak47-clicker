@@ -11,75 +11,10 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="format-detection" content="telephone=no">
 <!-- บังคับ browser ไม่ cache HTML หลัก -->
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<script>
-  // Single app build/cache version. Bump this on deploys that change HTML/CSS/JS or SW behavior.
-  window.NOCTISAK47_APP_VERSION = '2026.12.24.3';
-  window.NOCTISAK47_APP_CACHE_NAME = 'noctisak47-' + window.NOCTISAK47_APP_VERSION;
 
-  (function guardAppVersion() {
-    const VERSION_KEY = 'noctisak47_app_version';
-    const RELOAD_KEY = 'noctisak47_version_reload_done';
-    const appVersion = window.NOCTISAK47_APP_VERSION;
-    const isDevHost = /^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/i.test(location.hostname) || location.protocol === 'file:';
-    let storedVersion = null;
-    let versionChanged = false;
-    let clearedAppCaches = false;
-    let reloaded = false;
-
-    function logVersionState() {
-      if (!isDevHost) return;
-      console.info('[app-version]', {
-        current: appVersion,
-        stored: storedVersion,
-        versionChanged,
-        clearedAppCaches,
-        reloaded,
-      });
-    }
-
-    try { storedVersion = localStorage.getItem(VERSION_KEY); } catch(e) {}
-    versionChanged = storedVersion !== appVersion;
-
-    window.NOCTISAK47_VERSION_READY = (async () => {
-      if (!versionChanged) {
-        try { sessionStorage.removeItem(RELOAD_KEY); } catch(e) {}
-        logVersionState();
-        return;
-      }
-
-      // Preserve player progression/save data. Only app-owned Cache Storage buckets are deleted.
-      if ('caches' in window) {
-        try {
-          const keys = await caches.keys();
-          const appKeys = keys.filter(key => /^noctisak47[-_]/.test(key));
-          await Promise.all(appKeys.map(key => caches.delete(key)));
-          clearedAppCaches = appKeys.length > 0;
-        } catch(e) {
-          if (isDevHost) console.warn('[app-version] cache cleanup failed', e);
-        }
-      }
-
-      try { localStorage.setItem(VERSION_KEY, appVersion); } catch(e) {}
-
-      let reloadAlreadyDone = false;
-      try { reloadAlreadyDone = sessionStorage.getItem(RELOAD_KEY) === appVersion; } catch(e) {}
-      if (!reloadAlreadyDone && storedVersion) {
-        reloaded = true;
-        logVersionState();
-        try { sessionStorage.setItem(RELOAD_KEY, appVersion); } catch(e) {}
-        const url = new URL(location.href);
-        url.searchParams.set('appv', appVersion);
-        location.replace(url.toString());
-        return;
-      }
-
-      logVersionState();
-    })();
-  })();
-</script>
 <link rel="manifest" href="./manifest.json?v=2026.12.24.1">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/ui/apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="167x167" href="/assets/ui/apple-touch-icon-167x167.png">
