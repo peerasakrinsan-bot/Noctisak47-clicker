@@ -5932,7 +5932,7 @@ function renderCardFusionPanel(card) {
   if (abilityPreview.length) {
     body += '<div class="cf-bonus"><span>PERMANENT PASSIVE EFFECTS</span></div>';
     body += '<div class="cf-ability-preview">' + abilityPreview.map(item => '<div class="cf-stat cf-stat--' + item.category + '"><span>' + item.label + '</span><strong>' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>').join('') + '</div>';
-    body += '<div class="cf-next-hint">ALWAYS ACTIVE · BONUS FROM THIS CARD\\'S STAR RANK</div>';
+    body += '<div class="cf-next-hint">ALWAYS ACTIVE · BONUS FROM THIS CARD\'S STAR RANK</div>';
   } else {
     body += '<div class="cf-bonus"><span>NO PERMANENT PASSIVE</span></div>';
     body += '<div class="cf-next-hint">UNIQUE TRIGGER EFFECT · ACTIVE CARD ONLY</div>';
