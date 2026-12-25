@@ -1944,7 +1944,21 @@
     width:min(86vw,420px);
     pointer-events:none; /* re-enabled on the interactive button below */
   }
-  #cardDrawBelow #cardDrawCollectBtn { pointer-events:auto; }
+  #cardDrawBelow #cardDrawCollectBtn,
+  #cardDrawBelow #cardDrawOcaExitBtn,
+  #cardDrawBelow #cardDrawOcaNextBtn { pointer-events:auto; }
+
+  #cardDrawOcaExitBtn {
+    display:none; position:relative; z-index:3; margin-top:10px;
+    width:min(86vw,320px); min-height:42px; padding:10px 14px;
+    border:1px solid rgba(255,255,255,.28); background:rgba(0,0,0,.88);
+    color:#aaa; font-family:'Oswald',sans-serif; font-size:14px;
+    letter-spacing:3px; cursor:pointer; touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #cardDrawOcaExitBtn.visible { display:block; }
+  #cardDrawOcaExitBtn:disabled { opacity:.45; cursor:not-allowed; }
+  #cardDrawOcaExitBtn:not(:disabled):active { filter:brightness(.85); transform:var(--ui-press-down); }
 
   /* ══ REVEALED CARD INFO (text column below the stage) ══ */
   #cardDrawRevealed {
