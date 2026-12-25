@@ -8141,4 +8141,4 @@ body.low-vfx .card-inspection-vfx,body.flash-off .card-inspection-vfx{animation:
 .card-fullscreen-3d.is-fallback .card-fullscreen-fallback { display:block; }
 .card-fullscreen-close { position:absolute; top:max(16px,env(safe-area-inset-top)); right:max(16px,env(safe-area-inset-right)); z-index:5; width:44px; height:44px; border:1px solid rgba(255,255,255,.35); border-radius:50%; background:rgba(20,24,35,.85); color:#fff; font-size:30px; line-height:1; }
 body.card-fullscreen-open { overflow:hidden; }
-@media(max-width:620px) { #cardModalContent.card-detail-vfx #cardDetailFrame { width:min(72%,322px) !important; } .card-fullscreen-3d-host { width:84vw; height:86vh; } }
+@media(max-width:620px) { #cardModalContent.card-detail-vfx #cardDetailFrame { width:min(49.8%,322px) !important; } .card-fullscreen-3d-host { width:84vw; height:86vh; } }
