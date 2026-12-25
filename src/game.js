@@ -7500,12 +7500,24 @@ function openCardModal(card) {
   _cdBuildParticles(card.rarity, themeColor);
   if (card.rarity === 'elite' || card.rarity === 'mythic') playCardDetailVfx(card.id,card.rarity,document.getElementById('cardDetailVfxHost'));
 
-  // Premium 3D inspection is lazy-loaded and cosmetic-only; CSS remains the fallback.
+  // Lay out the modal before starting Three.js. The 3D host stays hidden until
+  // its texture dimensions and the single camera-fit calculation are ready.
   const detailFrame = document.getElementById('cardDetailFrame');
-  if (detailFrame) mountThreeCard(detailFrame, { src: card.img || img.src, rarity: card.rarity, interactive: true });
-
+  if (detailFrame) {
+    disposeThreeCard(detailFrame);
+    detailFrame.classList.add('three-card-sizing-pending');
+  }
   renderCardFusionPanel(card);
   $('cardModal').style.display = 'flex';
+  if (detailFrame) {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (detailFrame.isConnected && $('cardModal').style.display === 'flex') {
+          mountThreeCard(detailFrame, { src: card.img || img.src, rarity: card.rarity, interactive: true });
+        }
+      });
+    });
+  }
 
   // Open choreography: modal fades in → hero card rises → aura/shimmer activate
   // → ability sections reveal → one selection burst. All GPU-only (transform/
