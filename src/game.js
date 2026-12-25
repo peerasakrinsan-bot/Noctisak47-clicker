@@ -7381,41 +7381,20 @@ function renderCardCollection() {
   // to avoid race where IntersectionObserver root is display:none at creation time.
   // renderCardCollection() only builds DOM; observer wiring happens after screen is visible.
 
-  // PERF R2: single delegated tap listener on grid (avoids N listeners for N cards)
-  // Guard: only attach once per grid element lifetime (innerHTML='' doesn't remove grid listeners)
+  // PERF R2: one delegated click listener handles mouse, touch and keyboard activation.
+  // Do not cancel touchend: doing so can suppress the browser's synthesized click
+  // on mobile, leaving the card apparently unresponsive.
+  // Guard: only attach once per grid element lifetime (innerHTML='' keeps grid listeners).
   if (!grid._perfR2ListenersAttached) {
     grid._perfR2ListenersAttached = true;
-    let _tapStartX = 0, _tapStartY = 0, _tapStartT = 0, _tapTargetId = null;
-
-    grid.addEventListener('touchstart', e => {
-      const touch = e.touches[0];
-      _tapStartX = touch.clientX;
-      _tapStartY = touch.clientY;
-      _tapStartT = Date.now();
-      // Find nearest UNLOCKED cc-card ancestor — locked ? slots are not tappable
-      const ccCard = e.target.closest('.cc-card.unlocked');
-      _tapTargetId = ccCard ? ccCard.dataset.cardId : null;
-    }, { passive: true });
-
-    grid.addEventListener('touchend', e => {
-      if (!_tapTargetId) return;
-      const touch = e.changedTouches[0];
-      const dx = Math.abs(touch.clientX - _tapStartX);
-      const dy = Math.abs(touch.clientY - _tapStartY);
-      const dt = Date.now() - _tapStartT;
-      if (dx < 8 && dy < 8 && dt < 300) {
-        e.preventDefault();
-        const card = CARD_POOL.find(c => c.id === _tapTargetId);
-        if (card) openCardModal(card);
-      }
-      _tapTargetId = null;
-    }, { passive: false });
-
     grid.addEventListener('click', e => {
-      const ccCard = e.target.closest('.cc-card.unlocked');
+      const target = e.target instanceof Element ? e.target : e.target?.parentElement;
+      const ccCard = target && target.closest('.cc-card.unlocked');
       if (!ccCard) return;
-      const card = CARD_POOL.find(c => c.id === ccCard.dataset.cardId);
-      if (card) openCardModal(card);
+      const cardId = String(ccCard.dataset.cardId || '');
+      if (!cardId) return;
+      const card = CARD_POOL.find(c => String(c.id) === cardId);
+      if (card && isCardUnlocked(card.id)) openCardModal(card);
     });
   }
 }
