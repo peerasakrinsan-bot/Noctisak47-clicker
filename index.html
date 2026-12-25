@@ -436,6 +436,8 @@
 <!-- reveal VFX layers are purely cosmetic; aria-hidden + pointer-events:none -->
 <div id="cardDrawScreen" class="is-idle" style="display:none;">
   <div id="cardDrawBg"></div>
+  <button id="cardDrawOcaCloseBtn" type="button" aria-label="Exit card opening" onclick="exitOcaTicketOpening()">✕</button>
+  <div id="cardDrawTicketCount" aria-live="polite"></div>
   <div id="cardDrawRitual" class="reveal-ritual-ring" aria-hidden="true"></div>
   <div id="cardDrawFloor" class="reveal-floor-glow" aria-hidden="true"></div>
   <div id="cardDrawVignette" class="reveal-vignette" aria-hidden="true"></div>
@@ -499,7 +501,7 @@
       </div>
       <div id="cardDrawHint">TAP CARD TO REVEAL</div>
       <div id="cardDrawOcaBatchStatus" aria-live="polite"></div>
-      <button id="cardDrawOcaExitBtn" type="button" disabled onclick="exitOcaTicketOpening()">EXIT</button>
+      <button id="cardDrawOcaExitBtn" type="button" disabled aria-hidden="true" onclick="exitOcaTicketOpening()">EXIT</button>
       <button id="cardDrawCollectBtn" disabled onclick="collectCard()">COLLECT</button>
       <button id="cardDrawOcaNextBtn" type="button" disabled onclick="openNextOcaTicket()">OPEN NEXT</button>
       <button id="cardDrawOcaAgainBtn" type="button" disabled aria-hidden="true"

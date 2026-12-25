@@ -6688,8 +6688,8 @@ function _populateRevealedCard(result, tier) {
 function _showDupeBanner(result) {
   const dupeBanner = $('cardDrawDupeBanner');
   if(result && result.isDupe) {
-    const rewardText = result.dupeCopies > 0 ? '+1 FUSION COPY' : '+' + Number(result.dupeCoins || 0).toLocaleString() + ' ZENY';
-    const rewardLabel = result.dupeCopies > 0 ? 'DUPLICATE — FUSION MATERIAL' : '5-STAR DUPLICATE';
+    const rewardText = result.dupeCopies > 0 ? '+1 Fusion Copy' : '+' + Number(result.dupeCoins || 0).toLocaleString() + ' ZENY';
+    const rewardLabel = result.dupeCopies > 0 ? 'การ์ดซ้ำ · +1 Fusion Copy' : 'การ์ดซ้ำ';
     dupeBanner.innerHTML = '<div class="dupe-label">' + rewardLabel + '</div>' + '<div class="dupe-amount">' + rewardText + '</div>';
     dupeBanner.style.display = 'block';
     dupeBanner.style.animation = 'none';
@@ -12139,16 +12139,29 @@ function updateOcaInventoryBatchUI(showNext = false) {
   const status = $('cardDrawOcaBatchStatus');
   const nextBtn = $('cardDrawOcaNextBtn');
   const exitBtn = $('cardDrawOcaExitBtn');
+  const closeBtn = $('cardDrawOcaCloseBtn');
+  const ticketCount = $('cardDrawTicketCount');
   const collectBtn = $('cardDrawCollectBtn');
   if (status) {
-    status.textContent = validType ? `${type.toUpperCase()} TICKETS LEFT: ${remaining}` : '';
-    status.classList.toggle('visible', !!(_ocaInventoryMode && validType));
+    status.textContent = '';
+    status.classList.remove('visible');
+  }
+  if (ticketCount) {
+    ticketCount.textContent = validType && _ocaInventoryMode
+      ? `ตั๋ว ${type.charAt(0).toUpperCase() + type.slice(1)} × ${remaining}`
+      : '';
+    ticketCount.hidden = !(validType && _ocaInventoryMode);
   }
   if (collectBtn) collectBtn.textContent = _ocaInventoryMode ? 'COLLECT & EXIT' : 'COLLECT';
+  const faceDown = _ocaInventoryMode && _revealState === 'idle' && _ocaTicketInProgress;
   if (exitBtn) {
-    const faceDown = _ocaInventoryMode && _revealState === 'idle' && _ocaTicketInProgress;
-    exitBtn.classList.toggle('visible', faceDown);
-    exitBtn.disabled = !faceDown;
+    exitBtn.classList.remove('visible');
+    exitBtn.disabled = true;
+    exitBtn.setAttribute('aria-hidden', 'true');
+  }
+  if (closeBtn) {
+    closeBtn.hidden = !faceDown;
+    closeBtn.disabled = !faceDown;
   }
   if (nextBtn) {
     const visible = !!(_ocaInventoryMode && showNext && hasOcaInventoryBatchNext(type, save.ocaTickets));
