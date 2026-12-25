@@ -8443,3 +8443,207 @@ body.card-fullscreen-open { overflow:hidden; }
   #cardDrawCollectBtn { min-height: 44px; height: 44px; font-size: 14px; }
   #cardDrawOcaNextBtn { min-height: 40px; height: 40px; font-size: 13px; }
 }
+
+
+/* OCA CARD DRAW UI RESTORE — keep the card anchored and put all copy/actions
+   in a separate viewport layer below it. This prevents the hint and controls
+   from overlapping the card or being clipped by the card's containing block. */
+#cardDrawScreen {
+  --card-anchor-top: 39%;
+  --oca-card-width: min(45vw, 36dvh, 220px);
+  justify-content: flex-start;
+  overflow: hidden;
+}
+#cardDrawArea {
+  position: absolute;
+  left: 50%;
+  top: var(--card-anchor-top);
+  transform: translate(-50%, -50%);
+  width: var(--oca-card-width);
+  max-width: var(--oca-card-width);
+  z-index: 3;
+}
+#cardDrawStage {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  filter: drop-shadow(0 0 16px rgba(255,190,55,.48))
+          drop-shadow(0 0 34px rgba(255,153,20,.22));
+}
+#cardDrawBelow {
+  position: fixed;
+  left: 5vw;
+  right: 5vw;
+  top: calc(var(--card-anchor-top) + (var(--oca-card-width) * .666667) + 14px);
+  bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  transform: none;
+  width: auto;
+  max-height: none;
+  height: auto;
+  margin: 0;
+  padding: 0 0 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: clamp(5px, 1vh, 10px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  z-index: 10;
+  pointer-events: none;
+}
+#cardDrawRevealed {
+  display: none;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: min(30dvh, 260px);
+  overflow: hidden;
+  align-items: center;
+  flex-direction: column;
+  gap: clamp(3px, .7vh, 7px);
+  pointer-events: auto;
+}
+#cardDrawRevealedName {
+  width: 100%;
+  font-size: clamp(22px, 6vw, 36px);
+  line-height: 1.05;
+  text-align: center;
+}
+#cardDrawRevealedTier {
+  font-size: clamp(12px, 3.5vw, 17px);
+  line-height: 1.2;
+}
+#cardDrawDescWrap {
+  width: 100%;
+  min-height: 0;
+  max-height: clamp(40px, 9dvh, 86px);
+}
+#cardDrawDescScroll {
+  max-height: inherit;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#cardDrawRevealedEffect {
+  font-size: clamp(16px, 4.5vw, 23px);
+  line-height: 1.2;
+  text-align: center;
+}
+#cardDrawRewardSlot {
+  flex: 0 0 auto;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+}
+#cardDrawDupeBanner {
+  display: inline-block !important;
+  max-width: 100%;
+  margin: 2px auto 0;
+  padding: 5px 11px;
+  border: 1px solid rgba(255,204,0,.58);
+  border-radius: 8px;
+  background: rgba(92,48,0,.35);
+  color: #ffcc00;
+  font: 700 12px/1.2 'Sarabun', sans-serif;
+  text-align: center;
+}
+#cardDrawHint {
+  order: 0;
+  display: block;
+  width: 100%;
+  min-height: 24px;
+  margin: 0;
+  padding: 2px 0;
+  color: #ffe27a;
+  font: 700 clamp(13px, 4vw, 18px)/1.35 'Oswald', sans-serif;
+  letter-spacing: 3px;
+  text-align: center;
+  text-shadow: 0 1px 5px rgba(0,0,0,.95), 0 0 12px rgba(255,204,0,.55);
+  pointer-events: none;
+}
+#cardDrawHint.hidden { display: none !important; }
+#cardDrawRevealed { order: 0; }
+#cardDrawOcaBatchStatus { display: none !important; }
+#cardDrawOcaExitBtn { display: none !important; }
+#cardDrawCollectBtn,
+#cardDrawOcaNextBtn {
+  box-sizing: border-box;
+  position: relative;
+  z-index: 12;
+  width: 100%;
+  max-width: 100%;
+  flex: 0 0 auto;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 8px 14px;
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: auto;
+  font: 700 clamp(16px, 4.4vw, 20px)/1 'Oswald', sans-serif;
+  letter-spacing: 3px;
+}
+#cardDrawCollectBtn {
+  order: 1;
+  height: 60px;
+  min-height: 60px;
+  border: 0;
+  border-radius: 0;
+  background: #ffcc00;
+  color: #080808;
+  visibility: hidden;
+  animation: none !important;
+}
+#cardDrawCollectBtn.visible {
+  display: flex !important;
+  visibility: visible;
+}
+#cardDrawOcaNextBtn {
+  order: 2;
+  height: 48px;
+  min-height: 48px;
+  border: 2px solid #00ffee;
+  border-radius: 0;
+  background: rgba(0,0,0,.82);
+  color: #00ffee;
+}
+#cardDrawOcaNextBtn.visible { display: flex !important; }
+#cardDrawCollectBtn:active,
+#cardDrawOcaNextBtn:active { transform: scale(.985); }
+#cardDrawOcaAgainBtn { display: none !important; }
+
+@media (max-height: 720px) {
+  #cardDrawScreen {
+    --card-anchor-top: 37%;
+    --oca-card-width: min(45vw, 32dvh, 200px);
+  }
+  #cardDrawBelow {
+    top: calc(var(--card-anchor-top) + (var(--oca-card-width) * .666667) + 10px);
+    gap: 4px;
+  }
+  #cardDrawRevealed { max-height: 26dvh; gap: 2px; }
+  #cardDrawRevealedName { font-size: clamp(19px, 5.5vw, 29px); }
+  #cardDrawRevealedEffect { font-size: clamp(14px, 3.8vw, 19px); }
+  #cardDrawDescWrap { max-height: 6dvh; }
+  #cardDrawCollectBtn { height: 54px; min-height: 54px; }
+  #cardDrawOcaNextBtn { height: 46px; min-height: 46px; }
+}
+@media (max-height: 580px) {
+  #cardDrawScreen {
+    --card-anchor-top: 33%;
+    --oca-card-width: min(42vw, 25dvh, 170px);
+  }
+  #cardDrawBelow {
+    top: calc(var(--card-anchor-top) + (var(--oca-card-width) * .666667) + 7px);
+    gap: 3px;
+  }
+  #cardDrawRevealed { max-height: 22dvh; }
+  #cardDrawRevealedName { font-size: 18px; }
+  #cardDrawRevealedEffect { font-size: 13px; }
+  #cardDrawDescWrap { max-height: 5dvh; }
+  #cardDrawCollectBtn { height: 46px; min-height: 46px; font-size: 14px; }
+  #cardDrawOcaNextBtn { height: 40px; min-height: 40px; font-size: 13px; }
+}
