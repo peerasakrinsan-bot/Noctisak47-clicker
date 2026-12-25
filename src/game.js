@@ -6560,6 +6560,8 @@ function _finalizeReveal() {
   _showDupeBanner(result);
   $('cardDrawHint').classList.add('hidden');
   $('cardDrawCollectBtn').classList.add('visible');
+  $('cardDrawCollectBtn').disabled = false;
+  if (_ocaInventoryMode) $('cardDrawOcaExitBtn').disabled = true;
   screen.classList.add('is-settled');
   _revealState = 'settled';
   if (_ocaInventoryMode) {
@@ -6893,6 +6895,7 @@ function _runSurpriseReveal(result, plan, screen) {
           label.classList.remove('pop'); label.style.opacity = '0';
           _showDupeBanner(result);
           $('cardDrawCollectBtn').classList.add('visible');
+          $('cardDrawCollectBtn').disabled = false;
           if (_ocaInventoryMode) {
             _ocaTicketInProgress = false;
             updateOcaInventoryBatchUI(true);
@@ -7067,6 +7070,7 @@ function revealCard(e) {
           label.style.opacity = '0'; // fade the stamp so it never covers art at rest
           _showDupeBanner(result);
           $('cardDrawCollectBtn').classList.add('visible');
+          $('cardDrawCollectBtn').disabled = false;
           if (_ocaInventoryMode) {
             _ocaTicketInProgress = false;
             updateOcaInventoryBatchUI(true);
