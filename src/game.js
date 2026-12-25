@@ -12163,6 +12163,8 @@ function _showOcaInventoryComplete() {
   _cardDrawResult = null;
   _revealState = 'settled';
   _ocaTicketInProgress = false;
+  $('cardDrawScreen').classList.remove('is-idle','is-charging','is-hinting','is-flipping','is-burst');
+  $('cardDrawScreen').classList.add('is-settled');
   $('cardDrawStage').style.display = 'none';
   $('cardDrawRevealedImg').src = '';
   $('cardDrawRevealedImg').style.display = 'none';
@@ -12183,7 +12185,8 @@ function _commitOcaInventoryDraw() {
     return false;
   }
   if (!save.ocaTickets || (save.ocaTickets[type] || 0) <= 0) {
-    _showOcaInventoryComplete();
+    delete _ocaInventoryPendingDraws[type];
+    exitOcaTicketOpening();
     return false;
   }
 
