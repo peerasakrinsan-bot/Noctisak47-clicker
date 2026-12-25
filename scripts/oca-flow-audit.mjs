@@ -17,6 +17,9 @@ assert.match(bridge, /\bexitOcaTicketOpening\b/, 'face-down EXIT handler is expo
 const reveal = game.match(/function revealCard\(e\)\s*\{([\s\S]*?)\n\}/)?.[1] || '';
 assert.match(reveal, /_commitOcaInventoryDraw\(\)/, 'OCA ticket is committed only on the first card tap');
 assert.match(reveal, /if \(_revealState !== 'idle' \|\| !_commitOcaInventoryDraw\(\)\) return;/, 'double taps cannot commit twice');
+assert.match(reveal, /cardDrawCollectBtn'\)\.disabled = true/, 'COLLECT is disabled during reveal');
+assert.match(reveal, /cardDrawOcaNextBtn'\)\.disabled = true/, 'OPEN NEXT is disabled during reveal');
+assert.match(reveal, /cardDrawOcaExitBtn'\)\.disabled = true/, 'EXIT is disabled during reveal');
 
 const commit = game.match(/function _commitOcaInventoryDraw\(\)\s*\{([\s\S]*?)\n\}/)?.[1] || '';
 assert.match(commit, /if \(!result \|\| !result\.card\)/, 'missing card never consumes a ticket');
@@ -24,6 +27,9 @@ assert.match(commit, /save\.ocaTickets\[type\]--/, 'ticket decrement happens in 
 assert.match(commit, /_awardCardDuplicate\(committedResult\.card, committedResult\)/, 'duplicate rewards are granted during tap commit');
 assert.match(commit, /unlockCard\(committedResult\.card\.id\)/, 'new cards are granted during tap commit');
 assert.match(commit, /doSave\(\)/, 'ticket and card reward are persisted after tap commit');
+assert.match(commit, /markCardOpenBatch\(null\)/, 'OCA tap commit preserves card-open batch handling');
+const complete = game.match(/function _showOcaInventoryComplete\(\)\s*\{([\s\S]*?)\n\}/)?.[1] || '';
+assert.match(complete, /cardDrawRevealedImg'\)\.style\.display = 'none'/, 'collection-complete state never displays a broken card image');
 
 const ticketFlow = game.match(/function useOcaTicket\(type\)\s*\{([\s\S]*?)\n\}/)?.[1] || '';
 assert.doesNotMatch(ticketFlow, /save\.ocaTickets\[type\]--/, 'opening the face-down screen does not consume a ticket');
