@@ -5939,7 +5939,7 @@ function renderCardFusionPanel(card) {
   if (star < 5) {
     let buttonText = canUpgrade ? 'AWAKEN TO ' + (star + 1) + ' ★' : copies < required ? 'NEED ' + (required - copies) + ' MORE ' + (required - copies === 1 ? 'COPY' : 'COPIES') : 'NOT ENOUGH ZENY';
     body += '<div class="cf-compact-materials"><span><small>COPIES</small><strong>' + copies + ' / ' + required + '</strong></span><span><small>ZENY</small><strong>' + formatNum(cost) + '</strong></span></div>';
-    body += '<button class="cf-upgrade-btn" type="button" data-card-upgrade="' + card.id + '" ' + (canUpgrade ? '' : 'disabled') + '>' + buttonText + '</button>';
+    // Upgrade action is rendered beside CLOSE in the persistent footer.
   } else {
     body += '<div class="cf-compact-materials"><span><small>COPIES</small><strong>' + copies + '</strong></span><span><small>ZENY / COPY</small><strong>' + formatNum(getMaxStarDuplicateZeny(card.rarity)) + '</strong></span></div>';
     body += '<div class="cf-max-title">✦ PRISMATIC AWAKENED ✦</div>';
@@ -5953,8 +5953,14 @@ function renderCardFusionPanel(card) {
     if (star < 5) hintText += ' · NEXT: ' + nextNames[star];
     hints.textContent = hintText;
   }
-  const upgradeButton = panel.querySelector('[data-card-upgrade]');
-  if (upgradeButton) upgradeButton.addEventListener('click', () => upgradeCardStar(card.id));
+  const upgradeSlot = $('cardModalUpgradeSlot');
+  if (upgradeSlot) {
+    upgradeSlot.innerHTML = star < 5
+      ? '<button class="cf-upgrade-btn" type="button" data-card-upgrade="' + card.id + '" ' + (canUpgrade ? '' : 'disabled') + '>' + buttonText + '</button>'
+      : '';
+    const upgradeButton = upgradeSlot.querySelector('[data-card-upgrade]');
+    if (upgradeButton) upgradeButton.addEventListener('click', () => upgradeCardStar(card.id));
+  }
 }
 function _cardFusionRefreshUI(cardId) {
   const card = CARD_POOL.find(item => item.id === cardId);
