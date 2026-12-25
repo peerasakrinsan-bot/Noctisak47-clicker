@@ -8202,3 +8202,121 @@ body.card-fullscreen-open { overflow:hidden; }
 }
 
 #cardDrawScreen:not(.is-idle) #cardDrawOcaCloseBtn { display:none!important; }
+
+
+/* OCA REVEALED LAYOUT FIX — keep card anchor fixed; stack all UI below it. */
+#cardDrawScreen {
+  --card-anchor-top: 33%;
+  --oca-card-width: min(45vw, 36dvh, 220px);
+}
+#cardDrawArea {
+  width: var(--oca-card-width);
+  max-width: var(--oca-card-width);
+  z-index: 3;
+}
+#cardDrawStage {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+}
+#cardDrawBelow {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--card-anchor-top) + (var(--oca-card-width) * 0.666667) + 12px);
+  right: auto;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(90vw, 520px);
+  max-height: none;
+  height: auto;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: clamp(5px, 1vh, 9px);
+  overflow: hidden;
+  z-index: 4;
+  pointer-events: none;
+}
+#cardDrawRevealed {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(3px, .7vh, 6px);
+  min-height: 0;
+  max-height: min(25dvh, 210px);
+  overflow: hidden;
+}
+#cardDrawRevealedName,
+#cardDrawRevealedTier,
+#cardDrawDescWrap,
+#cardDrawRewardSlot {
+  flex: 0 0 auto;
+}
+#cardDrawRevealedName {
+  font-size: clamp(20px, 6vw, 34px);
+  line-height: 1.05;
+}
+#cardDrawRevealedEffect {
+  font-size: clamp(15px, 4.2vw, 22px);
+  line-height: 1.18;
+}
+#cardDrawDescWrap {
+  width: 100%;
+  max-height: clamp(34px, 8dvh, 76px);
+  min-height: 0;
+}
+#cardDrawDescScroll {
+  max-height: inherit;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#cardDrawHint {
+  flex: 0 0 auto;
+  margin: 0;
+  text-align: center;
+}
+#cardDrawCollectBtn,
+#cardDrawOcaNextBtn {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 5;
+}
+#cardDrawOcaNextBtn { order: 0; }
+#cardDrawCollectBtn { order: 1; }
+
+/* Short viewports: shrink the card, never let the controls cover it. */
+@media (max-height: 720px) {
+  #cardDrawScreen { --card-anchor-top: 31%; }
+  #cardDrawArea {
+    width: min(45vw, 34dvh, 220px);
+    max-width: min(45vw, 34dvh, 220px);
+  }
+  #cardDrawScreen { --oca-card-width: min(45vw, 34dvh, 220px); }
+  #cardDrawBelow {
+    top: calc(var(--card-anchor-top) + (var(--oca-card-width) * 0.666667) + 8px);
+    bottom: max(5px, env(safe-area-inset-bottom));
+    gap: 4px;
+  }
+  #cardDrawRevealed { max-height: 23dvh; gap: 2px; }
+  #cardDrawRevealedName { font-size: clamp(18px, 5.5vw, 28px); }
+  #cardDrawRevealedEffect { font-size: clamp(14px, 3.8vw, 19px); }
+  #cardDrawDescWrap { max-height: 6dvh; }
+  #cardDrawOcaNextBtn { height: 54px; min-height: 54px; }
+}
+@media (max-height: 580px) {
+  #cardDrawScreen { --card-anchor-top: 27%; --oca-card-width: min(42vw, 27dvh, 180px); }
+  #cardDrawArea { width: var(--oca-card-width); max-width: var(--oca-card-width); }
+  #cardDrawBelow {
+    top: calc(var(--card-anchor-top) + (var(--oca-card-width) * 0.666667) + 6px);
+    bottom: max(4px, env(safe-area-inset-bottom));
+    gap: 3px;
+  }
+  #cardDrawRevealed { max-height: 21dvh; }
+  #cardDrawRevealedName { font-size: 18px; }
+  #cardDrawRevealedEffect { font-size: 13px; }
+  #cardDrawDescWrap { max-height: 5dvh; }
+  #cardDrawOcaNextBtn { height: 46px; min-height: 46px; }
+  #cardDrawCollectBtn { height: 42px; min-height: 42px; }
+}
