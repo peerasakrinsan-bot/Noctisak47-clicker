@@ -19,6 +19,8 @@ function reducedMotion() {
 export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hidden.png', rarity = 'standard', interactive = true } = {}) {
   if (!host || !src || !host.isConnected || reducedMotion()) return false;
   disposeThreeCard(host);
+  const isDetail = host.id === 'cardDetailFrame';
+  if (isDetail) host.classList.add('three-card-sizing-pending');
   const generation = (generations.get(host) || 0) + 1;
   generations.set(host, generation);
   if (!host.style.position || host.style.position === 'static') host.style.position = 'relative';
@@ -101,7 +103,7 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   // Inspection host is a card-sized layout box, not a tall viewport.
   // Keep the reveal stage's existing host sizing untouched.
   if (host.id === 'cardDetailFrame') {
-    host.style.width = '49%';
+    host.style.width = '47.3%';
     host.style.aspectRatio = imageWidth + ' / ' + imageHeight;
     host.style.height = 'auto';
     host.style.maxHeight = 'none';
@@ -133,8 +135,11 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   const state = { renderer, scene, camera, group, geometry, frontTexture, backTexture, materials: [front.material, back.material, foil.material], foil, raf: 0, observer: null, resize: null, pointer: null, pointerLeave: null, visible: true, start: performance.now(), host, fallback, cardWidth, cardHeight };
   instances.set(host, state);
 
+  // One deterministic fit function is used for the initial reveal and every
+  // subsequent ResizeObserver notification. The 1.10 zoom is the requested
+  // 10% visible-card increase; expanded transparent canvas is compensated.
   const resize = () => {
-    if (!host.isConnected) return;
+    if (!host.isConnected) return false;
     const hostWidth = Math.max(1, host.clientWidth);
     const hostHeight = Math.max(1, host.clientHeight);
     const canvasRect = canvas.getBoundingClientRect();
@@ -143,23 +148,26 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
     const aspect = width / height;
     renderer.setSize(width, height, false);
     camera.aspect = aspect;
-
-    // The transparent canvas extends 12% beyond the layout host on every
-    // side. Fit the card to 92% of the host footprint, leaving 8% for tilt
-    // and rarity light while keeping that overflow out of document flow.
     const fitFraction = Math.min(hostWidth / width, hostHeight / height) * 0.92;
     const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    camera.position.z = Math.max(cardHeight / 2 / (half * fitFraction), cardWidth / 2 / (half * aspect * fitFraction));
+    const fitDistance = Math.max(
+      cardHeight / 2 / (half * fitFraction),
+      cardWidth / 2 / (half * aspect * fitFraction)
+    ) * CARD_FIT_MARGIN;
+    camera.position.z = fitDistance / 1.10;
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
+    return true;
   };
   state.resize = resize;
-  const ro = new ResizeObserver(resize);
+  // Modal is already display:flex and the image texture is decoded. Fit once
+  // before revealing the host, then observe only future size changes.
+  resize();
+  renderer.render(scene, camera);
+  if (isDetail) host.classList.remove('three-card-sizing-pending');
+  const ro = new ResizeObserver(() => resize());
   ro.observe(host);
   state.observer = ro;
-  // Wait until the image texture is ready and the modal has completed its
-  // display:flex/layout pass; ResizeObserver handles subsequent viewport changes.
-  requestAnimationFrame(() => requestAnimationFrame(resize));
 
   if (interactive) {
     state.pointer = event => {
@@ -217,6 +225,6 @@ export function disposeThreeCard(host) {
   state.renderer.forceContextLoss?.();
   state.renderer.domElement.remove();
   state.fallback?.classList.remove('three-card-fallback-hidden');
-  host.classList.remove('three-card-active');
+  host.classList.remove('three-card-active', 'three-card-sizing-pending');
   instances.delete(host);
 }
