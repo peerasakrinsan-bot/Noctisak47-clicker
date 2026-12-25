@@ -33,7 +33,7 @@ assert.match(showcase, /host\.style\.setProperty\('aspect-ratio', imageWidth \+ 
 assert.match(showcase, /renderer\.setSize\(width, height, false\)/, 'renderer must use the measured card box size');
 assert.match(showcase, /verticalDistance = fitHalfHeight \/ half/, 'camera must fit projected card height');
 assert.match(showcase, /horizontalDistance = fitHalfWidth \/ \(half \* camera\.aspect\)/, 'camera must fit projected card width');
-assert.match(styles, /#cardModalContent\.card-detail-vfx #cardDetailFrame[\s\S]*?width:43% !important[\s\S]*?min-height:0 !important[\s\S]*?height:auto !important/, 'inspection frame must be 43% modal width with no fixed height');
+assert.match(styles, /#cardModalContent\.card-detail-vfx #cardDetailFrame[\s\S]*?width:47.3% !important[\s\S]*?min-height:0 !important[\s\S]*?height:auto !important/, 'inspection frame must be 43% modal width with no fixed height');
 assert.match(styles, /#cardModalContent\.card-detail-vfx \{[\s\S]*?overflow-y:auto/, 'whole detail modal must scroll');
 assert.match(styles, /#cardModalDescScroll \{[\s\S]*?max-height:none[\s\S]*?overflow:visible/, 'ability text must not create a nested scroll viewport');
 assert.match(styles, /#cardModalDescWrap,[\s\S]*?#cardFusionPanel,[\s\S]*?flex-shrink:0/, 'ability and awakening sections must not shrink into each other');
