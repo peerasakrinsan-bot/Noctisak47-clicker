@@ -6,6 +6,7 @@
   "description": "NOCTISAK47: OVERDRIVE RAMPAGE — action clicker PWA (Vite + vanilla JS)",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node --check scripts/postbuild-sw.js",
     "build": "vite build && node scripts/postbuild-sw.js",
     "preview": "vite preview",
     "smoke": "node scripts/smoke-blh.mjs",
