@@ -1107,8 +1107,7 @@
   .card-detail-vfx--mythic.opened .card-detail-frame { transition-duration: .68s, .5s; }
 
   .card-detail-frame-glow,
-  .card-detail-sweep,
-  .card-detail-particles {
+  .card-detail-sweep {
     position: absolute; inset: 0;
     border-radius: inherit;
     pointer-events: none;
@@ -1116,7 +1115,6 @@
   /* Frame-glow is shared by every rarity (thin ring / sheen / shimmer); it stays
      hidden until the modal becomes .active, then each rarity styles its look. */
   .card-detail-frame-glow { z-index: 3; opacity: 0; transition: opacity .4s ease; }
-  .card-detail-particles  { z-index: 5; overflow: hidden; }
   .card-detail-sweep      { z-index: 6; overflow: hidden; }
 
   /* ── Modal background aura (stage light behind the whole modal) ── */
@@ -1234,37 +1232,6 @@
     100% { opacity: 0;  transform: translateX(460%) skewX(-18deg); }
   }
 
-  /* ── Soul orbs (Mythic ambient) / sparkles (Elite burst) ── */
-  .card-detail-mote {
-    position: absolute; bottom: -8%;
-    width: 4px; height: 4px; border-radius: 50%;
-    background: var(--mote, #fff);
-    box-shadow: 0 0 6px var(--mote, #fff);
-    opacity: 0;
-  }
-  /* Mythic — small soul/orb particles float continuously while active */
-  .card-detail-vfx--mythic.active .card-detail-mote {
-    animation: cdOrbFloat var(--mdur, 7s) ease-in-out infinite;
-    animation-delay: var(--mdelay, 0s);
-  }
-  @keyframes cdOrbFloat {
-    0%   { transform: translateY(0)      scale(.5); opacity: 0; }
-    16%  { opacity: .95; }
-    80%  { opacity: .45; }
-    100% { transform: translateY(-240px) scale(1);  opacity: 0; }
-  }
-  /* Elite — motes are silent until a selection/activation burst */
-  .card-detail-vfx--elite .card-detail-mote { animation: none; }
-  .card-detail-vfx--elite.triggered .card-detail-mote {
-    animation: cdSpark .85s ease-out;
-    animation-delay: var(--mdelay, 0s);
-  }
-  @keyframes cdSpark {
-    0%   { transform: translateY(0)     scale(.4); opacity: 0; }
-    22%  { opacity: 1; }
-    100% { transform: translateY(-90px) scale(1);  opacity: 0; }
-  }
-
   /* ── Triggered: refined activation flare over the frame ── */
   .card-detail-frame::after {
     content: ''; position: absolute; inset: 0;
@@ -1330,12 +1297,10 @@
     .card-detail-aura::before,
     .card-detail-frame-glow,
     .card-detail-sweep::before,
-    .card-detail-mote,
     .card-detail-frame::after,
     .ability-vfx::before { animation: none !important; }
     .card-detail-aura { opacity: .7 !important; }
     .card-detail-frame-glow { opacity: 1 !important; }
-    .card-detail-particles { display: none !important; }
   }
   body.low-vfx   #cardModalContent.card-detail-vfx,
   body.flash-off #cardModalContent.card-detail-vfx,
@@ -1351,12 +1316,10 @@
   body.low-vfx   .card-detail-aura::before, body.flash-off .card-detail-aura::before,
   body.low-vfx   .card-detail-frame-glow,  body.flash-off .card-detail-frame-glow,
   body.low-vfx   .card-detail-sweep::before, body.flash-off .card-detail-sweep::before,
-  body.low-vfx   .card-detail-mote,        body.flash-off .card-detail-mote,
   body.low-vfx   .card-detail-frame::after, body.flash-off .card-detail-frame::after,
   body.low-vfx   .ability-vfx::before,     body.flash-off .ability-vfx::before {
     animation: none !important;
   }
-  body.low-vfx   .card-detail-particles,   body.flash-off .card-detail-particles { display: none !important; }
   body.low-vfx   .card-detail-aura,        body.flash-off .card-detail-aura { opacity: .6 !important; }
   body.low-vfx   .card-detail-frame-glow,  body.flash-off .card-detail-frame-glow { opacity: 1 !important; }
   /* ══ END CARD DETAIL MODAL VFX ══ */
@@ -8097,7 +8060,7 @@ body.low-vfx .card-inspection-vfx,body.flash-off .card-inspection-vfx{animation:
 }
 /* Remove only the thin rectangular frame overlay. Keep stage aura, 3D rim light,
    foil and card-specific VFX intact. */
-#cardModalContent.card-detail-vfx .card-detail-frame-glow { display:none !important; }
+#cardModalContent.card-detail-vfx #cardDetailFrame .card-detail-frame-glow { display:block !important; }
 
 /* 43% of modal width for the physical card; no extra stage height in document flow. */
 #cardModalContent.card-detail-vfx #cardDetailFrame {
@@ -8168,7 +8131,6 @@ body.low-vfx .card-inspection-vfx,body.flash-off .card-inspection-vfx{animation:
 #cardDetailFrame #cardModalImg { display:block; width:100%; height:auto; object-fit:contain; position:relative; z-index:1; }
 #cardDetailFrame .card-detail-sweep { pointer-events:none; z-index:2; }
 #cardDetailFrame .card-detail-frame-glow { display:block !important; pointer-events:none; z-index:3; }
-#cardDetailFrame #cardDetailParticles, #cardDetailFrame #cardDetailVfxHost { display:none !important; }
 #cardModalContent.card-detail-vfx #cardDetailFrame { width:min(49.8%,322px) !important; max-width:322px !important; }
 .card-fullscreen-3d { position:fixed; inset:0; z-index:100000; display:none; align-items:center; justify-content:center; padding:5vh 5vw; background:rgba(3,5,12,.97); touch-action:none; }
 .card-fullscreen-3d.is-open { display:flex; }
