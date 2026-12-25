@@ -193,7 +193,12 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
       Math.abs(Math.sin(maxTiltY)) * cardHeight * 0.5;
     const verticalDistance = fitHalfHeight / half;
     const horizontalDistance = fitHalfWidth / (half * camera.aspect);
-    camera.position.z = Math.max(verticalDistance, horizontalDistance) * CARD_FIT_MARGIN;
+    // The inspection host is already sized to the target card footprint.
+    // Use the measured viewport fit, then apply a calibrated fill factor so
+    // the rendered plane occupies ~90% of that host instead of appearing
+    // as a small card floating inside an oversized empty frame.
+    const fitDistance = Math.max(verticalDistance, horizontalDistance) * CARD_FIT_MARGIN;
+    camera.position.z = fitDistance * 0.77;
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
   };
