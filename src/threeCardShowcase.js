@@ -17,9 +17,10 @@ function reducedMotion() {
 }
 
 export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hidden.png', rarity = 'standard', interactive = true } = {}) {
-  if (!host || !src || !host.isConnected || reducedMotion()) return false;
-  disposeThreeCard(host);
+  if (!host || !src || !host.isConnected) return false;
   const isDetail = host.id === 'cardDetailFrame';
+  if (reducedMotion()) { if (isDetail) host.classList.remove('three-card-sizing-pending'); return false; }
+  disposeThreeCard(host);
   if (isDetail) host.classList.add('three-card-sizing-pending');
   const generation = (generations.get(host) || 0) + 1;
   generations.set(host, generation);
