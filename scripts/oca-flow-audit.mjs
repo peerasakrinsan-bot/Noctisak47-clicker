@@ -38,12 +38,11 @@ assert.match(html, /id="cardDrawOcaExitBtn"/, 'face-down EXIT control exists');
 assert.match(html, /onclick="exitOcaTicketOpening\(\)"/, 'EXIT action is wired');
 assert.match(html, /id="cardDrawOcaNextBtn"/, 'inventory OPEN NEXT control exists');
 assert.match(html, /onclick="openNextOcaTicket\(\)"/, 'OPEN NEXT action is wired');
-assert.doesNotMatch(html.match(/id="cardDrawCollectBtn"[\s\S]*?<\/button>/)?.[0] || '', /ontouchstart/, 'COLLECT has one click path, not duplicate touch/click handlers');
-assert.doesNotMatch(html.match(/id="cardDrawOcaNextBtn"[\s\S]*?<\/button>/)?.[0] || '', /ontouchstart/, 'OPEN NEXT has one click path, not duplicate touch/click handlers');
+assert.doesNotMatch(html.match(/id="cardDrawCollectBtn"[^>]*>/)?.[0] || '', /ontouchstart/, 'COLLECT has one click path, not duplicate touch/click handlers');
+assert.doesNotMatch(html.match(/id="cardDrawOcaNextBtn"[^>]*>/)?.[0] || '', /ontouchstart/, 'OPEN NEXT has one click path, not duplicate touch/click handlers');
 
 assert.match(styles, /#cardDrawBelow\s*\{[\s\S]*?pointer-events:none/, 'card action parent remains non-interactive by design');
-assert.match(styles, /#cardDrawBelow #cardDrawOcaNextBtn\s*\{?[^}]*pointer-events:auto|#cardDrawBelow #cardDrawCollectBtn,[\s\S]*?#cardDrawBelow #cardDrawOcaNextBtn\s*\{\s*pointer-events:auto/s, 'OPEN NEXT explicitly receives pointer events');
-assert.match(styles, /#cardDrawBelow #cardDrawOcaExitBtn/, 'EXIT explicitly receives pointer events');
+assert.match(styles, /#cardDrawBelow #cardDrawCollectBtn,\s*#cardDrawBelow #cardDrawOcaExitBtn,\s*#cardDrawBelow #cardDrawOcaNextBtn\s*\{\s*pointer-events:auto;/, 'COLLECT, EXIT, and OPEN NEXT explicitly receive pointer events');
 
 assert.match(game, /function _openOcaDraw\(result, onDone\)[\s\S]*?_ocaInventoryMode = false;/, 'shop-purchased OCA remains on its separate legacy flow');
 assert.match(game, /function confirmOCA\(\)[\s\S]*?Number\(save\.coins\) < cost/, 'shop purchase still rechecks affordability');
