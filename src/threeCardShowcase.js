@@ -101,10 +101,11 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   // Inspection host is a card-sized layout box, not a tall viewport.
   // Keep the reveal stage's existing host sizing untouched.
   if (host.id === 'cardDetailFrame') {
-    host.style.width = 'min(43%, 280px)';
+    host.style.width = '55%';
     host.style.aspectRatio = imageWidth + ' / ' + imageHeight;
     host.style.height = 'auto';
     host.style.maxHeight = 'none';
+    host.style.maxWidth = 'none';
     host.style.minHeight = '0';
     host.style.margin = '0 auto';
     host.style.flex = '0 0 auto';
@@ -148,7 +149,7 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
     // and rarity light while keeping that overflow out of document flow.
     const fitFraction = Math.min(hostWidth / width, hostHeight / height) * 0.92;
     const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    camera.position.z = Math.max(cardHeight / 2 / (half * fitFraction), cardWidth / 2 / (half * aspect * fitFraction)) * 1.08;
+    camera.position.z = Math.max(cardHeight / 2 / (half * fitFraction), cardWidth / 2 / (half * aspect * fitFraction));
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
   };
