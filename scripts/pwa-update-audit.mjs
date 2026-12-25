@@ -15,8 +15,11 @@ assert.doesNotMatch(html, /PWA: Service Worker[\s\S]*reg\.waiting\.postMessage/,
 assert.match(main, /import '\.\/pwaUpdates\.js'/);
 assert.match(update, /registration\.update\(\)/);
 assert.match(update, /navigator\.serviceWorker\.addEventListener\('controllerchange'/, 'controller changes must be handled through addEventListener');
-assert.match(update, /worker\.postMessage\(\{ type: 'SKIP_WAITING' \}\)/);
-assert.match(update, /CHECK_INTERVAL_MS/);
-assert.match(update, /UPDATE CHECK FAILED/);
+assert.match(update, /const waiting = registration[\s\S]*?waiting\.postMessage\(\{ type: 'SKIP_WAITING' \}\)/, 'explicit update must message the current waiting Service Worker');
+assert.match(update, /CHECK_TIMEOUT_MS\s*=\s*5000/, 'version checks must time out after five seconds');
+assert.match(update, /document\.addEventListener\('visibilitychange'/, 'check again when returning to the tab');
+assert.match(update, /window\.addEventListener\('online'/, 'retry after network returns');
+assert.match(update, /cache: 'no-store'/, 'version checks must bypass browser cache');
+assert.match(update, /AbortController/, 'version request must support timeout cancellation');
 assert.doesNotMatch(update, /localStorage\.(clear|removeItem)|caches\.delete|indexedDB\.deleteDatabase/);
 console.log('PWA update audit passed: manual check, explicit activation, bounded checks, no save/cache deletion.');

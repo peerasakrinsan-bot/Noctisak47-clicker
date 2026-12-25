@@ -29,7 +29,8 @@ const bundles = existsSync(assetsDir)
   : [];
 
 let sw = readFileSync(swPath, 'utf8');
-const appVersion = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || (() => { try { return execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim(); } catch { return 'dev'; } })();\nsw = sw.replaceAll('__APP_VERSION__', appVersion);
+const appVersion = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || (() => { try { return execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim(); } catch { return 'dev'; } })();
+sw = sw.replaceAll('__APP_VERSION__', appVersion);
 
 // 1) ฉีด bundle เข้า PRECACHE_ASSETS array (หลังวงเล็บเปิด)
 const marker = 'const PRECACHE_ASSETS = [';
