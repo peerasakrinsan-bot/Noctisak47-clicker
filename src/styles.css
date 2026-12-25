@@ -7710,7 +7710,7 @@ body.low-vfx #cardModalContent.card-star-3 .card-detail-frame-glow,body.low-vfx 
 
  #cardCollectionGrid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .cc-card-name { font-size:10px; }
  #cardModalContent.card-detail-vfx { display:flex; flex-direction:column; align-items:center; gap:7px; width:min(460px,94vw); max-width:460px; max-height:92dvh; overflow-y:auto; padding:12px; }
- #cardModalContent.card-detail-vfx #cardDetailFrame { width:min(42vw,170px); max-width:170px; flex:0 0 auto; }
+ #cardModalContent.card-detail-vfx #cardDetailFrame { width:55%; max-width:none; flex:0 0 auto; }
  #cardModalContent.card-detail-vfx #cardModalName,#cardModalContent.card-detail-vfx #cardModalTier { text-align:center; }
  #cardModalContent.card-detail-vfx #cardModalDescWrap { min-height:0; width:100%; }
  #cardModalContent.card-detail-vfx #cardModalDescScroll { max-height:22dvh; padding:6px 8px; }
