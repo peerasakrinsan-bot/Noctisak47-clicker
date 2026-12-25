@@ -25,7 +25,7 @@ export default defineConfig({
   plugins: [{
     name: 'noctisak47-version-json',
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version: APP_VERSION, commit: APP_VERSION }, null, 2) + '\\n' });
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version: APP_VERSION, commit: APP_VERSION }, null, 2) + '\n' });
     },
   }],
   build: {
