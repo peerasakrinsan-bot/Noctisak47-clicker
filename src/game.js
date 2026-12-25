@@ -7500,12 +7500,25 @@ function openCardModal(card) {
   _cdBuildParticles(card.rarity, themeColor);
   if (card.rarity === 'elite' || card.rarity === 'mythic') playCardDetailVfx(card.id,card.rarity,document.getElementById('cardDetailVfxHost'));
 
-  // Premium 3D inspection is lazy-loaded and cosmetic-only; CSS remains the fallback.
+  // Render the modal first so its real flex layout is measurable. Keep the card
+  // host invisible (but in layout) until the single 3D sizing pass completes.
   const detailFrame = document.getElementById('cardDetailFrame');
-  if (detailFrame) mountThreeCard(detailFrame, { src: card.img || img.src, rarity: card.rarity, interactive: true });
+  if (detailFrame) detailFrame.classList.add('three-card-pending');
 
   renderCardFusionPanel(card);
   $('cardModal').style.display = 'flex';
+
+  if (detailFrame) {
+    requestAnimationFrame(() => {
+      if (!detailFrame.isConnected || $('cardModal').style.display !== 'flex') {
+        detailFrame.classList.remove('three-card-pending');
+        return;
+      }
+      mountThreeCard(detailFrame, { src: card.img || img.src, rarity: card.rarity, interactive: true })
+        .then(mounted => { if (!mounted) detailFrame.classList.remove('three-card-pending'); })
+        .catch(() => detailFrame.classList.remove('three-card-pending'));
+    });
+  }
 
   // Open choreography: modal fades in → hero card rises → aura/shimmer activate
   // → ability sections reveal → one selection burst. All GPU-only (transform/
