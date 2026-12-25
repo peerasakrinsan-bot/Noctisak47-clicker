@@ -7,7 +7,7 @@ const styles = fs.readFileSync('src/styles.css', 'utf8');
 
 assert.match(showcase, /import\(\/\* @vite-ignore \*\/ THREE_CDN\)/, 'Three.js must load lazily');
 assert.match(showcase, /WebGLRenderer/, 'Three.js renderer must be used');
-assert.match(showcase, /Math\.min\(window\.devicePixelRatio \|\| 1, 1\.5\)/, 'renderer pixel ratio must be capped');
+assert.match(showcase, /Math\.min\(window\.devicePixelRatio \|\| 1, 2\)/, 'renderer pixel ratio must be capped at 2');
 assert.match(showcase, /visibilitychange/, 'rendering must pause when the document is hidden');
 assert.match(showcase, /ResizeObserver/, 'showcase must respond to host resizing');
 assert.match(showcase, /imageWidth\/imageHeight/, 'card plane must use the scanned visible-content aspect ratio');
@@ -17,7 +17,7 @@ assert.match(showcase, /using full image bounds/, 'CORS/readback failures must f
 assert.match(showcase, /fitHalfHeight = Math\.abs\(Math\.cos\(maxTiltX\)\)/, 'camera fit must account for projected height at max tilt');
 assert.match(showcase, /fitHalfWidth = Math\.abs\(Math\.cos\(maxTiltY\)\)/, 'camera fit must account for projected width at max tilt');
 assert.match(showcase, /host\.style\.setProperty\('height', \(targetWidth \* cardHeight \/ cardWidth\) \+ 'px', 'important'\)/, 'inspection host height must be explicitly derived from image aspect');
-assert.match(showcase, /CARD_FIT_MARGIN = 1\.08/, 'camera fit must retain approximately 15% safety margin');
+assert.match(showcase, /CARD_FIT_MARGIN = 1\.08/, 'camera fit must retain an 8% tilt safety margin');
 assert.match(showcase, /verticalDistance, horizontalDistance/, 'camera fit must account for both canvas axes');
 assert.match(showcase, /camera\.aspect = aspect/, 'camera aspect must update on canvas resize');
 assert.match(showcase, /forceContextLoss/, 'renderer context must be released on disposal');
@@ -28,8 +28,8 @@ assert.match(game, /mountThreeCard\(\$\('cardDrawRevealVfx'\)/, 'card reveal mus
 assert.match(game, /disposeThreeCard\(document\.getElementById\('cardDetailFrame'\)\)/, 'inspection cleanup must dispose the renderer');
 assert.match(game, /disposeThreeCard\(\$\('cardDrawRevealVfx'\)\)/, 'reveal reset must dispose the renderer');
 assert.match(styles, /three-card-fallback-hidden/, 'CSS fallback presentation must be supported');
-assert.match(showcase, /INSPECTION_CARD_WIDTH = '43%'/, 'inspection card must target 43% of modal width');
-assert.match(showcase, /host\.style\.aspectRatio = imageWidth \+ ' \/ ' \+ imageHeight/, 'inspection host must use the source image aspect ratio');
+assert.match(showcase, /INSPECTION_CARD_WIDTH = '47\.3%'/, 'inspection card must be enlarged 10% from the 43% baseline');
+assert.match(showcase, /host\.style\.setProperty\('aspect-ratio', imageWidth \+ ' \/ ' \+ imageHeight, 'important'\)/, 'inspection host must set image-derived aspect ratio with important priority');
 assert.match(showcase, /renderer\.setSize\(width, height, false\)/, 'renderer must use the measured card box size');
 assert.match(showcase, /verticalDistance = fitHalfHeight \/ half/, 'camera must fit projected card height');
 assert.match(showcase, /horizontalDistance = fitHalfWidth \/ \(half \* camera\.aspect\)/, 'camera must fit projected card width');
