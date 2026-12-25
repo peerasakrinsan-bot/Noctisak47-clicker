@@ -9045,3 +9045,15 @@ body.card-fullscreen-open { overflow:hidden; }
   #cardModalContent.card-detail-vfx .cf-compact-materials small { font-size:11px; }
   #cardModalContent.card-detail-vfx .cf-compact-materials strong { font-size:12px; }
 }
+
+/* Keep upgrade and close controls on the same persistent footer row. */
+#cardModalContent.card-detail-vfx .card-detail-actions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:7px; width:100%; align-items:stretch; }
+#cardModalContent.card-detail-vfx #cardModalUpgradeSlot { min-width:0; }
+#cardModalContent.card-detail-vfx #cardModalUpgradeSlot:empty { display:none; }
+#cardModalContent.card-detail-vfx #cardModalUpgradeSlot .cf-upgrade-btn { width:100%; min-height:44px; height:44px; padding:4px 5px; font-size:11px; letter-spacing:.5px; overflow-wrap:anywhere; }
+#cardModalContent.card-detail-vfx .card-detail-actions:has(#cardModalUpgradeSlot:empty) { grid-template-columns:1fr; }
+#cardModalContent.card-detail-vfx .card-detail-actions > .back-btn { width:100%; min-height:44px; height:44px; margin:0 !important; }
+@media(max-width:360px) {
+  #cardModalContent.card-detail-vfx .card-detail-actions { gap:5px; }
+  #cardModalContent.card-detail-vfx #cardModalUpgradeSlot .cf-upgrade-btn { font-size:10px; }
+}
