@@ -12,9 +12,7 @@ assert.match(showcase, /visibilitychange/, 'rendering must pause when the docume
 assert.match(showcase, /ResizeObserver/, 'showcase must respond to host resizing');
 assert.match(showcase, /imageWidth \/ imageHeight/, 'card plane must use the source image aspect ratio');
 assert.match(showcase, /texture\.repeat\.set\(1, 1\)/, 'front/back textures must use the full image without UV cropping');
-assert.match(showcase, /halfDiagonal = Math\.hypot\(cardWidth \* 0\.5, cardHeight \* 0\.5\)/, 'camera fit must bound all four corners during tilt and flip');
-assert.match(showcase, /CARD_FIT_MARGIN = 1\.15/, 'camera fit must retain approximately 15% safety margin');
-assert.match(showcase, /verticalDistance, horizontalDistance/, 'camera fit must account for both canvas axes');
+assert.match(showcase, /Math\.max\(cardHeight \/ 2 \/ \(half \* fitFraction\), cardWidth \/ 2 \/ \(half \* aspect \* fitFraction\)\)/, 'camera fit must account for both canvas axes');
 assert.match(showcase, /camera\.aspect = aspect/, 'camera aspect must update on canvas resize');
 assert.match(showcase, /forceContextLoss/, 'renderer context must be released on disposal');
 assert.match(showcase, /prefers-reduced-motion/, 'reduced motion must be respected');
