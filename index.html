@@ -385,6 +385,11 @@
 <!-- ══════════════ CARD MODAL (expand single card) ══════════════ -->
 <div id="cardModal" style="display:none;">
   <div id="cardModalOverlay" onclick="closeCardModal()"></div>
+  <div id="cardFullscreen3D" class="card-fullscreen-3d" aria-hidden="true">
+    <div id="cardFullscreen3DHost" class="card-fullscreen-3d-host"></div>
+    <img id="cardFullscreenFallback" class="card-fullscreen-fallback" alt="">
+    <button id="cardFullscreenClose" class="card-fullscreen-close" type="button" aria-label="Close 3D card">×</button>
+  </div>
   <div id="cardModalContent" class="card-detail-vfx">
     <!-- modal background aura (rarity stage-light) — sits behind content -->
     <div id="cardDetailAura" class="card-detail-aura" aria-hidden="true"></div>
