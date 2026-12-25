@@ -8,7 +8,7 @@ import { getOcaInventoryBatchRemaining, hasOcaInventoryBatchNext } from './ocaIn
 // ════════════════════ MAIN GAME (เดิม inline block #2) ════════════════════
 // ── shorthand $ — ต้องอยู่ก่อนทุกอย่างที่ใช้ $ ──
 const $ = id => document.getElementById(id);
-import { clearCardDetailVfx, playCardRevealVfx, clearCardRevealVfx } from './cardInspectionVfx.js';
+import { playCardRevealVfx, clearCardRevealVfx } from './cardInspectionVfx.js';
 import { mountThreeCard, disposeThreeCard, pauseThreeCard, resumeThreeCard } from './threeCardShowcase.js';
 
 // ── ป้องกัน pinch-zoom / double-tap zoom ทั้งหมด ──
@@ -7561,7 +7561,6 @@ function closeCardModal() {
   // Pause + tear down modal VFX so nothing animates behind a hidden modal.
   const content = document.getElementById('cardModalContent');
   if (content) {
-    clearCardDetailVfx();
     content.classList.remove('opened', 'active', 'triggered');
   }
   const host = document.getElementById('cardDetailParticles');
