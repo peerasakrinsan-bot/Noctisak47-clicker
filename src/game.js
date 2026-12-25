@@ -5917,38 +5917,42 @@ function _getCardStarAbilityPreview(card, star, nextStar) {
 
 function renderCardFusionPanel(card) {
   const panel = $('cardFusionPanel');
+  const hints = $('cardModalAwakeningHints');
   if (!panel || !card) return;
   const star = getCardStar(card.id);
   const copies = getCardFusionCopies(card.id);
   const required = star < 5 ? getCardFusionRequirement(star + 1) : 0;
   const cost = star < 5 ? getCardFusionCost(star + 1, card.rarity) : 0;
-  const abilityMultiplier = getCardStarAbilityBonus(star);
-  const nextAbilityMultiplier = star < 5 ? getCardStarAbilityBonus(star + 1) : abilityMultiplier;
   const abilityPreview = _getCardStarAbilityPreview(card, star, star + 1);
   const canUpgrade = star < 5 && copies >= required && save.coins >= cost;
   const stars = Array.from({length:5}, (_,i) => i < star ? '★' : '☆').join('');
   const nextNames = ['SHADOW','ENHANCED','RADIANT','ASCENDANT','PRISMATIC'];
+
   panel.className = 'card-fusion-panel card-star-' + star + (star === 5 ? ' card-fusion-max' : '');
-  let body = '<div class="cf-heading"><span>CARD AWAKENING</span><span class="cf-rank">' + star + '/5</span></div>';
+  let body = '<div class="cf-compact-heading"><span>CARD AWAKENING</span><span class="cf-rank">' + star + '/5</span></div>';
   body += '<div class="cf-stars" aria-label="' + star + ' of 5 stars">' + stars + '</div>';
   if (abilityPreview.length) {
-    body += '<div class="cf-bonus"><span>PERMANENT PASSIVE EFFECTS</span></div>';
-    body += '<div class="cf-ability-preview">' + abilityPreview.map(item => '<div class="cf-stat cf-stat--' + item.category + '"><span>' + item.label + '</span><strong>' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>').join('') + '</div>';
-    body += '<div class="cf-next-hint">ALWAYS ACTIVE · BONUS FROM THIS CARD\'S STAR RANK</div>';
+    body += '<div class="cf-compact-passive">' + abilityPreview.map(item => '<span>' + item.label + ' <strong>' + item.current + (star < 5 ? ' → ' + item.next : '') + '</strong></span>').join('<span class="cf-separator">·</span>') + '</div>';
   } else {
-    body += '<div class="cf-bonus"><span>NO PERMANENT PASSIVE</span></div>';
-    body += '<div class="cf-next-hint">UNIQUE TRIGGER EFFECT · ACTIVE CARD ONLY</div>';
+    body += '<div class="cf-compact-passive">NO PERMANENT PASSIVE</div>';
   }
   if (star < 5) {
-    body += '<div class="cf-materials"><div><small>DUPLICATE COPIES</small><strong>' + copies + ' / ' + required + '</strong></div><div><small>ZENY COST</small><strong>' + formatNum(cost) + '</strong></div></div>';
-    let buttonText = canUpgrade ? 'AWAKEN TO ' + (star + 1) + ' ★' : copies < required ? 'NEED ' + (required - copies) + ' MORE COPY' : 'NOT ENOUGH ZENY';
+    let buttonText = canUpgrade ? 'AWAKEN TO ' + (star + 1) + ' ★' : copies < required ? 'NEED ' + (required - copies) + ' MORE ' + (required - copies === 1 ? 'COPY' : 'COPIES') : 'NOT ENOUGH ZENY';
+    body += '<div class="cf-compact-materials"><span><small>COPIES</small><strong>' + copies + ' / ' + required + '</strong></span><span><small>ZENY</small><strong>' + formatNum(cost) + '</strong></span></div>';
     body += '<button class="cf-upgrade-btn" type="button" data-card-upgrade="' + card.id + '" ' + (canUpgrade ? '' : 'disabled') + '>' + buttonText + '</button>';
-    body += '<div class="cf-next-hint">NEXT: ' + nextNames[star] + '</div>';
   } else {
+    body += '<div class="cf-compact-materials"><span><small>COPIES</small><strong>' + copies + '</strong></span><span><small>ZENY / COPY</small><strong>' + formatNum(getMaxStarDuplicateZeny(card.rarity)) + '</strong></span></div>';
     body += '<div class="cf-max-title">✦ PRISMATIC AWAKENED ✦</div>';
-    body += '<div class="cf-max-copy">Additional duplicates convert to ' + formatNum(getMaxStarDuplicateZeny(card.rarity)) + ' Zeny each.</div>';
   }
   panel.innerHTML = body;
+
+  if (hints) {
+    let hintText = abilityPreview.length
+      ? 'ALWAYS ACTIVE · BONUS FROM THIS CARD\'S STAR RANK'
+      : 'UNIQUE TRIGGER EFFECT · ACTIVE CARD ONLY';
+    if (star < 5) hintText += ' · NEXT: ' + nextNames[star];
+    hints.textContent = hintText;
+  }
   const upgradeButton = panel.querySelector('[data-card-upgrade]');
   if (upgradeButton) upgradeButton.addEventListener('click', () => upgradeCardStar(card.id));
 }
@@ -7351,7 +7355,7 @@ function renderCardCollection() {
       const name = document.createElement('span'); name.className = 'cc-card-name'; name.textContent = card.name;
       const progress = document.createElement('span'); progress.className = 'cc-card-progress';
       if (starRank >= 5) progress.textContent = '★ MAX';
-      else { const required = getCardFusionRequirement(starRank + 1), copies = getCardFusionCopies(card.id); progress.textContent = '★ ' + starRank + ' · ' + copies + '/' + required; if (copies >= required) div.classList.add('fusion-ready'); }
+      else { const required = getCardFusionRequirement(starRank + 1), copies = getCardFusionCopies(card.id); progress.textContent = '★ ' + starRank + ' · COPIES ' + copies + '/' + required; if (copies >= required) div.classList.add('fusion-ready'); }
       meta.append(name, progress); div.appendChild(meta);
       // Card Mastery visual overlay (no save/cloud calls)
       cmDecorateCollectionCard(div, card);
@@ -7545,13 +7549,12 @@ function openCardModal(card) {
   // whether the text overflows its fixed-height slot to toggle the fade hint.
   const descScroll = $('cardModalDescScroll');
   const descWrap   = $('cardModalDescWrap');
+  const detailScroll = $('cardModalTopScroll');
   if (descScroll && descWrap) {
-    descScroll.scrollTop = 0;
     descWrap.classList.remove('has-overflow');
-    requestAnimationFrame(() => {
-      if (descScroll.scrollHeight - descScroll.clientHeight > 2) descWrap.classList.add('has-overflow');
-    });
+    descScroll.scrollTop = 0;
   }
+  if (detailScroll) detailScroll.scrollTop = 0;
 
   // ── Detail-modal rarity VFX: inherit the grid card's rarity identity ──
   const content = $('cardModalContent');
@@ -7589,6 +7592,19 @@ function openCardModal(card) {
 
   renderCardFusionPanel(card);
   $('cardModal').style.display = 'flex';
+
+  // Reset after the modal is visible so a previous card's scroll position can
+  // never leak into the next card. No smooth behavior: this is an instant reset.
+  requestAnimationFrame(() => {
+    const topScroll = $('cardModalTopScroll');
+    const desc = $('cardModalDescScroll');
+    if (topScroll) topScroll.scrollTop = 0;
+    if (desc) {
+      desc.scrollTop = 0;
+      const wrap = $('cardModalDescWrap');
+      if (wrap && desc.scrollHeight - desc.clientHeight > 2) wrap.classList.add('has-overflow');
+    }
+  });
 
   // Open choreography: modal fades in → hero card rises → aura/shimmer activate
   // → ability sections reveal → one selection burst. All GPU-only (transform/
