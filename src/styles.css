@@ -9057,3 +9057,79 @@ body.card-fullscreen-open { overflow:hidden; }
   #cardModalContent.card-detail-vfx .card-detail-actions { gap:5px; }
   #cardModalContent.card-detail-vfx #cardModalUpgradeSlot .cf-upgrade-btn { font-size:10px; }
 }
+
+
+/* CARD DETAIL — restore reference Awakening information hierarchy.
+   Only spacing and sizing are tightened; original labels, colors and values remain. */
+#cardModalContent.card-detail-vfx .card-detail-footer {
+  flex:0 0 auto; min-height:0; width:100%; display:flex; flex-direction:column;
+  align-items:stretch; gap:4px; padding:0 0 env(safe-area-inset-bottom);
+  box-sizing:border-box; overflow:visible;
+}
+#cardModalContent.card-detail-vfx .card-fusion-panel {
+  flex:0 0 auto; width:100%; max-width:none; margin:0; padding:7px 9px;
+  display:flex; flex-direction:column; gap:1px; overflow:visible;
+  border-radius:8px;
+}
+#cardModalContent.card-detail-vfx .cf-heading {
+  min-height:16px; align-items:center; font-size:12px; line-height:16px;
+}
+#cardModalContent.card-detail-vfx .cf-stars {
+  height:25px; margin:0; font-size:22px; line-height:25px; letter-spacing:4px;
+}
+#cardModalContent.card-detail-vfx .cf-bonus {
+  min-height:17px; font-size:12px; line-height:17px; letter-spacing:.7px;
+}
+#cardModalContent.card-detail-vfx .cf-ability-preview {
+  display:flex; flex-wrap:wrap; justify-content:center; align-items:center;
+  gap:2px 10px; margin:1px 0 2px; min-height:16px;
+}
+#cardModalContent.card-detail-vfx .cf-ability-preview>div {
+  gap:4px; font-size:12px; line-height:16px; white-space:normal;
+}
+#cardModalContent.card-detail-vfx .cf-ability-preview>div>span {
+  font-size:12px; letter-spacing:0; overflow:visible; text-overflow:clip;
+}
+#cardModalContent.card-detail-vfx .cf-ability-preview>div>strong,
+#cardModalContent.card-detail-vfx .cf-ability-preview i { font-size:12px; }
+#cardModalContent.card-detail-vfx .cf-next-hint,
+#cardModalContent.card-detail-vfx .cf-max-copy {
+  margin-top:2px; font-size:12px; line-height:15px; letter-spacing:.45px;
+}
+#cardModalContent.card-detail-vfx .cf-materials {
+  gap:7px; margin:4px 0; grid-template-columns:1fr 1fr;
+}
+#cardModalContent.card-detail-vfx .cf-materials>div {
+  min-width:0; height:44px; padding:4px 6px; display:flex;
+  flex-direction:column; justify-content:center; gap:1px;
+}
+#cardModalContent.card-detail-vfx .cf-materials small {
+  font-size:12px; line-height:14px; letter-spacing:.4px;
+}
+#cardModalContent.card-detail-vfx .cf-materials strong {
+  margin-top:0; font-size:14px; line-height:17px;
+}
+#cardModalContent.card-detail-vfx .cf-upgrade-btn {
+  width:100%; min-height:44px; height:44px; margin:0; padding:4px 8px;
+  font-size:12px; line-height:1.2;
+}
+#cardModalContent.card-detail-vfx .cf-max-title { margin-top:3px; font-size:12px; }
+#cardModalContent.card-detail-vfx .card-detail-footer > .back-btn {
+  align-self:center; width:min(180px,70%); min-height:44px; height:44px;
+  margin:0 !important; display:flex; align-items:center; justify-content:center;
+}
+#cardModalContent.card-detail-vfx .card-detail-actions,
+#cardModalContent.card-detail-vfx #cardModalUpgradeSlot,
+#cardModalContent.card-detail-vfx .card-modal-awakening-hints { display:none !important; }
+@media(max-height:700px) {
+  #cardModalContent.card-detail-vfx .card-fusion-panel { padding:5px 7px; }
+  #cardModalContent.card-detail-vfx .cf-stars { height:22px; line-height:22px; font-size:20px; }
+  #cardModalContent.card-detail-vfx .cf-materials>div { height:40px; }
+  #cardModalContent.card-detail-vfx .cf-next-hint,
+  #cardModalContent.card-detail-vfx .cf-max-copy { line-height:14px; }
+}
+@media(max-width:360px) {
+  #cardModalContent.card-detail-vfx .cf-ability-preview { gap:1px 6px; }
+  #cardModalContent.card-detail-vfx .cf-materials { gap:5px; }
+  #cardModalContent.card-detail-vfx .cf-materials small { font-size:12px; }
+}
