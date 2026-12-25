@@ -12190,17 +12190,20 @@ function _commitOcaInventoryDraw() {
     return false;
   }
 
+  // Re-evaluate duplicate status at commit time in case collection state changed
+  // while this pending roll was left face-down and the player exited.
+  const committedResult = Object.assign({}, result, _prepareCardReward(result.card));
   // One tap commits the ticket and card reward together, then persists once.
   save.ocaTickets[type]--;
-  if (result.isDupe) {
-    _awardCardDuplicate(result.card, result);
+  if (committedResult.isDupe) {
+    _awardCardDuplicate(committedResult.card, committedResult);
   } else {
-    unlockCard(result.card.id);
+    unlockCard(committedResult.card.id);
     _csLastCards = null;
     save.savedCards = null;
   }
   delete _ocaInventoryPendingDraws[type];
-  _cardDrawResult = result;
+  _cardDrawResult = committedResult;
   markSaveDirty('card_opened');
   doSave();
   scheduleCloudSync('card_opened', { silentToast: false, batchToast: false, reason: 'card_opened' });
