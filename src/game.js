@@ -12206,6 +12206,7 @@ function _commitOcaInventoryDraw() {
   _cardDrawResult = committedResult;
   markSaveDirty('card_opened');
   doSave();
+  markCardOpenBatch(null);
   scheduleCloudSync('card_opened', { silentToast: false, batchToast: false, reason: 'card_opened' });
   updateOcaTicketUI();
   updateOcaInventoryBatchUI(false);
