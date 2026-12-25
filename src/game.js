@@ -12169,7 +12169,9 @@ function _showOcaInventoryComplete() {
   $('cardDrawRevealedImg').src = '';
   $('cardDrawRevealedImg').style.display = 'none';
   _populateRevealedCard(null, null);
-  $('cardDrawRevealed').style.display = 'flex';
+  const completeInfo = $('cardDrawRevealed');
+  completeInfo.style.display = 'flex';
+  completeInfo.classList.remove('show'); void completeInfo.offsetWidth; completeInfo.classList.add('show');
   $('cardDrawHint').classList.add('hidden');
   $('cardDrawCollectBtn').classList.add('visible');
   updateOcaInventoryBatchUI(false);
