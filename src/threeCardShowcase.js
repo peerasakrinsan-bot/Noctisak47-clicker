@@ -20,6 +20,8 @@ function reducedMotion() {
 export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hidden.png', rarity = 'standard', interactive = true } = {}) {
   if (!host || !src || !host.isConnected) return false;
   const isDetail = host.id === 'cardDetailFrame';
+  const existing = instances.get(host);
+  if (existing && existing.src === src) { resumeThreeCard(host); return true; }
   if (reducedMotion()) { if (isDetail) host.classList.remove('three-card-sizing-pending'); return false; }
   disposeThreeCard(host);
   if (isDetail) host.classList.add('three-card-sizing-pending');
@@ -137,7 +139,7 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   foil.position.z = 0.018;
   group.add(foil);
 
-  const state = { renderer, scene, camera, group, geometry, frontTexture, backTexture, materials: [front.material, back.material, foil.material], foil, raf: 0, observer: null, resize: null, pointer: null, pointerLeave: null, visible: true, start: performance.now(), host, fallback, cardWidth, cardHeight };
+  const state = { renderer, scene, camera, group, geometry, frontTexture, backTexture, materials: [front.material, back.material, foil.material], foil, raf: 0, observer: null, resize: null, pointer: null, pointerLeave: null, visible: true, paused: false, src, interactive, start: performance.now(), host, fallback, cardWidth, cardHeight };
   instances.set(host, state);
 
   // One deterministic fit function is used for the initial reveal and every
@@ -188,7 +190,7 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   }
 
   const tick = now => {
-    if (!instances.has(host) || !state.visible || document.hidden) return;
+    if (!instances.has(host) || !state.visible || state.paused || document.hidden) return;
     const elapsed = (now - state.start) / 1000;
     foil.material.uniforms.uTime.value = elapsed;
     group.rotation.x += ((group.userData.targetX || 0) - group.rotation.x) * 0.075;
@@ -200,13 +202,43 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   state.tick = tick;
   const visibility = () => {
     if (document.hidden) cancelAnimationFrame(state.raf);
-    else if (instances.has(host)) state.raf = requestAnimationFrame(tick);
+    else if (instances.has(host) && !state.paused) state.raf = requestAnimationFrame(tick);
   };
   state.visibility = visibility;
   document.addEventListener('visibilitychange', visibility);
   state.raf = requestAnimationFrame(tick);
   if (fallback) fallback.classList.add('three-card-fallback-hidden');
   host.classList.add('three-card-active');
+  return true;
+}
+
+
+export function pauseThreeCard(host) {
+  const state = host && instances.get(host);
+  if (!state) { if (host) generations.set(host, (generations.get(host) || 0) + 1); return; }
+  state.paused = true;
+  cancelAnimationFrame(state.raf);
+  state.raf = 0;
+  state.observer?.disconnect();
+  state.observer = null;
+  if (state.pointer) host.removeEventListener('pointermove', state.pointer);
+  if (state.pointerLeave) host.removeEventListener('pointerleave', state.pointerLeave);
+  document.removeEventListener('visibilitychange', state.visibility);
+}
+
+export function resumeThreeCard(host) {
+  const state = host && instances.get(host);
+  if (!state || document.hidden) return false;
+  state.paused = false;
+  state.resize?.();
+  if (!state.observer) { state.observer = new ResizeObserver(() => state.resize?.()); state.observer.observe(host); }
+  if (state.interactive && state.pointer) {
+    host.addEventListener('pointermove', state.pointer, { passive:true });
+    host.addEventListener('pointerleave', state.pointerLeave, { passive:true });
+  }
+  document.addEventListener('visibilitychange', state.visibility);
+  cancelAnimationFrame(state.raf);
+  state.raf = requestAnimationFrame(state.tick);
   return true;
 }
 

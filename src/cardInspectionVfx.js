@@ -54,6 +54,7 @@ function clear() {
 }
 function play(id, rarity, host, stage) {
   clear();
+  if (stage === 'detail') return null; // Detail now uses clean 2D artwork + CSS frame/sweep only.
   const spec = CARD_INSPECTION_VFX[id];
   if (!spec || !host || !host.isConnected || reduced()) return null;
   const token = generation;

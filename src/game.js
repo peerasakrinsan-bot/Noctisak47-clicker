@@ -8,8 +8,8 @@ import { getOcaInventoryBatchRemaining, hasOcaInventoryBatchNext } from './ocaIn
 // ════════════════════ MAIN GAME (เดิม inline block #2) ════════════════════
 // ── shorthand $ — ต้องอยู่ก่อนทุกอย่างที่ใช้ $ ──
 const $ = id => document.getElementById(id);
-import { playCardDetailVfx, clearCardDetailVfx, playCardRevealVfx, clearCardRevealVfx } from './cardInspectionVfx.js';
-import { mountThreeCard, disposeThreeCard } from './threeCardShowcase.js';
+import { playCardRevealVfx, clearCardRevealVfx } from './cardInspectionVfx.js';
+import { mountThreeCard, disposeThreeCard, pauseThreeCard, resumeThreeCard } from './threeCardShowcase.js';
 
 // ── ป้องกัน pinch-zoom / double-tap zoom ทั้งหมด ──
 document.addEventListener('gesturestart',  e => e.preventDefault(), {passive:false});
@@ -7367,7 +7367,6 @@ function renderCardCollection() {
 // shimmer, spotlight sweep, themed ability accents and (Mythic) soul orbs.
 // Cosmetic only — never touches card logic / save / cs_* / balance. Honors
 // prefers-reduced-motion + body.low-vfx / body.flash-off (Low VFX Mode).
-const _CD_MOTES = { elite: 4, mythic: 8 };   // Elite = burst-only, Mythic = ambient orbs
 
 // Premium detail-modal THEME accents (secondary only). The Premium *frame*
 // colour is a fixed rarity identity (electric cyan / premium blue) defined in
@@ -7394,36 +7393,68 @@ function _cdPremiumTheme(id) {
 
 let _cdActiveCardId = null;
 
-// Build the per-card themed orb pool inside the frame's particle layer.
-// Mythic floats ambiently; Elite stays idle until a burst (.triggered).
-function _cdBuildParticles(rarity, themeColor) {
-  const host = document.getElementById('cardDetailParticles');
-  if (!host) return;
-  host.innerHTML = '';
-  const n = _CD_MOTES[rarity] || 0;
-  if (!n) return;
-  let html = '';
-  for (let i = 0; i < n; i++) {
-    const left  = (6 + (i + 0.5) * (88 / n)).toFixed(1);
-    const dur   = (5.5 + (i % 4) * 1.3).toFixed(1);
-    const delay = (i * 0.7).toFixed(1);
-    const color = rarity === 'mythic'
-      ? (themeColor || _MYTHIC_MOTE_COLORS[i % _MYTHIC_MOTE_COLORS.length])
-      : (themeColor || '#ffe680');
-    html += `<i class="card-detail-mote" style="left:${left}%;--mdur:${dur}s;--mdelay:${delay}s;--mote:${color}"></i>`;
+let _cardFullscreenActive = false;
+let _cardFullscreenPointer = null;
+let _cardFullscreenMoved = false;
+let _cardFullscreenStart = null;
+let _cardFullscreenCardId = null;
+
+async function openCardFullscreen3D() {
+  const card = CARD_POOL.find(item => item.id === _cdActiveCardId);
+  const overlay = document.getElementById('cardFullscreen3D');
+  const host = document.getElementById('cardFullscreen3DHost');
+  if (!card || !overlay || !host) return;
+  _cardFullscreenCardId = card.id;
+  _cardFullscreenActive = true;
+  overlay.classList.add('is-open');
+  overlay.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('card-fullscreen-open');
+  const ok = await mountThreeCard(host, { src: card.img, rarity: card.rarity, interactive: true });
+  if (!ok && _cardFullscreenActive) {
+    overlay.classList.add('is-fallback');
+    const fallback = document.getElementById('cardFullscreenFallback');
+    if (fallback) fallback.src = card.img || '';
   }
-  host.innerHTML = html;
 }
 
-// Fire a short selection/activation burst (Elite sparkle / Mythic activation).
-function _cdTriggerBurst() {
-  const content = document.getElementById('cardModalContent');
-  if (!content) return;
-  content.classList.remove('triggered');
-  void content.offsetWidth;            // restart one-shot animations
-  content.classList.add('triggered');
-  clearTimeout(_cdTriggerBurst._t);
-  _cdTriggerBurst._t = setTimeout(() => content && content.classList.remove('triggered'), 950);
+function closeCardFullscreen3D() {
+  const overlay = document.getElementById('cardFullscreen3D');
+  if (!overlay) return;
+  _cardFullscreenActive = false;
+  _cardFullscreenMoved = false;
+  _cardFullscreenStart = null;
+  overlay.classList.remove('is-open', 'is-fallback');
+  overlay.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('card-fullscreen-open');
+  pauseThreeCard(document.getElementById('cardFullscreen3DHost'));
+}
+
+function bindCardFullscreenControls() {
+  const overlay = document.getElementById('cardFullscreen3D');
+  const host = document.getElementById('cardFullscreen3DHost');
+  const close = document.getElementById('cardFullscreenClose');
+  if (!overlay || !host || overlay.dataset.bound === '1') return;
+  overlay.dataset.bound = '1';
+  close?.addEventListener('click', event => { event.stopPropagation(); closeCardFullscreen3D(); });
+  overlay.addEventListener('pointerdown', event => {
+    if (!_cardFullscreenActive || event.target === close) return;
+    _cardFullscreenPointer = event.pointerId;
+    _cardFullscreenStart = { x:event.clientX, y:event.clientY };
+    _cardFullscreenMoved = false;
+  });
+  overlay.addEventListener('pointermove', event => {
+    if (_cardFullscreenPointer !== event.pointerId || !_cardFullscreenStart) return;
+    if (Math.hypot(event.clientX - _cardFullscreenStart.x, event.clientY - _cardFullscreenStart.y) > 8) _cardFullscreenMoved = true;
+  });
+  const finish = event => {
+    if (_cardFullscreenPointer !== event.pointerId) return;
+    const shouldClose = !_cardFullscreenMoved;
+    _cardFullscreenPointer = null;
+    _cardFullscreenStart = null;
+    if (shouldClose && _cardFullscreenActive && event.target !== close) closeCardFullscreen3D();
+  };
+  overlay.addEventListener('pointerup', finish);
+  overlay.addEventListener('pointercancel', () => { _cardFullscreenPointer = null; _cardFullscreenStart = null; });
 }
 
 function openCardModal(card) {
@@ -7435,6 +7466,7 @@ function openCardModal(card) {
   const img = $('cardModalImg');
   img.src = card.img||'';
   img.className = 'aura-'+card.rarity;
+  img.onclick = openCardFullscreen3D;
   $('cardModalName').textContent = card.name;
   const tierEl = $('cardModalTier');
   tierEl.textContent = card.rarity.toUpperCase();
@@ -7497,27 +7529,14 @@ function openCardModal(card) {
     content.dataset.cdTheme = '';
     content.style.removeProperty('--cd-theme');
   }
-  _cdBuildParticles(card.rarity, themeColor);
-  if (card.rarity === 'elite' || card.rarity === 'mythic') playCardDetailVfx(card.id,card.rarity,document.getElementById('cardDetailVfxHost'));
-
-  // Lay out the modal before starting Three.js. The 3D host stays hidden until
-  // its texture dimensions and the single camera-fit calculation are ready.
+  // Detail mode is intentionally 2D-only. No renderer, canvas, WebGL or 3D loop.
   const detailFrame = document.getElementById('cardDetailFrame');
-  if (detailFrame) {
-    disposeThreeCard(detailFrame);
-    detailFrame.classList.add('three-card-sizing-pending');
-  }
+  const fullscreenHost = document.getElementById('cardFullscreen3DHost');
+  if (fullscreenHost) disposeThreeCard(fullscreenHost);
+  if (detailFrame) detailFrame.classList.remove('three-card-sizing-pending', 'three-card-active');
+
   renderCardFusionPanel(card);
   $('cardModal').style.display = 'flex';
-  if (detailFrame) {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (detailFrame.isConnected && $('cardModal').style.display === 'flex') {
-          mountThreeCard(detailFrame, { src: card.img || img.src, rarity: card.rarity, interactive: true });
-        }
-      });
-    });
-  }
 
   // Open choreography: modal fades in → hero card rises → aura/shimmer activate
   // → ability sections reveal → one selection burst. All GPU-only (transform/
@@ -7526,25 +7545,26 @@ function openCardModal(card) {
     content.classList.add('opened');
     requestAnimationFrame(() => {
       content.classList.add('active');
-      _cdTriggerBurst();
+      // No orbit/glyph/particle burst in card detail; keep the existing modal reveal timing.
     });
   });
 }
 
 function closeCardModal() {
   $('cardModal').style.display = 'none';
-  disposeThreeCard(document.getElementById('cardDetailFrame'));
+  closeCardFullscreen3D();
+  disposeThreeCard(document.getElementById('cardFullscreen3DHost'));
   // Pause + tear down modal VFX so nothing animates behind a hidden modal.
   const content = document.getElementById('cardModalContent');
   if (content) {
-    clearCardDetailVfx();
     content.classList.remove('opened', 'active', 'triggered');
-    clearTimeout(_cdTriggerBurst._t);
   }
   const host = document.getElementById('cardDetailParticles');
-  if (host) host.innerHTML = '';   // drop orb nodes — no idle DOM/animation
+  if (host) host.replaceChildren();
   _cdActiveCardId = null;
 }
+
+bindCardFullscreenControls();
 
 function startGame() {
   _currentRunId = _newRunId();
