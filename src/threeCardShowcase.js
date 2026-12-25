@@ -1,7 +1,7 @@
 // Lazy, isolated Three.js card presentation. The game remains fully usable without WebGL.
 const THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 const CARD_FIT_MARGIN = 1.08;
-const INSPECTION_CARD_WIDTH = '43%';
+const INSPECTION_CARD_WIDTH = '47.3%';
 let threePromise;
 const instances = new WeakMap();
 const generations = new WeakMap();
@@ -47,7 +47,7 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   canvas.className = 'three-card-canvas';
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;z-index:4;pointer-events:none;';
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
   host.appendChild(canvas);
@@ -169,7 +169,7 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
     if (!host.isConnected) return;
     const parentWidth = host.parentElement?.getBoundingClientRect().width || host.getBoundingClientRect().width;
     if (host.id === 'cardDetailFrame' && parentWidth > 0) {
-      const targetWidth = Math.min(parentWidth * 0.43, 320);
+      const targetWidth = Math.min(parentWidth * 0.473, 352);
       // Set an explicit height as well as aspect-ratio: older grid/flex rules
       // otherwise leave this absolute-canvas host at the former tall-stage size.
       host.style.setProperty('width', targetWidth + 'px', 'important');
@@ -198,7 +198,7 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
     // the rendered plane occupies ~90% of that host instead of appearing
     // as a small card floating inside an oversized empty frame.
     const fitDistance = Math.max(verticalDistance, horizontalDistance) * CARD_FIT_MARGIN;
-    camera.position.z = fitDistance * 0.77;
+    camera.position.z = fitDistance * 0.70;
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
   };
@@ -241,6 +241,7 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   state.raf = requestAnimationFrame(tick);
   if (fallback) fallback.classList.add('three-card-fallback-hidden');
   host.classList.add('three-card-active');
+  host.classList.remove('three-card-pending');
   return true;
 }
 
