@@ -1942,7 +1942,7 @@
     margin-top:16px;
     display:flex; flex-direction:column; align-items:center;
     width:min(86vw,420px);
-    pointer-events:none; /* re-enabled on the interactive button below */
+    pointer-events:none; /* re-enabled on the action buttons below */
   }
   #cardDrawBelow #cardDrawCollectBtn,
   #cardDrawBelow #cardDrawOcaExitBtn,
