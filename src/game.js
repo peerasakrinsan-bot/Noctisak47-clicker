@@ -12798,6 +12798,7 @@ function cmShowEvolutionReveal(newTier) {
 // ไว้จนกว่าจะแปลง handler ทั้งหมดเป็น addEventListener ใน phase ถัดไป.
 Object.assign(window, {
   // ── navigation / run lifecycle ──
+  NOCTISAK47_SAVE_NOW: () => doSave('version-update'),
   startGame, goMainMenu, retryGame, pauseGame, resumeGame, pauseGoMainMenu,
   // ── exposed for Boss Loop Hero mode (separate overlay) ──
   showMainMenu, stopBGM, playBGM,
