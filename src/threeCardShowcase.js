@@ -17,8 +17,11 @@ function reducedMotion() {
 }
 
 export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hidden.png', rarity = 'standard', interactive = true } = {}) {
-  if (!host || !src || !host.isConnected || reducedMotion()) return false;
+  if (!host || !src || !host.isConnected) return false;
+  const isDetail = host.id === 'cardDetailFrame';
+  if (reducedMotion()) { if (isDetail) host.classList.remove('three-card-sizing-pending'); return false; }
   disposeThreeCard(host);
+  if (isDetail) host.classList.add('three-card-sizing-pending');
   const generation = (generations.get(host) || 0) + 1;
   generations.set(host, generation);
   if (!host.style.position || host.style.position === 'static') host.style.position = 'relative';
@@ -26,27 +29,29 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   const fallback = host.querySelector('img') || host.parentElement?.querySelector('img') || null;
   let THREE;
   try {
-    if (!('WebGLRenderingContext' in window)) return false;
+    if (!('WebGLRenderingContext' in window)) { if (isDetail) host.classList.remove('three-card-sizing-pending'); return false; }
     THREE = await loadThree();
   } catch (error) {
     console.warn('[ThreeCard] Three.js unavailable; keeping CSS card.', error);
+    if (isDetail) host.classList.remove('three-card-sizing-pending');
     return false;
   }
-  if (!host.isConnected || generations.get(host) !== generation) return false;
+  if (!host.isConnected || generations.get(host) !== generation) { if (isDetail && host.isConnected) host.classList.remove('three-card-sizing-pending'); return false; }
 
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
   } catch (error) {
     console.warn('[ThreeCard] WebGL initialization failed; keeping CSS card.', error);
+    if (isDetail) host.classList.remove('three-card-sizing-pending');
     return false;
   }
 
   const canvas = renderer.domElement;
   canvas.className = 'three-card-canvas';
   canvas.setAttribute('aria-hidden', 'true');
-  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;z-index:4;pointer-events:none;';
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  canvas.style.cssText = 'position:absolute;inset:-12%;width:124%;height:124%;display:block;overflow:visible;z-index:4;pointer-events:none;background:transparent;border:0;outline:0;box-shadow:none;';
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
   host.appendChild(canvas);
@@ -83,6 +88,7 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
     renderer.dispose();
     canvas.remove();
     console.warn('[ThreeCard] Card texture failed; keeping CSS card.', error);
+    if (isDetail) host.classList.remove('three-card-sizing-pending');
     return false;
   }
   if (!host.isConnected || generations.get(host) !== generation) {
@@ -101,10 +107,11 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   // Inspection host is a card-sized layout box, not a tall viewport.
   // Keep the reveal stage's existing host sizing untouched.
   if (host.id === 'cardDetailFrame') {
-    host.style.width = 'min(70%, 280px)';
+    host.style.width = '47.3%';
     host.style.aspectRatio = imageWidth + ' / ' + imageHeight;
     host.style.height = 'auto';
     host.style.maxHeight = 'none';
+    host.style.maxWidth = 'none';
     host.style.minHeight = '0';
     host.style.margin = '0 auto';
     host.style.flex = '0 0 auto';
@@ -132,26 +139,39 @@ export async function mountThreeCard(host, { src, backSrc = '/assets/ui/card_hid
   const state = { renderer, scene, camera, group, geometry, frontTexture, backTexture, materials: [front.material, back.material, foil.material], foil, raf: 0, observer: null, resize: null, pointer: null, pointerLeave: null, visible: true, start: performance.now(), host, fallback, cardWidth, cardHeight };
   instances.set(host, state);
 
+  // One deterministic fit function is used for the initial reveal and every
+  // subsequent ResizeObserver notification. The 1.10 zoom is the requested
+  // 10% visible-card increase; expanded transparent canvas is compensated.
   const resize = () => {
-    if (!host.isConnected) return;
-    const width = Math.max(1, host.clientWidth);
-    const height = Math.max(1, host.clientHeight);
+    if (!host.isConnected) return false;
+    const hostWidth = Math.max(1, host.clientWidth);
+    const hostHeight = Math.max(1, host.clientHeight);
+    const canvasRect = canvas.getBoundingClientRect();
+    const width = Math.max(1, Math.round(canvasRect.width || hostWidth * 1.24));
+    const height = Math.max(1, Math.round(canvasRect.height || hostHeight * 1.24));
     const aspect = width / height;
     renderer.setSize(width, height, false);
     camera.aspect = aspect;
-
-    // Fit the card against both frustum axes. The 15% margin covers the
-    // furthest corners during the maximum interactive tilt.
+    const fitFraction = Math.min(hostWidth / width, hostHeight / height) * 0.92;
     const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    camera.position.z = Math.max(cardHeight / 2 / half, cardWidth / 2 / (half * camera.aspect)) * CARD_FIT_MARGIN;
+    const fitDistance = Math.max(
+      cardHeight / 2 / (half * fitFraction),
+      cardWidth / 2 / (half * aspect * fitFraction)
+    ) * CARD_FIT_MARGIN;
+    camera.position.z = fitDistance / 1.10;
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
+    return true;
   };
   state.resize = resize;
-  const ro = new ResizeObserver(resize);
+  // Modal is already display:flex and the image texture is decoded. Fit once
+  // before revealing the host, then observe only future size changes.
+  resize();
+  renderer.render(scene, camera);
+  if (isDetail) host.classList.remove('three-card-sizing-pending');
+  const ro = new ResizeObserver(() => resize());
   ro.observe(host);
   state.observer = ro;
-  resize();
 
   if (interactive) {
     state.pointer = event => {
@@ -209,6 +229,6 @@ export function disposeThreeCard(host) {
   state.renderer.forceContextLoss?.();
   state.renderer.domElement.remove();
   state.fallback?.classList.remove('three-card-fallback-hidden');
-  host.classList.remove('three-card-active');
+  host.classList.remove('three-card-active', 'three-card-sizing-pending');
   instances.delete(host);
 }
