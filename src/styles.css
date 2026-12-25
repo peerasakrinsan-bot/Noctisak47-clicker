@@ -8157,15 +8157,15 @@ body.low-vfx .card-inspection-vfx,body.flash-off .card-inspection-vfx{animation:
 body.card-fullscreen-open { overflow:hidden; }
 @media(max-width:620px) { #cardModalContent.card-detail-vfx #cardDetailFrame { width:min(49.8%,322px) !important; } .card-fullscreen-3d-host { width:84vw; height:86vh; } }
 
-/* OCA CARD OPENING — compact mobile-first layout refresh. */
-#cardDrawScreen { --card-anchor-top:29%; justify-content:flex-start; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); box-sizing:border-box; }
+/* OCA CARD OPENING — UI refresh; preserve the original card scale and anchor. */
+#cardDrawScreen { --card-anchor-top:33%; justify-content:flex-start; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); box-sizing:border-box; }
 #cardDrawOcaCloseBtn { position:absolute;z-index:20;top:max(18px,calc(env(safe-area-inset-top) + 10px));left:18px;width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(0,0,0,.38);color:#fff;font:300 30px/1 Arial,sans-serif;cursor:pointer;touch-action:manipulation; }
 #cardDrawOcaCloseBtn[hidden] { display:none!important; }
 #cardDrawTicketCount { position:absolute;z-index:20;top:max(18px,calc(env(safe-area-inset-top) + 10px));right:18px;min-height:42px;padding:8px 15px;display:flex;align-items:center;justify-content:center;border:1.5px solid #ffcc00;border-radius:24px;background:rgba(0,0,0,.58);color:#ffcc00;font:700 clamp(14px,4vw,19px)/1 'Sarabun',sans-serif;white-space:nowrap; }
 #cardDrawTicketCount[hidden],#cardDrawTicketCount:empty { display:none!important; }
-#cardDrawArea { position:absolute;left:50%;top:var(--card-anchor-top);transform:translate(-50%,-50%);width:min(75vw,43dvh,360px);max-width:75vw;z-index:3; }
+#cardDrawArea { position:absolute;left:50%;top:var(--card-anchor-top);transform:translate(-50%,-50%);width:clamp(160px,45vw,220px);max-width:45vw;z-index:3; }
 #cardDrawStage { width:100%;aspect-ratio:3/4;filter:drop-shadow(0 0 16px rgba(255,190,55,.48)) drop-shadow(0 0 34px rgba(255,153,20,.22)); }
-#cardDrawBelow { position:fixed;left:50%;top:auto;bottom:max(12px,calc(env(safe-area-inset-bottom) + 8px));transform:translateX(-50%);width:min(90vw,520px);max-height:48dvh;margin:0;overflow:visible;pointer-events:none;gap:8px; }
+#cardDrawBelow { position:fixed;left:50%;top:auto;bottom:max(12px,calc(env(safe-area-inset-bottom) + 8px));transform:translateX(-50%);width:min(90vw,520px);max-height:48dvh;margin:0;overflow:visible;pointer-events:none;gap:8px;z-index:4; }
 #cardDrawRevealed { gap:5px;max-height:calc(48dvh - 118px);overflow:hidden; }
 #cardDrawRevealedName { font-size:clamp(25px,7vw,42px);line-height:1.05;text-align:center;font-weight:900;color:#fff; }
 #cardDrawRevealedTier { font-size:clamp(13px,3.8vw,18px);line-height:1.2;padding:4px 18px;border-radius:20px; }
@@ -8184,8 +8184,8 @@ body.card-fullscreen-open { overflow:hidden; }
 #cardDrawOcaNextBtn:active,#cardDrawCollectBtn:active { transform:scale(.985); }
 #cardDrawOcaAgainBtn { display:none!important; }
 @media(max-height:720px) {
- #cardDrawScreen { --card-anchor-top:25%; }
- #cardDrawArea { width:min(68vw,36dvh,320px); }
+ #cardDrawScreen { --card-anchor-top:31%; }
+ #cardDrawArea { width:min(45vw,36dvh,220px); }
  #cardDrawBelow { max-height:52dvh;bottom:max(6px,env(safe-area-inset-bottom));gap:5px; }
  #cardDrawRevealed { max-height:calc(52dvh - 110px);gap:3px; }
  #cardDrawRevealedName { font-size:clamp(21px,6vw,32px); }
@@ -8193,8 +8193,8 @@ body.card-fullscreen-open { overflow:hidden; }
  #cardDrawHint { margin-top:5px; }
 }
 @media(max-height:580px) {
- #cardDrawScreen { --card-anchor-top:22%; }
- #cardDrawArea { width:min(58vw,29dvh,250px); }
+ #cardDrawScreen { --card-anchor-top:28%; }
+ #cardDrawArea { width:min(45vw,29dvh,180px); }
  #cardDrawBelow { max-height:57dvh; }
  #cardDrawRevealed { max-height:calc(57dvh - 104px); }
  #cardDrawDescWrap { max-height:7dvh; }
