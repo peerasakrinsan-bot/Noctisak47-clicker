@@ -5917,7 +5917,6 @@ function _getCardStarAbilityPreview(card, star, nextStar) {
 
 function renderCardFusionPanel(card) {
   const panel = $('cardFusionPanel');
-  const hints = $('cardModalAwakeningHints');
   if (!panel || !card) return;
   const star = getCardStar(card.id);
   const copies = getCardFusionCopies(card.id);
@@ -5927,41 +5926,30 @@ function renderCardFusionPanel(card) {
   const canUpgrade = star < 5 && copies >= required && save.coins >= cost;
   const stars = Array.from({length:5}, (_,i) => i < star ? '★' : '☆').join('');
   const nextNames = ['SHADOW','ENHANCED','RADIANT','ASCENDANT','PRISMATIC'];
-
   panel.className = 'card-fusion-panel card-star-' + star + (star === 5 ? ' card-fusion-max' : '');
-  let body = '<div class="cf-compact-heading"><span>CARD AWAKENING</span><span class="cf-rank">' + star + '/5</span></div>';
+  let body = '<div class="cf-heading"><span>CARD AWAKENING</span><span class="cf-rank">' + star + '/5</span></div>';
   body += '<div class="cf-stars" aria-label="' + star + ' of 5 stars">' + stars + '</div>';
   if (abilityPreview.length) {
-    body += '<div class="cf-compact-passive">' + abilityPreview.map(item => '<span>' + item.label + ' <strong>' + item.current + (star < 5 ? ' → ' + item.next : '') + '</strong></span>').join('<span class="cf-separator">·</span>') + '</div>';
+    body += '<div class="cf-bonus"><span>PERMANENT PASSIVE EFFECTS</span></div>';
+    body += '<div class="cf-ability-preview">' + abilityPreview.map(item => '<div class="cf-stat cf-stat--' + item.category + '"><span>' + item.label + '</span><strong>' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>').join('') + '</div>';
+    body += '<div class="cf-next-hint">ALWAYS ACTIVE · BONUS FROM THIS CARD\\'S STAR RANK</div>';
   } else {
-    body += '<div class="cf-compact-passive">NO PERMANENT PASSIVE</div>';
+    body += '<div class="cf-bonus"><span>NO PERMANENT PASSIVE</span></div>';
+    body += '<div class="cf-next-hint">UNIQUE TRIGGER EFFECT · ACTIVE CARD ONLY</div>';
   }
-  let buttonText = '';
   if (star < 5) {
-    buttonText = canUpgrade ? 'AWAKEN TO ' + (star + 1) + ' ★' : copies < required ? 'NEED ' + (required - copies) + ' MORE ' + (required - copies === 1 ? 'COPY' : 'COPIES') : 'NOT ENOUGH ZENY';
-    body += '<div class="cf-compact-materials"><span><small>COPIES</small><strong>' + copies + ' / ' + required + '</strong></span><span><small>ZENY</small><strong>' + formatNum(cost) + '</strong></span></div>';
-    // Upgrade action is rendered beside CLOSE in the persistent footer.
+    body += '<div class="cf-materials"><div><small>DUPLICATE COPIES</small><strong>' + copies + ' / ' + required + '</strong></div><div><small>ZENY COST</small><strong>' + formatNum(cost) + '</strong></div></div>';
+    const missingCopies = required - copies;
+    const buttonText = canUpgrade ? 'AWAKEN TO ' + (star + 1) + ' ★' : missingCopies > 0 ? 'NEED ' + missingCopies + ' MORE ' + (missingCopies === 1 ? 'COPY' : 'COPIES') : 'NOT ENOUGH ZENY';
+    body += '<button class="cf-upgrade-btn" type="button" data-card-upgrade="' + card.id + '" ' + (canUpgrade ? '' : 'disabled') + '>' + buttonText + '</button>';
+    body += '<div class="cf-next-hint">NEXT: ' + nextNames[star] + '</div>';
   } else {
-    body += '<div class="cf-compact-materials"><span><small>COPIES</small><strong>' + copies + '</strong></span><span><small>ZENY / COPY</small><strong>' + formatNum(getMaxStarDuplicateZeny(card.rarity)) + '</strong></span></div>';
     body += '<div class="cf-max-title">✦ PRISMATIC AWAKENED ✦</div>';
+    body += '<div class="cf-max-copy">Additional duplicates convert to ' + formatNum(getMaxStarDuplicateZeny(card.rarity)) + ' Zeny each.</div>';
   }
   panel.innerHTML = body;
-
-  if (hints) {
-    let hintText = abilityPreview.length
-      ? 'ALWAYS ACTIVE · BONUS FROM THIS CARD\'S STAR RANK'
-      : 'UNIQUE TRIGGER EFFECT · ACTIVE CARD ONLY';
-    if (star < 5) hintText += ' · NEXT: ' + nextNames[star];
-    hints.textContent = hintText;
-  }
-  const upgradeSlot = $('cardModalUpgradeSlot');
-  if (upgradeSlot) {
-    upgradeSlot.innerHTML = star < 5
-      ? '<button class="cf-upgrade-btn" type="button" data-card-upgrade="' + card.id + '" ' + (canUpgrade ? '' : 'disabled') + '>' + buttonText + '</button>'
-      : '';
-    const upgradeButton = upgradeSlot.querySelector('[data-card-upgrade]');
-    if (upgradeButton) upgradeButton.addEventListener('click', () => upgradeCardStar(card.id));
-  }
+  const upgradeButton = panel.querySelector('[data-card-upgrade]');
+  if (upgradeButton) upgradeButton.addEventListener('click', () => upgradeCardStar(card.id));
 }
 function _cardFusionRefreshUI(cardId) {
   const card = CARD_POOL.find(item => item.id === cardId);
