@@ -106,3 +106,12 @@ assert.match(game,/PERMANENT PASSIVE EFFECTS/,'Awakening panel retains the separ
 assert.match(game,/ZENY BONUS/);
 assert.doesNotMatch(game,/cardStarDamageBonus|TAP DAMAGE BONUS/);
 console.log('Card Fusion audit passed: progression, migration, rewards, small capped permanent passives, UI and trade-off safety.');
+
+// Active trigger-card star ranks scale their own mechanic at the runtime hook.
+assert.match(game, /cs\._cardStarBonusPct = getCardStarAbilityBonus\(getCardStar\(card\.id\)\)/, 'active card exposes its star factor to trigger mechanics');
+assert.match(game, /cs\._cardStarBonusPct = getCardStarAbilityBonus\(getCardStar\(newCard\.id\)\)/, 'Valkyrie swap refreshes trigger mechanic star factor');
+assert.match(game, /_totalDmg \* \(isCrit \? 0\.60 : 0\.45\) \* \(1 \+ \(window\._csState\._cardStarBonusPct \|\| 0\)\)/, 'Doppelganger shadow strike scales with star rank');
+assert.match(game, /_hydraHeads \* 0\.10 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Hydra per-head BREAK bonus scales with star rank');
+assert.match(game, /tiers \* 0\.08 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Skill Worker combo damage scales with star rank');
+assert.match(game, /0\.04 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Freeoni stack gain scales with star rank while retaining its cap');
+assert.match(game, /_koTimeAllowed = Math\.min\(_koTimeGain, Math\.max\(0, 5 - _csKoTimeAcc\)\)/, 'Zoombie star scaling preserves the 5-second KO time cap');
