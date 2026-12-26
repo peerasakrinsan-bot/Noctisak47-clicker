@@ -5920,7 +5920,8 @@ function _getCardStarAbilityPreview(card, star, nextStar) {
 
 function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
   if (!card || typeof card.apply !== 'function') return [];
-  const base = getCardStarPassiveBase(card);
+  const base = {};
+  try { card.apply(base); } catch { return []; }
   const currentBonus = getCardStarAbilityBonus(star);
   const nextBonus = getCardStarAbilityBonus(Math.min(5, nextStar));
   const labels = {
