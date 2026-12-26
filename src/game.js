@@ -5978,7 +5978,7 @@ function renderCardFusionPanel(card) {
   let body = '<div class="cf-heading"><span>CARD AWAKENING</span><span class="cf-rank">' + star + '/5</span></div>';
   body += '<div class="cf-stars" aria-label="' + star + ' of 5 stars">' + stars + '</div>';
   if (activeAbilityPreview.length) {
-    body += '<div class="cf-bonus"><span>CARD POWER SCALING · BASE → NOW' + (star < 5 ? ' → NEXT' : '') + ' · +1% / STAR</span></div>';
+    body += '<div class="cf-bonus"><span>CARD POWER SCALING · BASE → NOW' + (star < 5 ? ' → NEXT' : '') + ' · +10% / STAR</span></div>';
     body += '<div class="cf-ability-preview cf-active-ability-preview">' + activeAbilityPreview.map(item => '<div class="cf-stat cf-stat--' + item.category + '"><span>' + item.label + '</span><strong>' + item.base + ' → ' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>').join('') + '</div>';
   }
   if (abilityPreview.length) {
