@@ -6,7 +6,7 @@ export const CARD_FUSION = Object.freeze({
   // Base Zeny cost for each next star, before rarity multiplier.
   zenyCosts: Object.freeze([2500, 7000, 18000, 45000, 100000]),
   // Cumulative card-specific ability scaling at each star (not global tap damage).
-  abilityBonusPct: Object.freeze([0, 0.01, 0.02, 0.03, 0.04, 0.05]),
+  abilityBonusPct: Object.freeze([0, 0.10, 0.20, 0.30, 0.40, 0.50]),
   // Global passive contribution is capped per stat to prevent 90 owned cards
   // from stacking into runaway damage/economy/OD. Cap = 10% of strongest card base.
   passiveStatCapPct: 0.10,
