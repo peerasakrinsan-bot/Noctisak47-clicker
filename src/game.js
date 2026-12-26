@@ -3961,6 +3961,9 @@ function _csConfirmClick() {
   card.apply(cs);
   // Scale this active card's numeric ability separately from the collection-wide passive layer.
   applyCardStarAbilityBonus(cs, getCardStar(card.id));
+  // Trigger-based abilities read this rank factor at their actual gameplay hooks.
+  // Keep it separate from numeric base scaling to avoid double-applying bonuses.
+  cs._cardStarBonusPct = getCardStarAbilityBonus(getCardStar(card.id));
   applyOwnedCardStarPassives(cs, CARD_POOL, getUnlockedCards(), save.cardStars);
   window._csState = cs;
   _csRefreshVolatileCardEffects(cs);
@@ -4702,7 +4705,7 @@ function csApplyDmgMod(baseDmg, isGod) {
   // SALVAGE: during BREAK → dmg +15% additional
   if(cs.cs_salvageBreak && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= 1.15;
   // HYDRA: BREAK DMG +10% per Head (max 3 heads = +30%)
-  if(cs.cs_hydra && cs._hydraHeads && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + cs._hydraHeads * 0.10);
+  if(cs.cs_hydra && cs._hydraHeads && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + cs._hydraHeads * 0.10 * (1 + (cs._cardStarBonusPct || 0)));
   // STONK: during BREAK → dmg +20% additional
   if(cs.cs_stonkBreak && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= 1.20;
   // GENERAL GRIEVOUS: during BREAK → dmg +22% additional
@@ -4921,7 +4924,7 @@ function csOnClick(isGod) {
   // Vitata: OD charge x1.3 when combo >= 15 — applied in charge section
   if(cs.cs_skelWorker) {
     const tiers = Math.min(Math.floor(combo/10),3);
-    cs.cs_skelworker_bonus = tiers * 0.08;
+    cs.cs_skelworker_bonus = tiers * 0.08 * (1 + (cs._cardStarBonusPct || 0));
   }
   // STORMYNITE: Storm Charge 6s, every 12 clicks gain +1s (max +3/OD)
   if(cs.cs_stormyKnight && isGod && cs._stormChargeEndTime && performance.now() < cs._stormChargeEndTime) {
@@ -4966,8 +4969,10 @@ function csOnKO() {
   if(!window._csState || !gameRunning) return;
   const cs = window._csState;
   if(cs.cs_koTimeBonus) {
-    _csKoTimeAcc += 0.05;
-    if(_csKoTimeAcc <= 5 && !_lodDebtFinalHourLock) timeLeft += 0.05;
+    const _koTimeGain = 0.05 * (1 + (cs._cardStarBonusPct || 0));
+    const _koTimeAllowed = Math.min(_koTimeGain, Math.max(0, 5 - _csKoTimeAcc));
+    _csKoTimeAcc += _koTimeAllowed;
+    if(_koTimeAllowed > 0 && !_lodDebtFinalHourLock) timeLeft += _koTimeAllowed;
   }
   // DORK LORD: +0.08s per KO + score +80
     // Turtle General: score +300 per KO when combo >= 30
@@ -5351,7 +5356,7 @@ function csOnBreakSuccess() {
   if(cs.cs_hydra && (cs._hydraHeads || 0) >= 3) {
     cs._hydraHeads = 0;
     cs._hydraBurstEndTime = performance.now() + 4000;
-    const hydraBonus = 500;
+    const hydraBonus = Math.round(500 * (1 + (cs._cardStarBonusPct || 0)));
     score += hydraBonus;
     _cardFx('burst'); // HYDRA BURST payoff + head-pip reset (cosmetic)
     showBigSplash('HYDRA BURST', 'BREAK EXPLOSION + AK47 FAST 4s', '#44ff88', false);
@@ -5573,6 +5578,7 @@ function _csValkyrieRandgrisSwap() {
   const cs = { cs_valkyrieRandgris:true };
   newCard.apply(cs);
   applyCardStarAbilityBonus(cs, getCardStar(newCard.id));
+  cs._cardStarBonusPct = getCardStarAbilityBonus(getCardStar(newCard.id));
   applyOwnedCardStarPassives(cs, CARD_POOL, getUnlockedCards(), save.cardStars);
   window._csState = cs;
   _csRefreshVolatileCardEffects(window._csState);
@@ -5627,8 +5633,8 @@ function csOnWpHit(x, y) {
   // Phreeoni: if OD active → OD timer +1s; else charge +20%
   if(cs.cs_freeoni) {
     if(godLevel > 0) {
-      cs._freeoniOdDmgStack = Math.min(0.40, (cs._freeoniOdDmgStack || 0) + 0.04);
-      godSecondsLeft += 0.20;
+      cs._freeoniOdDmgStack = Math.min(0.40, (cs._freeoniOdDmgStack || 0) + 0.04 * (1 + (cs._cardStarBonusPct || 0)));
+      godSecondsLeft += 0.20 * (1 + (cs._cardStarBonusPct || 0));
     } else {
       const bar = _el.godFill;
       const cur = parseFloat(bar.style.width)||0;
@@ -9721,7 +9727,7 @@ function processHit(e, now) {
   if(isWpHit){
     // HYDRA: WP dmg x3 | KTULLANUX: WP dmg x4 | default: x2
     let wpMult = 2;
-    if(window._csState && window._csState.cs_hydra) wpMult *= (1 + Math.min(3, window._csState._hydraHeads || 0) * 0.20);
+    if(window._csState && window._csState.cs_hydra) wpMult *= (1 + Math.min(3, window._csState._hydraHeads || 0) * 0.20 * (1 + (window._csState._cardStarBonusPct || 0)));
     if(window._csState && window._csState.cs_ktullanux) wpMult = 4;
     // THANATOS: WP dmg x2.5 (OD +1s during Thanatos Phase handled in csOnWpHit)
     const thanatosMult = (window._csState && window._csState.cs_thanatos) ? 2.5 : 1;
@@ -9759,9 +9765,9 @@ function processHit(e, now) {
     showHitNum(pos2.x, pos2.y, _totalDmg, godLevel > 0, isCrit);
     applyBossDamage(_totalDmg, 'tap');
     if(window._csState && window._csState.cs_doppelShadow) {
-      const _shadowBase = Math.round(_totalDmg * (isCrit ? 0.60 : 0.45));
+      const _shadowBase = Math.round(_totalDmg * (isCrit ? 0.60 : 0.45) * (1 + (window._csState._cardStarBonusPct || 0)));
       // FIX: use runtime _critChance (includes AMOG RA, FUNK FEVER, etc.) not raw shop stat
-      const _shadowWillCrit = Math.random() < Math.min(1, (_critChance + 0.20));
+      const _shadowWillCrit = Math.random() < Math.min(1, (_critChance + 0.20 * (1 + (window._csState._cardStarBonusPct || 0))));
       const _shadowDmg = _sanitizeDamage(Math.round(_shadowBase * (_shadowWillCrit ? (_sc.critMult||2) : 1)), 'doppelShadow');
       setTimeout(()=>{
         if(!gameRunning || gamePaused) return;
