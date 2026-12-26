@@ -4,7 +4,7 @@ import { CARD_FUSION, normalizeCardFusionState, getCardStarAbilityBonus, applyCa
 
 assert.equal(CARD_FUSION.maxStars, 5);
 assert.deepEqual(CARD_FUSION.duplicateRequirements, [5,10,15,20,30]);
-assert.deepEqual(CARD_FUSION.abilityBonusPct, [0,.01,.02,.03,.04,.05]);
+assert.deepEqual(CARD_FUSION.abilityBonusPct, [0,.10,.20,.30,.40,.50]);
 assert.equal(CARD_FUSION.passiveStatCapPct, .10);
 for (let star=1; star<=5; star++) {
   assert.ok(getCardFusionRequirement(star)>0);
@@ -20,17 +20,17 @@ const migrated = normalizeCardFusionState({cardCopies:{known:3,ghost:99},cardSta
 assert.deepEqual(migrated.cardCopies,{known:3});
 assert.deepEqual(migrated.cardStars,{known:5});
 assert.equal(getCardStarAbilityBonus(0),0);
-assert.equal(getCardStarAbilityBonus(1),.01);
-assert.equal(getCardStarAbilityBonus(5),.05);
+assert.equal(getCardStarAbilityBonus(1),.10);
+assert.equal(getCardStarAbilityBonus(5),.50);
 const familiarutoLike = { cs_coinPct: .06, cs_comboMilestoneCoin: 8, cs_odChargePenalty: .15, cs_enemyHpReduce: -.5 };
 applyCardStarAbilityBonus(familiarutoLike, 1);
-assert.equal(familiarutoLike.cs_coinPct, .0606);
-assert.equal(familiarutoLike.cs_comboMilestoneCoin, 8.08);
+assert.equal(familiarutoLike.cs_coinPct, .066);
+assert.equal(familiarutoLike.cs_comboMilestoneCoin, 8.8);
 assert.equal(familiarutoLike.cs_odChargePenalty, .15, 'trade-offs must not be amplified');
 assert.equal(familiarutoLike.cs_enemyHpReduce, -.5, 'negative effects must not be amplified');
 const maxAbility = { cs_coinPct: .06 };
 applyCardStarAbilityBonus(maxAbility, 5);
-assert.equal(maxAbility.cs_coinPct, .063);
+assert.equal(maxAbility.cs_coinPct, .09);
 
 // Permanent star passive layer: owned cards contribute their own star-scaled
 // positive numeric ability even when they are not the Active Card.
@@ -47,26 +47,26 @@ applyOwnedCardStarPassives(
   ['coin','crit','trade','mechanic'],
   { coin:1, crit:3, trade:5, mechanic:5 }
 );
-assert.ok(Math.abs(passiveState.cs_coinPct - .0512) < 1e-12, 'owned coin card contributes 1% of its +12% base ability at 1★');
-assert.ok(Math.abs(passiveState.cs_critDmgBonus - .006) < 1e-12, 'owned crit card contributes 3% of its +20% base ability at 3★');
-assert.ok(Math.abs(passiveState.cs_dmgBonus - .005) < 1e-12, 'positive trade-card benefit contributes 5% of its +10% base ability at 5★');
+assert.ok(Math.abs(passiveState.cs_coinPct - .062) < 1e-12, 'owned coin card contributes 10% of its +12% base ability at 1★');
+assert.ok(Math.abs(passiveState.cs_critDmgBonus - .06) < 1e-12, 'owned crit card contributes 30% of its +20% base ability at 3★');
+assert.ok(Math.abs(passiveState.cs_dmgBonus - .05) < 1e-12, 'positive trade-card benefit contributes 50% of its +10% base ability at 5★');
 assert.equal(passiveState.cs_enemyHpReduce, undefined, 'negative trade-offs never become permanent passives');
 assert.equal(passiveState.cs_hydra, undefined, 'boolean trigger mechanics never auto-activate as passives');
 const lockedState = {};
 applyOwnedCardStarPassives(lockedState, passiveCards, ['coin'], { coin:5, crit:5 });
-assert.equal(lockedState.cs_coinPct, .006, 'owned max-star card contributes 5% of its base ability');
+assert.equal(lockedState.cs_coinPct, .06, 'owned max-star card contributes 50% of its base ability');
 assert.equal(lockedState.cs_critDmgBonus, undefined, 'locked cards never contribute');
 const stackedCoins = Array.from({length: 100}, (_, i) => ({ id:'coin'+i, apply(s) { s.cs_coinPct = .12; } }));
 const cappedState = {};
 applyOwnedCardStarPassives(cappedState, stackedCoins, stackedCoins.map(card => card.id), Object.fromEntries(stackedCoins.map(card => [card.id, 5])));
-assert.ok(Math.abs(cappedState.cs_coinPct - .012) < 1e-12, '100 max-star cards sharing a stat are capped at 10% of the strongest card base');
-assert.equal(getCardStarPassivePreview(passiveCards[0], 5).cs_coinPct, .006);
+assert.ok(Math.abs(cappedState.cs_coinPct - .012) < 1e-12, '100 max-star cards sharing a stat remain capped at 10% of the strongest card base');
+assert.equal(getCardStarPassivePreview(passiveCards[0], 5).cs_coinPct, .06);
 assert.deepEqual(getCardStarPassivePreview(passiveCards[3], 5), {}, 'boolean-only cards have no numeric passive preview');
 const treasureCard = { id:'treasure', apply(s) { s.cs_ocaDropBonus = .20; } };
 const treasureState = {};
 applyOwnedCardStarPassives(treasureState, [treasureCard], ['treasure'], { treasure:5 });
-assert.ok(Math.abs(treasureState.cs_ocaDropBonus - .01) < 1e-12, '5-star treasure card contributes a permanent OCA chance bonus');
-assert.ok(Math.abs(getCardStarPassivePreview(treasureCard, 5).cs_ocaDropBonus - .01) < 1e-12, 'OCA passive is previewable in Awakening');
+assert.ok(Math.abs(treasureState.cs_ocaDropBonus - .10) < 1e-12, '5-star treasure card contributes a permanent OCA chance bonus');
+assert.ok(Math.abs(getCardStarPassivePreview(treasureCard, 5).cs_ocaDropBonus - .10) < 1e-12, 'OCA passive is previewable in Awakening');
 
 assert.deepEqual(Object.keys(CARD_STAR_PASSIVE_OVERRIDES).sort(), ['al','dp','ew','hg','jk','orb','sw','tg','vr','zo']);
 for (const [id, stats] of Object.entries(CARD_STAR_PASSIVE_OVERRIDES)) {
