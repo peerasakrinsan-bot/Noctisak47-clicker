@@ -1,5 +1,5 @@
 // ── NOCTISAK47: OVERDRIVE RAMPAGE — game module (Stage 2A) ──────────────────
-import { normalizeCardFusionState, getCardStarAbilityBonus, applyOwnedCardStarPassives, getCardStarPassivePreview, getCardStarPassiveBase, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from './cardFusion.js';
+import { normalizeCardFusionState, getCardStarAbilityBonus, applyCardStarAbilityBonus, applyOwnedCardStarPassives, getCardStarPassivePreview, getCardStarPassiveBase, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from './cardFusion.js';
 import { getOcaInventoryBatchRemaining, hasOcaInventoryBatchNext } from './ocaInventoryFlow.js';
 // ยกโค้ดเกมทั้งหมด (เดิม classic inline <script> 2 บล็อก: เกมหลัก + Card Mastery)
 // มาเป็น ES module เดียวแบบ verbatim — ไม่แก้ logic. โหลดผ่าน src/main.js.
@@ -3959,6 +3959,8 @@ function _csConfirmClick() {
   // The selected card keeps its full base ability. Star ranks from ALL
   // unlocked cards contribute a separate permanent numeric passive layer.
   card.apply(cs);
+  // Scale this active card's numeric ability separately from the collection-wide passive layer.
+  applyCardStarAbilityBonus(cs, getCardStar(card.id));
   applyOwnedCardStarPassives(cs, CARD_POOL, getUnlockedCards(), save.cardStars);
   window._csState = cs;
   _csRefreshVolatileCardEffects(cs);
@@ -5570,6 +5572,7 @@ function _csValkyrieRandgrisSwap() {
   const newCard = elitePool[Math.floor(Math.random()*elitePool.length)];
   const cs = { cs_valkyrieRandgris:true };
   newCard.apply(cs);
+  applyCardStarAbilityBonus(cs, getCardStar(newCard.id));
   applyOwnedCardStarPassives(cs, CARD_POOL, getUnlockedCards(), save.cardStars);
   window._csState = cs;
   _csRefreshVolatileCardEffects(window._csState);
@@ -5915,6 +5918,49 @@ function _getCardStarAbilityPreview(card, star, nextStar) {
     .map(key => ({ key, category: categories[key] || 'utility', label: labels[key][0], current: fmt(current[key] || 0, labels[key][1]), next: fmt(next[key] || 0, labels[key][1]) }));
 }
 
+function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
+  if (!card || typeof card.apply !== 'function') return [];
+  const base = getCardStarPassiveBase(card);
+  const currentBonus = getCardStarAbilityBonus(star);
+  const nextBonus = getCardStarAbilityBonus(Math.min(5, nextStar));
+  const labels = {
+    cs_coinPct: ['ZENY BONUS', 'percent'], cs_comboMilestoneCoin: ['COMBO ZENY', 'number'],
+    cs_critDmgBonus: ['CRIT DAMAGE', 'percent'], cs_comboDecaySlow: ['COMBO DECAY REDUCTION', 'percent'],
+    cs_comboNoReset: ['COMBO SAVE CHANCE', 'percent'], cs_enemyHpReduce: ['ENEMY HP REDUCTION', 'percent'],
+    cs_extraTime: ['STARTING TIME', 'seconds'], cs_dmgBonus: ['DAMAGE BONUS', 'percent'],
+    cs_critOdCharge: ['CRIT OD CHARGE', 'percent'], cs_combo20Dmg: ['COMBO DAMAGE', 'percent'],
+    cs_odCoinBonus: ['OVERDRIVE ZENY', 'number'], cs_critChanceBonus: ['CRIT CHANCE', 'percent'],
+    cs_odChargeBonus: ['OD CHARGE', 'percent'], cs_koOdCharge: ['KO OD CHARGE', 'percent'],
+    cs_breakDuration: ['BREAK DURATION', 'seconds'], cs_breakPower: ['BREAK POWER', 'percent'],
+    cs_ak47DuplicateChance: ['AK47 DUPLICATE CHANCE', 'percent'], cs_bossDmgBonus: ['BOSS DAMAGE', 'percent'],
+    cs_bossCoinPct: ['BOSS ZENY', 'percent'], cs_wpDuration: ['WEAK POINT DURATION', 'seconds'],
+    cs_odTimerOnClick: ['OD TIMER PER CLICK', 'seconds'], cs_ocaDropBonus: ['OCA DROP CHANCE', 'percent']
+  };
+  const categories = {
+    cs_coinPct: 'economy', cs_comboMilestoneCoin: 'combo', cs_critDmgBonus: 'damage',
+    cs_comboDecaySlow: 'combo', cs_comboNoReset: 'combo', cs_enemyHpReduce: 'defense',
+    cs_extraTime: 'survival', cs_dmgBonus: 'damage', cs_critOdCharge: 'overdrive',
+    cs_combo20Dmg: 'combo', cs_odCoinBonus: 'economy', cs_critChanceBonus: 'damage',
+    cs_odChargeBonus: 'overdrive', cs_koOdCharge: 'overdrive', cs_breakDuration: 'damage',
+    cs_breakPower: 'damage', cs_ak47DuplicateChance: 'drop', cs_bossDmgBonus: 'damage',
+    cs_bossCoinPct: 'economy', cs_wpDuration: 'damage', cs_odTimerOnClick: 'overdrive',
+    cs_ocaDropBonus: 'drop'
+  };
+  const fmt = (value, type) => type === 'percent'
+    ? (value * 100).toFixed(2).replace(/\.?0+$/, '') + '%'
+    : type === 'seconds'
+      ? '+' + value.toFixed(2).replace(/\.?0+$/, '') + 's'
+      : '+' + value.toFixed(2).replace(/\.?0+$/, '');
+  return Object.keys(labels)
+    .filter(key => typeof base[key] === 'number' && Number.isFinite(base[key]) && base[key] > 0)
+    .map(key => ({
+      key, category: categories[key] || 'utility', label: labels[key][0],
+      base: fmt(base[key], labels[key][1]),
+      current: fmt(base[key] * (1 + currentBonus), labels[key][1]),
+      next: fmt(base[key] * (1 + nextBonus), labels[key][1])
+    }));
+}
+
 function renderCardFusionPanel(card) {
   const panel = $('cardFusionPanel');
   if (!panel || !card) return;
@@ -5923,12 +5969,17 @@ function renderCardFusionPanel(card) {
   const required = star < 5 ? getCardFusionRequirement(star + 1) : 0;
   const cost = star < 5 ? getCardFusionCost(star + 1, card.rarity) : 0;
   const abilityPreview = _getCardStarAbilityPreview(card, star, star + 1);
+  const activeAbilityPreview = _getCardActiveAbilityScalingPreview(card, star, star + 1);
   const canUpgrade = star < 5 && copies >= required && save.coins >= cost;
   const stars = Array.from({length:5}, (_,i) => i < star ? '★' : '☆').join('');
   const nextNames = ['SHADOW','ENHANCED','RADIANT','ASCENDANT','PRISMATIC'];
   panel.className = 'card-fusion-panel card-star-' + star + (star === 5 ? ' card-fusion-max' : '');
   let body = '<div class="cf-heading"><span>CARD AWAKENING</span><span class="cf-rank">' + star + '/5</span></div>';
   body += '<div class="cf-stars" aria-label="' + star + ' of 5 stars">' + stars + '</div>';
+  if (activeAbilityPreview.length) {
+    body += '<div class="cf-bonus"><span>CARD POWER SCALING · BASE → NOW' + (star < 5 ? ' → NEXT' : '') + ' · +1% / STAR</span></div>';
+    body += '<div class="cf-ability-preview cf-active-ability-preview">' + activeAbilityPreview.map(item => '<div class="cf-stat cf-stat--' + item.category + '"><span>' + item.label + '</span><strong>' + item.base + ' → ' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>').join('') + '</div>';
+  }
   if (abilityPreview.length) {
     body += '<div class="cf-bonus"><span>PERMANENT PASSIVE EFFECTS</span></div>';
     body += '<div class="cf-ability-preview">' + abilityPreview.map(item => '<div class="cf-stat cf-stat--' + item.category + '"><span>' + item.label + '</span><strong>' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>').join('') + '</div>';
