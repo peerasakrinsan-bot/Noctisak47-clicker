@@ -132,7 +132,7 @@ assert.match(game, /cs\._raydricActive\) d \*= \(1 \+ 0\.15 \* \(1 \+ \(cs\._car
 assert.match(game, /cs\._osirisJudgmentEndTime\) d \*= \(1 \+ 1\.0 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)\)/, 'Nosiris star bonus scales Judgment payload');
 assert.match(game, /cs\._taoFunkFeverEndTime\) d \*= \(1 \+ 0\.45 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)\)/, 'Tao Funka star bonus scales Funk Fever payload');
 assert.match(game, /cs\._incantationContractEndTime\) d \*= \(1 \+ 0\.70 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)\)/, 'Incantation star bonus scales Contract payload');
-assert.match(game, /cs\._turtleShogunEndTime=now\+6000 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Turtle Shogun star bonus scales stance uptime');
+assert.match(game, /cs\._turtleShogunEndTime=now\+6000;/, 'Turtle Shogun stance remains six seconds at every star rank');
 assert.match(game, /roundCoins \* 0\.30 \* \(1 \+ \(_cs\._cardStarBonusPct \|\| 0\)\)/, 'Abysmell Knight star bonus scales execute Zeny reward');
 assert.match(game, /5000 \* \(1 \+ \(\(window\._csState && window\._csState\._cardStarBonusPct\) \|\| 0\)\)/, 'Eddga star bonus scales positive burst duration');
 assert.match(game, /_ladyTraineeDmg \|\| 0\) \+ 0\.04 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Lady Trainee star bonus scales OD-entry stack gain');
@@ -168,7 +168,7 @@ assert.ok(game.includes("cs._raydricActive) d *= (1 + 0.15 * (1 + (cs._cardStarB
 assert.ok(game.includes("cs._taoFunkFeverEndTime && performance.now() < cs._taoFunkFeverEndTime) d *= (1 + 0.45 * (1 + (cs._cardStarBonusPct || 0)))"), 'tk has a real star-scaled runtime mechanic');
 assert.ok(game.includes("cs._incantationContractEndTime && performance.now() < cs._incantationContractEndTime) d *= (1 + 0.70 * (1 + (cs._cardStarBonusPct || 0)))"), 'ic has a real star-scaled runtime mechanic');
 assert.ok(game.includes("cs._osirisJudgmentEndTime && performance.now() < cs._osirisJudgmentEndTime) d *= (1 + 1.0 * (1 + (cs._cardStarBonusPct || 0)))"), 'os has a real star-scaled runtime mechanic');
-assert.ok(game.includes("_turtleShogunEndTime=now+6000 * (1 + (cs._cardStarBonusPct || 0))"), 'tg has a real star-scaled runtime mechanic');
+assert.ok(game.includes("_turtleShogunEndTime=now+6000"), 'tg keeps its six-second stance duration');
 assert.ok(game.includes("roundCoins * 0.30 * (1 + (_cs._cardStarBonusPct || 0))"), 'ak has a real star-scaled runtime mechanic');
 assert.ok(game.includes("godSecondsLeft += 1 * (1 + (window._csState._cardStarBonusPct || 0))"), 'th has a real star-scaled runtime mechanic');
 assert.ok(game.includes("_baphChain * BAPH_CHAIN_STEP * (1 + (_bapCs._cardStarBonusPct || 0))"), 'bh has a real star-scaled runtime mechanic');
