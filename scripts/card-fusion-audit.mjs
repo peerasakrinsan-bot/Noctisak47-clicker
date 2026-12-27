@@ -143,7 +143,7 @@ assert.match(game, /_gloomStacks \* 0\.03 \* \(1 \+ \(cs\._cardStarBonusPct \|\|
 assert.match(game, /window\._csState\._gloomStacks \* 0\.03 \* \(1 \+ \(window\._csState\._cardStarBonusPct \|\| 0\)\)/, 'Gloom star bonus scales BREAK progress');
 assert.match(game, /cs\.cs_devilingo && cs\._devilingoCombatStart[\s\S]{0,150}0\.30 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Devilingo star bonus scales opening Zeny');
 assert.match(game, /cs\.cs_beelzebub && cs\._beelzebubCoinEndTime[\s\S]{0,130}0\.5 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Beelzebruh star bonus scales corruption Zeny payout');
-assert.match(game, /cs\.cs_detailed && window\._csState\._analysisCritEndTime[\s\S]{0,180}0\.25 \* \(1 \+ \(window\._csState\._cardStarBonusPct \|\| 0\)\)/, 'Detailed star bonus scales Critical Analysis');
+assert.match(game, /window\._csState\.cs_detailed && window\._csState\._analysisCritEndTime[\s\S]{0,180}0\.25 \* \(1 \+ \(window\._csState\._cardStarBonusPct \|\| 0\)\)/, 'Detailed star bonus scales Critical Analysis');
 const curveIds = Object.keys(CARD_SPECIAL_STAR_GROWTH).sort();
 assert.equal(curveIds.length, 39, 'all 39 trigger cards must have bespoke growth curves');
 const specialPreviewMatch = game.match(/const specialPreview = \{([\s\S]*?)\n  \};/);
