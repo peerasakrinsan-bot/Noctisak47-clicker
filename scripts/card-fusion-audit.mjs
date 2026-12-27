@@ -132,4 +132,17 @@ assert.match(game, /cs\._raydricActive\) d \*= \(1 \+ 0\.15 \* \(1 \+ \(cs\._car
 assert.match(game, /cs\._osirisJudgmentEndTime\) d \*= \(1 \+ 1\.0 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)\)/, 'Nosiris star bonus scales Judgment payload');
 assert.match(game, /cs\._taoFunkFeverEndTime\) d \*= \(1 \+ 0\.45 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)\)/, 'Tao Funka star bonus scales Funk Fever payload');
 assert.match(game, /cs\._incantationContractEndTime\) d \*= \(1 \+ 0\.70 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)\)/, 'Incantation star bonus scales Contract payload');
+assert.match(game, /cs\._turtleShogunEndTime=now\+6000 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Turtle Shogun star bonus scales stance uptime');
+assert.match(game, /roundCoins \* 0\.30 \* \(1 \+ \(_cs\._cardStarBonusPct \|\| 0\)\)/, 'Abysmell Knight star bonus scales execute Zeny reward');
+assert.match(game, /5000 \* \(1 \+ \(\(window\._csState && window\._csState\._cardStarBonusPct\) \|\| 0\)\)/, 'Eddga star bonus scales positive burst duration');
+assert.match(game, /_ladyTraineeDmg \|\| 0\) \+ 0\.04 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Lady Trainee star bonus scales OD-entry stack gain');
+assert.match(game, /cs_jakkCrit && godLevel>0\) _critChance \+= 0\.20 \* \(1 \+ \(window\._csState\._cardStarBonusPct \|\| 0\)\)/, 'Jacked star bonus scales OD critical chance');
+assert.match(game, /cs\.cs_weebvilDude && cs\._weebvilBreakBurstEndTime[\s\S]{0,100}0\.35 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Weebvil star bonus scales awakening damage');
+assert.match(game, /_weebvilOdGainEndTime = performance\.now\(\) \+ 4000 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Weebvil star bonus scales OD reward window');
+assert.match(game, /_gloomStacks \* 0\.03 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Gloom star bonus scales Zeny payload');
+assert.match(game, /window\._csState\._gloomStacks \* 0\.03 \* \(1 \+ \(window\._csState\._cardStarBonusPct \|\| 0\)\)/, 'Gloom star bonus scales BREAK progress');
+assert.match(game, /cs\.cs_devilingo && cs\._devilingoCombatStart[\s\S]{0,150}0\.30 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Devilingo star bonus scales opening Zeny');
+assert.match(game, /cs\.cs_beelzebub && cs\._beelzebubCoinEndTime[\s\S]{0,130}0\.5 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Beelzebruh star bonus scales corruption Zeny payout');
+assert.match(game, /cs\.cs_detailed && window\._csState\._analysisCritEndTime[\s\S]{0,180}0\.25 \* \(1 \+ \(window\._csState\._cardStarBonusPct \|\| 0\)\)/, 'Detailed star bonus scales Critical Analysis');
+
 
