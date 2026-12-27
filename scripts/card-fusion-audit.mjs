@@ -22,7 +22,7 @@ assert.deepEqual(migrated.cardStars,{known:5});
 assert.equal(getCardStarAbilityBonus(0),0);
 assert.equal(getCardStarAbilityBonus(1),.10);
 assert.equal(getCardStarAbilityBonus(5),.50);
-assert.deepEqual(Object.keys(CARD_SPECIAL_STAR_GROWTH).sort(), ['dg','hy','ph','sw','zo']);
+assert.deepEqual(Object.keys(CARD_SPECIAL_STAR_GROWTH).sort(), ['dg','hy','ic','mt','os','ph','ry','sw','tk','zo','dl']);
 for (const [id, curve] of Object.entries(CARD_SPECIAL_STAR_GROWTH)) {
   assert.equal(curve.length, 6, id + ' must define ★0–★5');
   assert.equal(getCardSpecialStarBonus(id, 0), 0, id + ' ★0 must preserve base mechanics');
@@ -125,3 +125,11 @@ assert.match(game, /_hydraHeads \* 0\.10 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 
 assert.match(game, /tiers \* 0\.08 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Skill Worker combo damage scales with star rank');
 assert.match(game, /0\.04 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Freeoni stack gain scales with star rank while retaining its cap');
 assert.match(game, /_koTimeAllowed = Math\.min\(_koTimeGain, Math\.max\(0, 5 - _csKoTimeAcc\)\)/, 'Zoombie star scaling preserves the 5-second KO time cap');
+assert.match(game, /roundCoins \+= Math\.round\(12 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)\)/, 'Missstress star bonus scales OD Zeny reward');
+assert.match(game, /0\.35 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Missstress star bonus scales OD time reward without raising its cap');
+assert.match(game, /cs\._dorkNightStacks \* 0\.06 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Dork Lord star bonus scales Night Stack damage');
+assert.match(game, /cs\._raydricActive\) d \*= \(1 \+ 0\.15 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)\)/, 'Raytrick star bonus scales low-HP damage');
+assert.match(game, /cs\._osirisJudgmentEndTime\) d \*= \(1 \+ 1\.0 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)\)/, 'Nosiris star bonus scales Judgment payload');
+assert.match(game, /cs\._taoFunkFeverEndTime\) d \*= \(1 \+ 0\.45 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)\)/, 'Tao Funka star bonus scales Funk Fever payload');
+assert.match(game, /cs\._incantationContractEndTime\) d \*= \(1 \+ 0\.70 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)\)/, 'Incantation star bonus scales Contract payload');
+
