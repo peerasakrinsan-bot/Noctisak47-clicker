@@ -5991,12 +5991,25 @@ function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
           : type === 'multiplier'
             ? '×' + (1 + value).toFixed(2).replace(/\.?0+$/, '')
             : '+' + value.toFixed(2).replace(/\.?0+$/, '');
-    return [{
+    const primary = {
       key: card.id, category: 'damage', label,
       base: format(baseValue),
       current: format(baseValue * (1 + currentBonus)),
       next: format(baseValue * (1 + nextBonus))
-    }];
+    };
+    // Show the second positive payload where a single card has distinct
+    // active effects with different base values; keep every preview tied to
+    // the same star factor used by runtime.
+    if (card.id === 'gl') return [
+      primary,
+      { key: 'gl-focus-od', category: 'overdrive', label: 'WEEB FOCUS OD GAIN', base: format(0.35), current: format(0.35 * (1 + currentBonus)), next: format(0.35 * (1 + nextBonus)) },
+      { key: 'gl-focus-crit', category: 'damage', label: 'WEEB FOCUS CRIT', base: format(0.20), current: format(0.20 * (1 + currentBonus)), next: format(0.20 * (1 + nextBonus)) }
+    ];
+    if (card.id === 'tg') return [
+      primary,
+      { key: 'tg-stance-break', category: 'damage', label: 'SHOGUN STANCE BREAK', base: format(0.25), current: format(0.25 * (1 + currentBonus)), next: format(0.25 * (1 + nextBonus)) }
+    ];
+    return [primary];
   }
   const base = {};
   try { card.apply(base); } catch { return []; }
