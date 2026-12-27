@@ -4772,7 +4772,7 @@ function csApplyCoinMod(coins) {
   }
   // NOSIRIS: Judgment x2 coin
   if(cs.cs_osiris) {
-    if(cs._osirisJudgmentEndTime && performance.now() < cs._osirisJudgmentEndTime) c *= 2;
+    if(cs._osirisJudgmentEndTime && performance.now() < cs._osirisJudgmentEndTime) c *= (1 + 1.0 * (1 + (cs._cardStarBonusPct || 0)));
   }
   // BEELZEBRUH: max-corruption discharge coin ×1.5 (8s window)
   if(cs.cs_beelzebub && cs._beelzebubCoinEndTime && performance.now() < cs._beelzebubCoinEndTime) c *= (1 + 0.5 * (1 + (cs._cardStarBonusPct || 0)));
@@ -8507,7 +8507,7 @@ function pressureHitTarget(x, y) {
   PRESSURE.lastAfkAt = Date.now();
   PRESSURE.targetHits++;
   // DETAILED: Analyzed BREAK doubles tap progress.
-  if(window._csState && window._csState.cs_detailed && window._csState._analysisBreakActive) PRESSURE.targetHits++;
+  if(window._csState && window._csState.cs_detailed && window._csState._analysisBreakActive) PRESSURE.targetHits += 1 * (1 + (window._csState._cardStarBonusPct || 0));
   // FALLEN WECHAT: Overloaded BREAK adds +25% progress per tap.
   if(window._csState && window._csState.cs_fallenWechat && window._csState._fallenWechatBreakActive) PRESSURE.targetHits += 0.25 * (1 + (window._csState._cardStarBonusPct || 0));
   // GLOOM UNDER SIDE: stack-based BREAK progress (+4% per stack).
@@ -8517,10 +8517,12 @@ function pressureHitTarget(x, y) {
   // cs_breakPower: extra BREAK progress per tap (HYDRA +0.15, CATULLANUX +0.20, stacks)
   const _bpBonus = (window._csState && window._csState.cs_breakPower) || 0;
   if(_bpBonus > 0) PRESSURE.targetHits += _bpBonus;
+  // TURTLE SHOGUN: stance BREAK progress bonus
+  if(window._csState && window._csState.cs_turtleShogun && window._csState._turtleShogunEndTime && performance.now() < window._csState._turtleShogunEndTime) PRESSURE.targetHits += 0.25 * (1 + (window._csState._cardStarBonusPct || 0));
   // INCANTATION SCAMURAI: contract adds BREAK progress
-  if(window._csState && window._csState.cs_incantation && window._csState._incantationContractEndTime && performance.now() < window._csState._incantationContractEndTime) PRESSURE.targetHits += 0.20;
+  if(window._csState && window._csState.cs_incantation && window._csState._incantationContractEndTime && performance.now() < window._csState._incantationContractEndTime) PRESSURE.targetHits += 0.20 * (1 + (window._csState._cardStarBonusPct || 0));
   // EXECUSIONER: +15% BREAK progress when boss/enemy HP < 25%
-  if(window._csState && window._csState._executionModeEndTime && performance.now() < window._csState._executionModeEndTime) PRESSURE.targetHits += 0.35;
+  if(window._csState && window._csState._executionModeEndTime && performance.now() < window._csState._executionModeEndTime) PRESSURE.targetHits += 0.35 * (1 + (window._csState._cardStarBonusPct || 0));
   if(window._csState && window._csState._turtleShogunEndTime && performance.now() < window._csState._turtleShogunEndTime) PRESSURE.targetHits += 0.25;
   if(window._csState && window._csState._amogSusEndTime && performance.now() < window._csState._amogSusEndTime) PRESSURE.targetHits += 0.60;
   if(window._csState && window._csState._dorkNightStacks) PRESSURE.targetHits += window._csState._dorkNightStacks * 0.04 * (1 + (window._csState._cardStarBonusPct || 0));
@@ -9531,7 +9533,7 @@ function processHit(e, now) {
   if(window._csState && window._csState.cs_goblinLeader && combo >= 35
      && !window._csState._goblinFreeClickPending
      && (!window._csState._goblinFreeClickIcdUntil || now >= window._csState._goblinFreeClickIcdUntil)
-     && Math.random() < 0.20) {
+     && Math.random() < Math.min(0.50, 0.20 * (1 + (window._csState._cardStarBonusPct || 0)))) {
     window._csState._goblinFreeClickPending = true;
     window._csState._goblinFreeClickIcdUntil = now + 250; // 250ms ICD prevents cascade chains
     const _fakeEvt = { clientX: rawX, clientY: rawY };
