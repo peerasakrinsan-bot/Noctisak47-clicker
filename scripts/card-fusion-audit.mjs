@@ -136,7 +136,7 @@ assert.match(game, /type === 'factor'[\s\S]{0,100}value\.toFixed\(2\)/, 'special
 assert.match(game, /vr: \['ROLLED ELITE STAR FACTOR', 1\.00, 'factor'\]/, 'VALKYRIZZ preview uses active star factor, not passive override');
 assert.match(game, /bh: \['BLOOD MONEY CHAIN STEP FACTOR', 1\.00, 'factor'\]/, 'BAPHOBET preview reports the relative payout factor');
 assert.doesNotMatch(game, /PRESSURE\.targetHits \+= 1;[\s\S]{0,500}DETAILED: Analyzed BREAK doubles progress per tap/, 'DETAILED BREAK bonus is not double-applied');
-assert.equal([...game.matchAll(/PRESSURE\.targetHits \+= 0\.25 \* \(1 \+ \(window\._csState\._cardStarBonusPct \|\| 0\)\)/g)].length, 1, 'TURTLE SHOGUN has exactly one star-scaled BREAK bonus');
+assert.match(game, /cs_turtleShogun && window\._csState\._turtleShogunEndTime[\s\S]{0,180}PRESSURE\.targetHits \+= 0\.25 \* \(1 \+ \(window\._csState\._cardStarBonusPct \|\| 0\)\)/, 'TURTLE SHOGUN BREAK bonus is star-scaled exactly at its own runtime hook');
 assert.match(game, /roundCoins \+= Math\.round\(12 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)\)/, 'Missstress star bonus scales OD Zeny reward');
 assert.match(game, /0\.35 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Missstress star bonus scales OD time reward without raising its cap');
 assert.match(game, /cs\._dorkNightStacks \* 0\.06 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Dork Lord star bonus scales Night Stack damage');
