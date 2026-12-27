@@ -9574,7 +9574,7 @@ function processHit(e, now) {
   if(window._csState && window._csState.cs_elderWillow_active && godLevel === 0
      && !window._csState.cs_goldenbug && !window._csState.cs_rsx0806) {
     const cur = parseFloat(_el.godFill.style.width)||0;
-    _el.godFill.style.width = Math.min(100, cur + (combo/47*100)*0.5) + '%';
+    _el.godFill.style.width = Math.min(100, cur + (combo/47*100)*0.5 * (1 + (window._csState._cardStarBonusPct || 0))) + '%';
   }
   // METALLER / THIEF BUG: flat OD charge bonus per click — METALOL gated to combo >= 10
   if(window._csState && window._csState.cs_odChargeBonus && godLevel === 0
