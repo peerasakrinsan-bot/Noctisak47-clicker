@@ -4681,9 +4681,9 @@ function csApplyDmgMod(baseDmg, isGod) {
   if(cs._amogBuffEndTime && performance.now() < cs._amogBuffEndTime) d *= (1 + 0.35 * (1 + (cs._cardStarBonusPct || 0)));
   // Goblin Leader: combo >= 30 dmg +20%
   if(cs.cs_goblinLeader && combo >= 25) d *= (1 + 0.20 * (1 + (cs._cardStarBonusPct || 0)));
-  if(cs.cs_freeoni && cs._freeoniOdDmgStack) d *= (1 + cs._freeoniOdDmgStack);
+  if(cs.cs_freeoni && cs._freeoniOdDmgStack) d *= (1 + cs._freeoniOdDmgStack * (1 + (cs._cardStarBonusPct || 0)));
   // Orc Hero: accumulated dmg bonus from OD completions
-  if(cs.cs_orchero && cs._orcheroDmgStack) d *= (1 + cs._orcheroDmgStack);
+  if(cs.cs_orchero && cs._orcheroDmgStack) d *= (1 + cs._orcheroDmgStack * (1 + (cs._cardStarBonusPct || 0)));
   // Ktullanux handled in WP bomb section
   // ORC BADDY: OD bar >= 70% → dmg +12% (nerfed from +18%)
   if(cs.cs_orcBaddy) {
@@ -4693,7 +4693,7 @@ function csApplyDmgMod(baseDmg, isGod) {
   // GHOSTPING: during BREAK → dmg +30%
   if(cs.cs_ghostping && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + 0.55 * (1 + (cs._cardStarBonusPct || 0)));
   // LADY TRAINEE: run-only accumulated dmg bonus (max +30%)
-  if(cs.cs_ladyTrainee && cs._ladyTraineeDmg) d *= (1 + cs._ladyTraineeDmg);
+  if(cs.cs_ladyTrainee && cs._ladyTraineeDmg) d *= (1 + cs._ladyTraineeDmg * (1 + (cs._cardStarBonusPct || 0)));
   // FALLEN WECHAT: Overloaded BREAK → dmg +60%
   if(cs.cs_fallenWechat && cs._fallenWechatBreakActive && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + 0.60 * (1 + (cs._cardStarBonusPct || 0)));
   // DETAILED: Analysis stacks during BREAK → +4% per stack
@@ -4833,7 +4833,7 @@ function csOnClick(isGod) {
   if(cs.cs_goblinLeader && combo >= 47) {
     // GOBLIN WEEBER — fire WEEB FOCUS VFX เฉพาะตอนเริ่มต้นรอบ focus (transition guard, ไม่สแปม)
     const _wfWasActive = cs._weebFocusEndTime && performance.now() < cs._weebFocusEndTime;
-    cs._weebFocusEndTime = performance.now() + 5000;
+    cs._weebFocusEndTime = performance.now() + 5000 * (1 + (cs._cardStarBonusPct || 0));
     if(!_wfWasActive) _cardFx('combo');
   }
   // MINORAGE — ORE RAGE: สะสม Ore Crack จากการคลิก (สูงสุด 3)
@@ -4946,8 +4946,8 @@ function csOnClick(isGod) {
   }
   // Zenorc: OD usage stacks handled in csOnOdStart; BREAK adds flat +6% (nerfed from +8%)
   if(cs.cs_zenorc) {
-    cs.cs_zenorc_active = (cs._zenorcCount||0) * 0.06;
-    if(typeof pressureIsBreak === 'function' && pressureIsBreak()) cs.cs_zenorc_active += 0.06;
+    cs.cs_zenorc_active = (cs._zenorcCount||0) * 0.06 * (1 + (cs._cardStarBonusPct || 0));
+    if(typeof pressureIsBreak === 'function' && pressureIsBreak()) cs.cs_zenorc_active += 0.06 * (1 + (cs._cardStarBonusPct || 0));
   }
   // Elder Willow: boost OD charge
   if(cs.cs_elderWillow_active && !isGod) {
@@ -5070,8 +5070,9 @@ function csOnBreakStart() {
   if(cs.cs_ghostping) cs._ghostpingMissCount = 0;
   // FALLEN WECHAT Overloaded BREAK: extend window by 0.6s (matches description)
   if(cs.cs_fallenWechat && cs._fallenWechatBreakActive) {
-    PRESSURE.breakDuration += 600;
-    PRESSURE.breakEndsAt += 600;
+    const _fwcExtra = Math.round(600 * (1 + (cs._cardStarBonusPct || 0)));
+    PRESSURE.breakDuration += _fwcExtra;
+    PRESSURE.breakEndsAt += _fwcExtra;
   }
   // KILL-D01: convert Drive Tokens into temporary breakPower boost
   if(cs.cs_killD01 && cs._driveTokens > 0) {
@@ -5399,7 +5400,7 @@ function csOnBreakSuccess() {
   // ATROSUS: Resonance window (6s base, 10s with Mastery); track count toward Mastery
   if(cs.cs_atrosusBreak) {
     const resDur = cs._atrosusResonanceMastery ? 10000 : 6000;
-    cs._atrosusBreakEndTime = performance.now() + resDur;
+    cs._atrosusBreakEndTime = performance.now() + resDur * (1 + (cs._cardStarBonusPct || 0));
     cs._atrosusResonanceExtension = 0;
     cs._atrosusResonanceCount = (cs._atrosusResonanceCount || 0) + 1;
     if(cs._atrosusResonanceCount >= 3) cs._atrosusResonanceMastery = true;
@@ -5543,7 +5544,7 @@ function csOnWpMiss() {
     if(!cs._ghostpingMissCount) cs._ghostpingMissCount = 0;
     if(cs._ghostpingMissCount < 6) {
       cs._ghostpingMissCount++;
-      PRESSURE.cooldown = Math.max(0, PRESSURE.cooldown - 1500);
+      PRESSURE.cooldown = Math.max(0, PRESSURE.cooldown - Math.round(1500 * (1 + (cs._cardStarBonusPct || 0))));
     }
   }
   // DETAILED: lose 2 Analysis stacks on WP miss + small combo penalty
