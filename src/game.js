@@ -5927,6 +5927,68 @@ function _getCardStarAbilityPreview(card, star, nextStar) {
 
 function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
   if (!card || typeof card.apply !== 'function') return [];
+  // Boolean/trigger cards need a mechanic-specific preview; scaling a Boolean
+  // apply() flag as if it were a numeric stat would display a false estimate.
+  const specialPreview = {
+    zo: ['KO TIME / KO', 0.05, 'seconds'],
+    sw: ['DAMAGE / COMBO TIER', 0.08, 'percent'],
+    dg: ['SHADOW STRIKE DAMAGE', 0.45, 'percent'],
+    hy: ['BREAK DAMAGE / HEAD', 0.10, 'percent'],
+    ph: ['OD DAMAGE STACK / AK47', 0.04, 'percent'],
+    tg: ['SHOGUN STANCE DAMAGE', 0.45, 'percent'],
+    ak: ['EXECUTE ZENY REWARD', 0.30, 'percent'],
+    th: ['THANATOS PHASE DAMAGE BONUS', 1.00, 'percent'],
+    bh: ['BLOOD MONEY CHAIN PAYOUT', 1.00, 'multiplier'],
+    eg: ['LV.2 BURST DURATION', 5, 'seconds'],
+    os: ['JUDGMENT DAMAGE BONUS', 1.00, 'percent'],
+    mt: ['ZENY / OD REWARD PROC', 12, 'number'],
+    oh: ['DAMAGE / OD COMPLETED', 0.15, 'percent'],
+    ld: ['POSITIVE CONTRACT PAYLOAD', 1.00, 'multiplier'],
+    ew: ['OD CHARGE MULTIPLIER BONUS', 0.50, 'percent'],
+    ze: ['DAMAGE / OD STACK', 0.06, 'percent'],
+    hg: ['HORONG DAMAGE BONUS', 0.20, 'percent'],
+    ry: ['LOW-HP DAMAGE BONUS', 0.15, 'percent'],
+    tk: ['FUNK FEVER DAMAGE', 0.45, 'percent'],
+    ic: ['CONTRACT DAMAGE', 0.70, 'percent'],
+    sk: ['OD TIME / 12 STORM CLICKS', 1, 'seconds'],
+    dl: ['DAMAGE / NIGHT STACK', 0.06, 'percent'],
+    jk: ['OD CRIT CHANCE', 0.20, 'percent'],
+    dp: ['OD CHARGE / 5 KOs', 0.08, 'percent'],
+    mi: ['DAMAGE / ORE CRACK', 0.08, 'percent'],
+    ex: ['EXECUTION MODE DAMAGE', 0.60, 'percent'],
+    gl: ['COMBO DAMAGE', 0.20, 'percent'],
+    ar: ['BLESSED DAMAGE', 0.35, 'percent'],
+    ed: ['AWAKENING CRIT DAMAGE', 0.25, 'percent'],
+    bz: ['CORRUPTION ZENY MULTIPLIER BONUS', 0.50, 'percent'],
+    vr: ['ROLLED ELITE POSITIVE PAYLOAD', 1.00, 'multiplier'],
+    at: ['RESONANCE DAMAGE BONUS', 0.60, 'percent'],
+    orb: ['OD-THRESHOLD DAMAGE BONUS', 0.12, 'percent'],
+    ghp: ['BREAK DAMAGE BONUS', 0.55, 'percent'],
+    dvl: ['OPENING BOSS DAMAGE BONUS', 0.70, 'percent'],
+    ltn: ['DAMAGE / OD ENTRY STACK', 0.04, 'percent'],
+    fwc: ['OVERLOADED BREAK DAMAGE', 0.60, 'percent'],
+    dtl: ['BREAK DAMAGE / ANALYSIS STACK', 0.04, 'percent'],
+    gus: ['DAMAGE / OBSESSION STACK', 0.03, 'percent']
+  };
+  const special = specialPreview[card.id];
+  if (special) {
+    const [label, baseValue, type] = special;
+    const currentBonus = getCardSpecialStarBonus(card.id, star);
+    const nextBonus = getCardSpecialStarBonus(card.id, Math.min(5, nextStar));
+    const format = value => type === 'percent'
+      ? (value * 100).toFixed(2).replace(/\\.?0+$/, '') + '%'
+      : type === 'seconds'
+        ? '+' + value.toFixed(2).replace(/\\.?0+$/, '') + 's'
+        : type === 'multiplier'
+          ? '×' + (1 + value).toFixed(2).replace(/\\.?0+$/, '')
+          : '+' + value.toFixed(2).replace(/\\.?0+$/, '');
+    return [{
+      key: card.id, category: 'damage', label,
+      base: format(baseValue),
+      current: format(baseValue * (1 + currentBonus)),
+      next: format(baseValue * (1 + nextBonus))
+    }];
+  }
   const base = {};
   try { card.apply(base); } catch { return []; }
   const currentBonus = getCardSpecialStarBonus(card.id, star);
