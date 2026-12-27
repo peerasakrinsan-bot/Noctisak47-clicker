@@ -2414,7 +2414,7 @@ function triggerBombExplosion() {
   const _bapCs = window._csState;
   if(_bapCs && _bapCs.cs_baphomet) {
     _bapCs._baphChain = (_bapCs._baphChain || 0) + 1;
-    const _bloodMult = BAPH_CHAIN_BASE + _bapCs._baphChain * BAPH_CHAIN_STEP;
+    const _bloodMult = BAPH_CHAIN_BASE + _bapCs._baphChain * BAPH_CHAIN_STEP * (1 + (_bapCs._cardStarBonusPct || 0));
     totalBombCoins = Math.min(BAPH_BOMB_CAP, Math.round(totalBombCoins * _bloodMult));
     // BAPHOBET — BLOOD MONEY payoff: trigger only when the real AK47 payout is awarded.
     _cardFx('bloodmoney', { stack: _bapCs._baphChain });
@@ -2492,7 +2492,7 @@ function triggerBombExplosion() {
     if(canEnterGod && godLevel === 0) activateGodLevel(1);
     // THANABROS: ระหว่าง Thanatos Phase และ OD active → ต่อเวลา OD +1 วิ
     if(window._csState._thanatosPhaseEndTime && performance.now() < window._csState._thanatosPhaseEndTime && godLevel > 0) {
-      godSecondsLeft += 1;
+      godSecondsLeft += 1 * (1 + (window._csState._cardStarBonusPct || 0));
       updateUI();
     }
   }
@@ -4646,28 +4646,28 @@ function csApplyDmgMod(baseDmg, isGod) {
   // MISSSTRESS no longer has a non-OD damage penalty.
   if(cs.cs_mummy_active) d *= (1 + (cs.cs_combo20Dmg||0));
   if(cs.cs_skelworker_bonus) d *= (1 + cs.cs_skelworker_bonus);
-  if(cs._turtleShogunEndTime && performance.now() < cs._turtleShogunEndTime) d *= 1.45;
-  if(cs.cs_horong_active) d *= 1.20;
+  if(cs._turtleShogunEndTime && performance.now() < cs._turtleShogunEndTime) d *= (1 + 0.45 * (1 + (cs._cardStarBonusPct || 0)));
+  if(cs.cs_horong_active) d *= (1 + 0.20 * (1 + (cs._cardStarBonusPct || 0)));
   // MARVELC: dmg +8% when time < 15s
   if(cs.cs_marvelcLowTime && cs._marvelcLowTimeActive) d *= 1.08;
   if(cs.cs_raydric && cs._raydricActive) d *= (1 + 0.15 * (1 + (cs._cardStarBonusPct || 0)));
-  if(cs.cs_zenorc_active) d *= (1 + cs.cs_zenorc_active);
+  if(cs.cs_zenorc_active) d *= (1 + cs.cs_zenorc_active * (1 + (cs._cardStarBonusPct || 0)));
   if(cs.cs_moonlightflower) d *= 2;
-  if(cs.cs_stormyKnight && godLevel > 0) d *= 1.30;
+  if(cs.cs_stormyKnight && godLevel > 0) d *= (1 + 0.30 * (1 + (cs._cardStarBonusPct || 0)));
   // MINORAGE — ORE RAGE
   if(cs.cs_minorous) {
     // Ore Crack: DMG +8%/stack (passive ระหว่างที่ยังถืออยู่ — สูงสุด 3 stack = +24%)
-    if(cs.cs_minorageOreStacks) d *= (1 + cs.cs_minorageOreStacks * 0.08);
+    if(cs.cs_minorageOreStacks) d *= (1 + cs.cs_minorageOreStacks * 0.08 * (1 + (cs._cardStarBonusPct || 0)));
     // ใช้ Ore Crack ตอนเริ่ม BREAK: BREAK DMG +20%/stack (เฉพาะหน้าต่าง BREAK รอบนั้น)
-    if(cs._minorageBreakDmgBonus && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + cs._minorageBreakDmgBonus);
+    if(cs._minorageBreakDmgBonus && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + cs._minorageBreakDmgBonus * (1 + (cs._cardStarBonusPct || 0)));
     // RAGE RUSH: DMG +25%
     if(cs.cs_minorageRageRushUntil && performance.now() < cs.cs_minorageRageRushUntil) d *= 1.25;
   }
   // Executioner: +50% when HP < 25%
-  if(cs._executionModeEndTime && performance.now() < cs._executionModeEndTime) d *= 1.60;
+  if(cs._executionModeEndTime && performance.now() < cs._executionModeEndTime) d *= (1 + 0.60 * (1 + (cs._cardStarBonusPct || 0)));
   // EXECUSIONER: additional BREAK DMG +35% during Execution Mode
   if(cs.cs_executioner && cs._executionModeEndTime && performance.now() < cs._executionModeEndTime
-     && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= 1.35;
+     && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + 0.35 * (1 + (cs._cardStarBonusPct || 0)));
   // Beelzebub: accumulated corruption dmg bonus
   if(cs.cs_beelzebub && cs._beelzebubBonus) d *= (1 + cs._beelzebubBonus);
   // Beelzebub: coin-burst window (applied in coin mod)
@@ -4678,9 +4678,9 @@ function csApplyDmgMod(baseDmg, isGod) {
     if(cs._rsxExecutionEndTime && performance.now() < cs._rsxExecutionEndTime) d *= 1.5;
   }
   // Amon Ra: combo >= 40 dmg +40%
-  if(cs._amogBuffEndTime && performance.now() < cs._amogBuffEndTime) d *= 1.35;
+  if(cs._amogBuffEndTime && performance.now() < cs._amogBuffEndTime) d *= (1 + 0.35 * (1 + (cs._cardStarBonusPct || 0)));
   // Goblin Leader: combo >= 30 dmg +20%
-  if(cs.cs_goblinLeader && combo >= 25) d *= 1.20;
+  if(cs.cs_goblinLeader && combo >= 25) d *= (1 + 0.20 * (1 + (cs._cardStarBonusPct || 0)));
   if(cs.cs_freeoni && cs._freeoniOdDmgStack) d *= (1 + cs._freeoniOdDmgStack);
   // Orc Hero: accumulated dmg bonus from OD completions
   if(cs.cs_orchero && cs._orcheroDmgStack) d *= (1 + cs._orcheroDmgStack);
@@ -4688,18 +4688,18 @@ function csApplyDmgMod(baseDmg, isGod) {
   // ORC BADDY: OD bar >= 70% → dmg +12% (nerfed from +18%)
   if(cs.cs_orcBaddy) {
     const _odFill = _el && _el.godFill ? (parseFloat(_el.godFill.style.width) || 0) : 0;
-    if(_odFill >= 70 || godLevel > 0) d *= 1.12;
+    if(_odFill >= 70 || godLevel > 0) d *= (1 + 0.12 * (1 + (cs._cardStarBonusPct || 0)));
   }
   // GHOSTPING: during BREAK → dmg +30%
-  if(cs.cs_ghostping && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= 1.55;
+  if(cs.cs_ghostping && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + 0.55 * (1 + (cs._cardStarBonusPct || 0)));
   // LADY TRAINEE: run-only accumulated dmg bonus (max +30%)
   if(cs.cs_ladyTrainee && cs._ladyTraineeDmg) d *= (1 + cs._ladyTraineeDmg);
   // FALLEN WECHAT: Overloaded BREAK → dmg +60%
-  if(cs.cs_fallenWechat && cs._fallenWechatBreakActive && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= 1.60;
+  if(cs.cs_fallenWechat && cs._fallenWechatBreakActive && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + 0.60 * (1 + (cs._cardStarBonusPct || 0)));
   // DETAILED: Analysis stacks during BREAK → +4% per stack
-  if(cs.cs_detailed && typeof pressureIsBreak === 'function' && pressureIsBreak() && cs._analysisStacks) d *= (1 + (cs._analysisStacks * 0.04));
+  if(cs.cs_detailed && typeof pressureIsBreak === 'function' && pressureIsBreak() && cs._analysisStacks) d *= (1 + (cs._analysisStacks * 0.04 * (1 + (cs._cardStarBonusPct || 0))));
   // GLOOM UNDER SIDE: run-scaling dmg bonus (+3% per stack, max +60%)
-  if(cs.cs_gloomUnderSide && cs._gloomStacks) d *= (1 + cs._gloomStacks * 0.03);
+  if(cs.cs_gloomUnderSide && cs._gloomStacks) d *= (1 + cs._gloomStacks * 0.03 * (1 + (cs._cardStarBonusPct || 0)));
   // DORK LORD: NIGHT STACK dmg +6%/stack (max 5 stacks = +30%)
   if(cs.cs_dorkLord && cs._dorkNightStacks) d *= (1 + cs._dorkNightStacks * 0.06 * (1 + (cs._cardStarBonusPct || 0)));
   // SALVAGE: during BREAK → dmg +15% additional
@@ -4716,10 +4716,10 @@ function csApplyDmgMod(baseDmg, isGod) {
   if(cs.cs_weebvilDude && cs._weebvilBreakBurstEndTime && performance.now() < cs._weebvilBreakBurstEndTime) d *= 1.35;
   // ATROSUS: Resonance post-BREAK (x1.6 base, x2.0 after Resonant Mastery)
   if(cs.cs_atrosusBreak && cs._atrosusBreakEndTime && performance.now() < cs._atrosusBreakEndTime) {
-    d *= cs._atrosusResonanceMastery ? 2.0 : 1.6;
+    d *= 1 + (cs._atrosusResonanceMastery ? 1.0 : 0.6) * (1 + (cs._cardStarBonusPct || 0));
   }
   // THANABROS: Thanatos Phase post-BREAK (x2 dmg)
-  if(cs.cs_thanatos && cs._thanatosPhaseEndTime && performance.now() < cs._thanatosPhaseEndTime) d *= 2.0;
+  if(cs.cs_thanatos && cs._thanatosPhaseEndTime && performance.now() < cs._thanatosPhaseEndTime) d *= (1 + 1.0 * (1 + (cs._cardStarBonusPct || 0)));
   // IFRIED: Inferno Burst (x2.5 dmg)
   if(cs.cs_ifriedBreak && cs._ifriedBurstEndTime && performance.now() < cs._ifriedBurstEndTime) d *= 2.5;
   // KILL-D01: Execution bonus (x1.5 after 8 Drive Tokens consumed)
@@ -5009,7 +5009,7 @@ function csOnKO() {
     cs._demonPungusKO++;
     if(cs._demonPungusKO % 5 === 0 && !cs.cs_goldenbug) {
       const cur = parseFloat(_el.godFill.style.width)||0;
-      _el.godFill.style.width = Math.min(100, cur + 8) + '%';
+      _el.godFill.style.width = Math.min(100, cur + 8 * (1 + (cs._cardStarBonusPct || 0))) + '%';
       if(parseFloat(_el.godFill.style.width)>=100 && canEnterGod && godLevel===0) activateGodLevel(1);
     }
   }
