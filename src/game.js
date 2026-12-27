@@ -5945,7 +5945,7 @@ function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
     tg: ['SHOGUN STANCE DAMAGE', 0.45, 'percent'],
     ak: ['EXECUTE ZENY REWARD', 0.30, 'percent'],
     th: ['THANATOS PHASE DAMAGE BONUS', 1.00, 'percent'],
-    bh: ['BLOOD MONEY CHAIN PAYOUT', 1.00, 'multiplier'],
+    bh: ['BLOOD MONEY STAR FACTOR', 1.00, 'factor'],
     eg: ['LV.2 BURST DURATION', 5, 'seconds'],
     os: ['JUDGMENT DAMAGE BONUS', 1.00, 'percent'],
     mt: ['ZENY / OD REWARD PROC', 12, 'number'],
@@ -5986,9 +5986,11 @@ function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
       ? (value * 100).toFixed(2).replace(/\.?0+$/, '') + '%'
       : type === 'seconds'
         ? '+' + value.toFixed(2).replace(/\.?0+$/, '') + 's'
-        : type === 'multiplier'
-          ? '×' + (1 + value).toFixed(2).replace(/\.?0+$/, '')
-          : '+' + value.toFixed(2).replace(/\.?0+$/, '');
+        : type === 'factor'
+          ? '×' + value.toFixed(2).replace(/\.?0+$/, '')
+          : type === 'multiplier'
+            ? '×' + (1 + value).toFixed(2).replace(/\.?0+$/, '')
+            : '+' + value.toFixed(2).replace(/\.?0+$/, '');
     return [{
       key: card.id, category: 'damage', label,
       base: format(baseValue),
