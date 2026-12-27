@@ -22,7 +22,7 @@ assert.deepEqual(migrated.cardStars,{known:5});
 assert.equal(getCardStarAbilityBonus(0),0);
 assert.equal(getCardStarAbilityBonus(1),.10);
 assert.equal(getCardStarAbilityBonus(5),.50);
-assert.deepEqual(Object.keys(CARD_SPECIAL_STAR_GROWTH).sort(), ['ak','ar','at','bh','bz','dg','dl','dp','dvl','ed','eg','ew','ex','fwc','ghp','gl','gus','hg','hy','ic','jk','ld','ltn','mi','mt','oh','orb','os','ph','ry','sk','sw','tg','th','tk','vr','ze','zo']);
+assert.deepEqual(Object.keys(CARD_SPECIAL_STAR_GROWTH).sort(), ['ak','ar','at','bh','bz','dg','dl','dp','dtl','dvl','ed','eg','ew','ex','fwc','ghp','gl','gus','hg','hy','ic','jk','ld','ltn','mi','mt','oh','orb','os','ph','ry','sk','sw','tg','th','tk','vr','ze','zo']);
 for (const [id, curve] of Object.entries(CARD_SPECIAL_STAR_GROWTH)) {
   assert.equal(curve.length, 6, id + ' must define ★0–★5');
   assert.equal(getCardSpecialStarBonus(id, 0), 0, id + ' ★0 must preserve base mechanics');
