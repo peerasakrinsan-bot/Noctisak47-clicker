@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CARD_FUSION, normalizeCardFusionState, getCardStarAbilityBonus, applyCardStarAbilityBonus, applyOwnedCardStarPassives, getCardStarPassivePreview, CARD_STAR_PASSIVE_OVERRIDES, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from '../src/cardFusion.js';
+import { CARD_FUSION, normalizeCardFusionState, getCardStarAbilityBonus, applyCardStarAbilityBonus, applyOwnedCardStarPassives, getCardStarPassivePreview, CARD_STAR_PASSIVE_OVERRIDES, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny, getCardSpecialStarBonus, CARD_SPECIAL_STAR_GROWTH } from '../src/cardFusion.js';
 
 assert.equal(CARD_FUSION.maxStars, 5);
 assert.deepEqual(CARD_FUSION.duplicateRequirements, [5,10,15,20,30]);
@@ -22,6 +22,16 @@ assert.deepEqual(migrated.cardStars,{known:5});
 assert.equal(getCardStarAbilityBonus(0),0);
 assert.equal(getCardStarAbilityBonus(1),.10);
 assert.equal(getCardStarAbilityBonus(5),.50);
+assert.deepEqual(Object.keys(CARD_SPECIAL_STAR_GROWTH).sort(), ['dg','hy','ph','sw','zo']);
+for (const [id, curve] of Object.entries(CARD_SPECIAL_STAR_GROWTH)) {
+  assert.equal(curve.length, 6, id + ' must define ★0–★5');
+  assert.equal(getCardSpecialStarBonus(id, 0), 0, id + ' ★0 must preserve base mechanics');
+  for (let star = 1; star <= 5; star++) {
+    assert.ok(curve[star] > curve[star - 1], id + ' special bonus must improve at every star');
+    assert.equal(getCardSpecialStarBonus(id, star), curve[star]);
+  }
+}
+
 const familiarutoLike = { cs_coinPct: .06, cs_comboMilestoneCoin: 8, cs_odChargePenalty: .15, cs_enemyHpReduce: -.5 };
 applyCardStarAbilityBonus(familiarutoLike, 1);
 assert.equal(familiarutoLike.cs_coinPct, .066);
@@ -108,8 +118,8 @@ assert.doesNotMatch(game,/cardStarDamageBonus|TAP DAMAGE BONUS/);
 console.log('Card Fusion audit passed: progression, migration, rewards, small capped permanent passives, UI and trade-off safety.');
 
 // Active trigger-card star ranks scale their own mechanic at the runtime hook.
-assert.match(game, /cs\._cardStarBonusPct = getCardStarAbilityBonus\(getCardStar\(card\.id\)\)/, 'active card exposes its star factor to trigger mechanics');
-assert.match(game, /cs\._cardStarBonusPct = getCardStarAbilityBonus\(getCardStar\(newCard\.id\)\)/, 'Valkyrie swap refreshes trigger mechanic star factor');
+assert.match(game, /cs\._cardStarBonusPct = getCardSpecialStarBonus\(card\.id, getCardStar\(card\.id\)\)/, 'active card exposes its bespoke star factor to trigger mechanics');
+assert.match(game, /cs\._cardStarBonusPct = getCardSpecialStarBonus\(newCard\.id, getCardStar\(newCard\.id\)\)/, 'Valkyrie swap refreshes bespoke trigger mechanic star factor');
 assert.match(game, /_totalDmg \* \(isCrit \? 0\.60 : 0\.45\) \* \(1 \+ \(window\._csState\._cardStarBonusPct \|\| 0\)\)/, 'Doppelganger shadow strike scales with star rank');
 assert.match(game, /_hydraHeads \* 0\.10 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Hydra per-head BREAK bonus scales with star rank');
 assert.match(game, /tiers \* 0\.08 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Skill Worker combo damage scales with star rank');
