@@ -49,7 +49,7 @@ applyOwnedCardStarPassives(
 );
 assert.ok(Math.abs(passiveState.cs_coinPct - .062) < 1e-12, 'owned coin card contributes 10% of its +12% base ability at 1★');
 assert.ok(Math.abs(passiveState.cs_critDmgBonus - .02) < 1e-12, 'owned crit card contribution respects the 10% strongest-base passive cap');
-assert.ok(Math.abs(passiveState.cs_dmgBonus - .05) < 1e-12, 'positive trade-card benefit contributes 50% of its +10% base ability at 5★');
+assert.ok(Math.abs(passiveState.cs_dmgBonus - .01) < 1e-12, 'positive trade-card benefit respects the 10% strongest-base passive cap');
 assert.equal(passiveState.cs_enemyHpReduce, undefined, 'negative trade-offs never become permanent passives');
 assert.equal(passiveState.cs_hydra, undefined, 'boolean trigger mechanics never auto-activate as passives');
 const lockedState = {};
