@@ -5929,8 +5929,8 @@ function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
   if (!card || typeof card.apply !== 'function') return [];
   const base = {};
   try { card.apply(base); } catch { return []; }
-  const currentBonus = getCardStarAbilityBonus(star);
-  const nextBonus = getCardStarAbilityBonus(Math.min(5, nextStar));
+  const currentBonus = getCardSpecialStarBonus(card.id, star);
+  const nextBonus = getCardSpecialStarBonus(card.id, Math.min(5, nextStar));
   const labels = {
     cs_coinPct: ['ZENY BONUS', 'percent'], cs_comboMilestoneCoin: ['COMBO ZENY', 'number'],
     cs_critDmgBonus: ['CRIT DAMAGE', 'percent'], cs_comboDecaySlow: ['COMBO DECAY REDUCTION', 'percent'],
@@ -5985,7 +5985,7 @@ function renderCardFusionPanel(card) {
   let body = '<div class="cf-heading"><span>CARD AWAKENING</span><span class="cf-rank">' + star + '/5</span></div>';
   body += '<div class="cf-stars" aria-label="' + star + ' of 5 stars">' + stars + '</div>';
   if (activeAbilityPreview.length) {
-    body += '<div class="cf-bonus"><span>CARD POWER SCALING · BASE → NOW' + (star < 5 ? ' → NEXT' : '') + ' · +10% / STAR</span></div>';
+    body += '<div class="cf-bonus"><span>CARD POWER SCALING · BASE → NOW' + (star < 5 ? ' → NEXT' : '') + ' · CARD-SPECIFIC GROWTH</span></div>';
     body += '<div class="cf-ability-preview cf-active-ability-preview">' + activeAbilityPreview.map(item => '<div class="cf-stat cf-stat--' + item.category + '"><span>' + item.label + '</span><strong>' + item.base + ' → ' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>').join('') + '</div>';
   }
   if (abilityPreview.length) {
