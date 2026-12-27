@@ -1,12 +1,13 @@
 # Special Card Star Bonus Design — 39 Trigger Cards
 
-Status: DESIGN SPECIFICATION — implementation must follow this map; do not merge as gameplay until runtime hooks and regression tests are complete.
+Status: IMPLEMENTATION IN PROGRESS — all 39 cards now have immutable, monotonic, card-specific star curves. Runtime wiring and exact per-card UI previews are still being completed and audited; this document is not a claim of full completion.
 
 ## Non-negotiable rules
 
 - This specification covers the 39 cards whose `apply()` currently enables a Boolean/trigger mechanic rather than a directly scalable numeric ability.
-- Star ranks are cumulative: ★1/★2/★3/★4/★5 = +10%/+20%/+30%/+40%/+50% effectiveness for the card's own positive mechanic.
-- These are mechanic-specific bonuses, not a blanket damage multiplier.
+- Do not force the generic +10%/+20%/+30%/+40%/+50% schedule onto special mechanics.
+- Each card has its own nonlinear ★1–★5 progression curve. Every rank must strictly improve that card's positive special mechanic.
+- ★0 preserves the exact existing base mechanic. Curves may use mechanic-appropriate values, stack gains, duration, proc rewards, payout, or strength; never use a generic blanket damage multiplier.
 - Never reduce or replace any current base value. Existing caps, cooldowns, duration, costs, trade-offs and conditions remain unchanged unless a row explicitly says the positive cap grows.
 - Never amplify a negative trade-off. Never scale unrelated mechanics or permanent passive contributions.
 - Use integer-safe rounding and clamp only to avoid invalid values; do not silently lower the existing base.
@@ -58,12 +59,12 @@ Status: DESIGN SPECIFICATION — implementation must follow this map; do not mer
 
 ## Implementation contract
 
-1. Add a dedicated immutable per-card special-scaling table keyed by the exact card ID.
-2. Derive the rank factor from the existing star rank helper; do not duplicate rank arrays.
-3. Route each card's own mechanic through its own scaling helper at the point where that mechanic is actually consumed.
+1. Keep one dedicated immutable per-card special-growth table keyed by exact card ID; all 39 cards must be represented.
+2. Derive rank from the existing star-rank helper; do not duplicate rank arrays.
+3. Route each card's own mechanic through its own scaling value at the point where that mechanic is actually consumed. A curve existing in the table does not count as runtime implementation.
 4. Keep all negative values and trade-offs outside the scaling helper.
-5. Do not mutate base card definitions, shared runtime state, or save data.
-6. Render the exact per-card scaled values in CARD POWER SCALING, not a generic estimate.
+5. Do not mutate base card definitions or saved data; derive the selected-card factor once when active runtime state is built.
+6. Render exact per-card scaled values in CARD POWER SCALING, not a generic estimate. If a special mechanic cannot be represented accurately yet, explicitly mark it as pending rather than showing a false estimate.
 7. For VALKYRIZZ and LORD OF DEBT, scale only the current positive rolled payload, not the pool or negative outcome.
 8. For any card whose current implementation cannot be mapped unambiguously to a positive runtime payload (especially WRONG/HORONG), stop and audit that implementation before coding; never guess.
 
