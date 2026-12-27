@@ -166,6 +166,7 @@ assert.match(game, /const lodPositiveKeys = \\[[^\\]]*_lod_breakPowerBonus[^\\]]
 assert.doesNotMatch(game.match(/lodPositiveKeys = \[[^\]]+\]/)?.[0] || '', /timerDrain|dmgPenalty|bossDmgCut|odDrainFast/, 'Lord of Debt star scaling excludes negative trade-offs');
 assert.match(game, /_orcheroDmgStack \+ 0\.15 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Coke Zero star bonus scales OD-end stack gain');
 assert.match(game, /const _stormyGain = Math\\.min\\(1 \\* \\(1 \\+ \\(cs\\._cardStarBonusPct \\|\\| 0\\)\\), Math\\.max\\(0, 3 - \\(cs\\._stormyOdTimeGain \\|\\| 0\\)\\)\\)/, 'Stormynite star reward clamps to remaining +3s cap');
+assert.match(game, /godSecondsLeft \+= _stormyGain/, 'Stormynite OD timer receives only the capped gain');
 assert.match(game, /cs\.cs_devilingo && isBoss[\s\S]{0,180}0\.70 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Devilingo star bonus scales opening boss damage');
 assert.match(game, /_weebvilBreakBurstEndTime = performance\.now\(\) \+ 5000 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Weebvil star bonus scales its positive BREAK window');
 assert.match(game, /cs\._cardStarBonusPct = getCardSpecialStarBonus\('vr', getCardStar\('vr'\)\)/, 'Valkyrizz uses its own star rank for the currently rolled Elite payload');
