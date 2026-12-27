@@ -4939,7 +4939,9 @@ function csOnClick(isGod) {
     cs._stormChargeClicks = (cs._stormChargeClicks || 0) + 1;
     if(cs._stormChargeClicks >= 12 && (cs._stormyOdTimeGain || 0) < 3) {
       cs._stormChargeClicks = 0;
-      const _stormyGain = Math.min(1 * (1 + (cs._cardStarBonusPct || 0)), Math.max(0, 3 - (cs._stormyOdTimeGain || 0)));\n      cs._stormyOdTimeGain = (cs._stormyOdTimeGain || 0) + _stormyGain;\n      godSecondsLeft += _stormyGain;
+      const _stormyGain = Math.min(1 * (1 + (cs._cardStarBonusPct || 0)), Math.max(0, 3 - (cs._stormyOdTimeGain || 0)));
+      cs._stormyOdTimeGain = (cs._stormyOdTimeGain || 0) + _stormyGain;
+      godSecondsLeft += _stormyGain;
       // Lightning Burst: instant damage burst (0.8x equivalent of a combo x2 hit)
       const _lbDmg = isBoss
         ? Math.round(bossMaxHP * 0.018 * (1 + (_sc.desoBns || 0)) * (1 + (cs._cardStarBonusPct || 0)))
