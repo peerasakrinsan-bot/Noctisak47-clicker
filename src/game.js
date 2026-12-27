@@ -4426,7 +4426,7 @@ function _lodActivateDebtState() {
     // Scale only explicitly positive LOD contract payloads; never scale debt,
     // timer drain, combo penalties, boss-damage cuts, or other trade-offs.
     if(cs._cardStarBonusPct) {
-      const lodPositiveKeys = ['_lod_bossDmg','_lod_breakDmg','_lod_akSpawnFast','_lod_breakWinBonus','_lod_breakGaugeBonus','_lod_comboGainBonus','_lod_critDmgBonus','_lod_zenyBonus','_lod_odGainBonus','_lod_odDmgBonus','_lod_wpDurationBonus','_lod_wpRewardBonus','_lod_critBonus','_lod_comboTimeBonus','_lod_dmgBonus'];
+      ['_lod_bossDmg','_lod_breakDmg','_lod_akSpawnFast','_lod_breakWinBonus','_lod_breakGaugeBonus','_lod_breakPowerBonus','_lod_comboGainBonus','_lod_critDmgBonus','_lod_zenyBonus','_lod_odGainBonus','_lod_odDmgBonus','_lod_wpDurationBonus','_lod_wpRewardBonus','_lod_critBonus','_lod_comboTimeBonus','_lod_dmgBonus'];
       for(const key of lodPositiveKeys) if(typeof cs[key] === 'number' && cs[key] > 0) cs[key] *= (1 + cs._cardStarBonusPct);
     }
   } catch(e) { console.warn('[LOD] state.activate error', e); return; }
@@ -4841,7 +4841,7 @@ function csOnClick(isGod) {
   if(cs.cs_goblinLeader && combo >= 47) {
     // GOBLIN WEEBER — fire WEEB FOCUS VFX เฉพาะตอนเริ่มต้นรอบ focus (transition guard, ไม่สแปม)
     const _wfWasActive = cs._weebFocusEndTime && performance.now() < cs._weebFocusEndTime;
-    cs._weebFocusEndTime = performance.now() + 5000 * (1 + (cs._cardStarBonusPct || 0));
+    cs._weebFocusEndTime = performance.now() + 5000;
     if(!_wfWasActive) _cardFx('combo');
   }
   // MINORAGE — ORE RAGE: สะสม Ore Crack จากการคลิก (สูงสุด 3)
@@ -4866,7 +4866,7 @@ function csOnClick(isGod) {
   }
   // Amon Ra: combo >= 40 → dmg+40% + coin x1.5
   
-  if(cs.cs_turtleShogun){ const now=performance.now(); if(combo>=25 && now>=(cs._turtleShogunCooldownUntil||0) && now>=(cs._turtleShogunEndTime||0)){ cs._turtleShogunEndTime=now+6000 * (1 + (cs._cardStarBonusPct || 0)); cs._turtleShogunCooldownUntil=now+12000; cs._turtleComboDecayFast=0.35; _cardFx('stance'); /* TURTLE SHOGUN — SHOGUN STANCE เปิด (cosmetic) */ } if((cs._turtleShogunEndTime||0)<=now) cs._turtleComboDecayFast=0; }
+  if(cs.cs_turtleShogun){ const now=performance.now(); if(combo>=25 && now>=(cs._turtleShogunCooldownUntil||0) && now>=(cs._turtleShogunEndTime||0)){ cs._turtleShogunEndTime=now+6000; cs._turtleShogunCooldownUntil=now+12000; cs._turtleComboDecayFast=0.35; _cardFx('stance'); /* TURTLE SHOGUN — SHOGUN STANCE เปิด (cosmetic) */ } if((cs._turtleShogunEndTime||0)<=now) cs._turtleComboDecayFast=0; }
   if(cs.cs_incantation){
     const now = performance.now();
     if(combo >= 35 && now >= (cs._incantationCdUntil||0) && !cs._incantationContractEndTime) {
@@ -4879,7 +4879,7 @@ function csOnClick(isGod) {
       combo = Math.min(combo, 15);
     }
   }
-  if(cs.cs_amogRa){ const now=performance.now(); if(combo>=20 && now>=(cs._amogCooldownUntil||0) && !cs._amogTriggerLock){ cs._amogTriggerLock=true; cs._amogCooldownUntil=now+8000; if(Math.random()<0.7){ cs._amogBuffEndTime=now+5000; cs._amogCritEndTime=now+5000 * (1 + (cs._cardStarBonusPct || 0)); cs._amogSusEndTime=0; } else { timeLeft=Math.max(1,timeLeft-2); cs._amogBuffEndTime=0; cs._amogCritEndTime=0; cs._amogSusEndTime=now+5000; cs._amogAkBoostEndTime=now+4000; } } if(combo<20) cs._amogTriggerLock=false; }
+  if(cs.cs_amogRa){ const now=performance.now(); if(combo>=20 && now>=(cs._amogCooldownUntil||0) && !cs._amogTriggerLock){ cs._amogTriggerLock=true; cs._amogCooldownUntil=now+8000; if(Math.random()<0.7){ cs._amogBuffEndTime=now+5000; cs._amogCritEndTime=now+5000; cs._amogSusEndTime=0; } else { timeLeft=Math.max(1,timeLeft-2); cs._amogBuffEndTime=0; cs._amogCritEndTime=0; cs._amogSusEndTime=now+5000; cs._amogAkBoostEndTime=now+4000; } } if(combo<20) cs._amogTriggerLock=false; }
   if(cs.cs_executioner){ const now=performance.now(); const ratio=isBoss?(bossHP/bossMaxHP):(hp/maxHP); if(ratio<0.30 && now>=(cs._executionCooldownUntil||0) && now>=(cs._executionModeEndTime||0)){ cs._executionModeEndTime=now+5000; cs._executionCooldownUntil=now+18000; } }
   if(cs.cs_aknightExecute){
     const now = performance.now();
@@ -4939,8 +4939,7 @@ function csOnClick(isGod) {
     cs._stormChargeClicks = (cs._stormChargeClicks || 0) + 1;
     if(cs._stormChargeClicks >= 12 && (cs._stormyOdTimeGain || 0) < 3) {
       cs._stormChargeClicks = 0;
-      cs._stormyOdTimeGain = Math.min(3, (cs._stormyOdTimeGain || 0) + 1 * (1 + (cs._cardStarBonusPct || 0)));
-      godSecondsLeft += 1 * (1 + (cs._cardStarBonusPct || 0));
+      const _stormyGain = Math.min(1 * (1 + (cs._cardStarBonusPct || 0)), Math.max(0, 3 - (cs._stormyOdTimeGain || 0)));\n      cs._stormyOdTimeGain = (cs._stormyOdTimeGain || 0) + _stormyGain;\n      godSecondsLeft += _stormyGain;
       // Lightning Burst: instant damage burst (0.8x equivalent of a combo x2 hit)
       const _lbDmg = isBoss
         ? Math.round(bossMaxHP * 0.018 * (1 + (_sc.desoBns || 0)) * (1 + (cs._cardStarBonusPct || 0)))
@@ -5408,7 +5407,7 @@ function csOnBreakSuccess() {
   // ATROSUS: Resonance window (6s base, 10s with Mastery); track count toward Mastery
   if(cs.cs_atrosusBreak) {
     const resDur = cs._atrosusResonanceMastery ? 10000 : 6000;
-    cs._atrosusBreakEndTime = performance.now() + resDur * (1 + (cs._cardStarBonusPct || 0));
+    cs._atrosusBreakEndTime = performance.now() + resDur;
     cs._atrosusResonanceExtension = 0;
     cs._atrosusResonanceCount = (cs._atrosusResonanceCount || 0) + 1;
     if(cs._atrosusResonanceCount >= 3) cs._atrosusResonanceMastery = true;
@@ -5951,7 +5950,7 @@ function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
     os: ['JUDGMENT DAMAGE BONUS', 1.00, 'percent'],
     mt: ['ZENY / OD REWARD PROC', 12, 'number'],
     oh: ['DAMAGE / OD COMPLETED', 0.15, 'percent'],
-    ld: ['POSITIVE CONTRACT PAYLOAD', 1.00, 'multiplier'],
+    ld: ['POSITIVE CONTRACT STAR FACTOR', 1.00, 'factor'],
     ew: ['OD CHARGE MULTIPLIER BONUS', 0.50, 'percent'],
     ze: ['DAMAGE / OD STACK', 0.06, 'percent'],
     hg: ['HORONG DAMAGE BONUS', 0.20, 'percent'],
@@ -5968,7 +5967,7 @@ function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
     ar: ['BLESSED DAMAGE', 0.35, 'percent'],
     ed: ['AWAKENING CRIT DAMAGE', 0.25, 'percent'],
     bz: ['CORRUPTION ZENY MULTIPLIER BONUS', 0.50, 'percent'],
-    vr: ['ROLLED ELITE POSITIVE PAYLOAD', 1.00, 'multiplier'],
+    vr: ['ROLLED ELITE STAR FACTOR', 1.00, 'factor'],
     at: ['RESONANCE DAMAGE BONUS', 0.60, 'percent'],
     orb: ['OD-THRESHOLD DAMAGE BONUS', 0.12, 'percent'],
     ghp: ['BREAK DAMAGE BONUS', 0.55, 'percent'],
@@ -8523,7 +8522,6 @@ function pressureHitTarget(x, y) {
   if(window._csState && window._csState.cs_incantation && window._csState._incantationContractEndTime && performance.now() < window._csState._incantationContractEndTime) PRESSURE.targetHits += 0.20 * (1 + (window._csState._cardStarBonusPct || 0));
   // EXECUSIONER: +15% BREAK progress when boss/enemy HP < 25%
   if(window._csState && window._csState._executionModeEndTime && performance.now() < window._csState._executionModeEndTime) PRESSURE.targetHits += 0.35 * (1 + (window._csState._cardStarBonusPct || 0));
-  if(window._csState && window._csState._turtleShogunEndTime && performance.now() < window._csState._turtleShogunEndTime) PRESSURE.targetHits += 0.25;
   if(window._csState && window._csState._amogSusEndTime && performance.now() < window._csState._amogSusEndTime) PRESSURE.targetHits += 0.60;
   if(window._csState && window._csState._dorkNightStacks) PRESSURE.targetHits += window._csState._dorkNightStacks * 0.04 * (1 + (window._csState._cardStarBonusPct || 0));
   // IFRIED: Inferno Stacks above 5 add extra BREAK progress per tap (+2% per stack above 5)
@@ -8533,11 +8531,7 @@ function pressureHitTarget(x, y) {
   // BEELZEBRUH: corruption above 20% adds bonus BREAK progress per tap
   if(window._csState && window._csState.cs_beelzebub && (window._csState._beelzebubBonus || 0) > 0.20) {
     PRESSURE.targetHits += ((window._csState._beelzebubBonus - 0.20) / 0.10) * 0.05;
-  }
-  // DETAILED: Analyzed BREAK doubles progress per tap
-  if(window._csState && window._csState.cs_detailed && window._csState._analysisBreakActive) {
-    PRESSURE.targetHits += 1;
-  }
+  }\n
   // LORD OF DEBT: ANALYZED state — extra BREAK gauge per tap
   if(window._csState && window._csState.cs_lordofdeath && window._csState._lod_breakGaugeBonus) {
     PRESSURE.targetHits += window._csState._lod_breakGaugeBonus;
