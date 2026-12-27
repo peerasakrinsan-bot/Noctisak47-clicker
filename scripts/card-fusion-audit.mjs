@@ -54,19 +54,19 @@ assert.equal(passiveState.cs_enemyHpReduce, undefined, 'negative trade-offs neve
 assert.equal(passiveState.cs_hydra, undefined, 'boolean trigger mechanics never auto-activate as passives');
 const lockedState = {};
 applyOwnedCardStarPassives(lockedState, passiveCards, ['coin'], { coin:5, crit:5 });
-assert.equal(lockedState.cs_coinPct, .06, 'owned max-star card contributes 50% of its base ability');
+assert.equal(lockedState.cs_coinPct, .012, 'owned max-star card contribution respects the 10% strongest-base passive cap');
 assert.equal(lockedState.cs_critDmgBonus, undefined, 'locked cards never contribute');
 const stackedCoins = Array.from({length: 100}, (_, i) => ({ id:'coin'+i, apply(s) { s.cs_coinPct = .12; } }));
 const cappedState = {};
 applyOwnedCardStarPassives(cappedState, stackedCoins, stackedCoins.map(card => card.id), Object.fromEntries(stackedCoins.map(card => [card.id, 5])));
 assert.ok(Math.abs(cappedState.cs_coinPct - .012) < 1e-12, '100 max-star cards sharing a stat remain capped at 10% of the strongest card base');
-assert.equal(getCardStarPassivePreview(passiveCards[0], 5).cs_coinPct, .06);
+assert.equal(getCardStarPassivePreview(passiveCards[0], 5).cs_coinPct, .012);
 assert.deepEqual(getCardStarPassivePreview(passiveCards[3], 5), {}, 'boolean-only cards have no numeric passive preview');
 const treasureCard = { id:'treasure', apply(s) { s.cs_ocaDropBonus = .20; } };
 const treasureState = {};
 applyOwnedCardStarPassives(treasureState, [treasureCard], ['treasure'], { treasure:5 });
-assert.ok(Math.abs(treasureState.cs_ocaDropBonus - .10) < 1e-12, '5-star treasure card contributes a permanent OCA chance bonus');
-assert.ok(Math.abs(getCardStarPassivePreview(treasureCard, 5).cs_ocaDropBonus - .10) < 1e-12, 'OCA passive is previewable in Awakening');
+assert.ok(Math.abs(treasureState.cs_ocaDropBonus - .02) < 1e-12, '5-star treasure card contribution respects the 10% strongest-base passive cap');
+assert.ok(Math.abs(getCardStarPassivePreview(treasureCard, 5).cs_ocaDropBonus - .02) < 1e-12, 'capped OCA passive is previewable in Awakening');
 
 assert.deepEqual(Object.keys(CARD_STAR_PASSIVE_OVERRIDES).sort(), ['al','dp','ew','hg','jk','orb','sw','tg','vr','zo']);
 for (const [id, stats] of Object.entries(CARD_STAR_PASSIVE_OVERRIDES)) {
