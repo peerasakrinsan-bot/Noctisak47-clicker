@@ -4426,7 +4426,7 @@ function _lodActivateDebtState() {
     // Scale only explicitly positive LOD contract payloads; never scale debt,
     // timer drain, combo penalties, boss-damage cuts, or other trade-offs.
     if(cs._cardStarBonusPct) {
-      ['_lod_bossDmg','_lod_breakDmg','_lod_akSpawnFast','_lod_breakWinBonus','_lod_breakGaugeBonus','_lod_breakPowerBonus','_lod_comboGainBonus','_lod_critDmgBonus','_lod_zenyBonus','_lod_odGainBonus','_lod_odDmgBonus','_lod_wpDurationBonus','_lod_wpRewardBonus','_lod_critBonus','_lod_comboTimeBonus','_lod_dmgBonus'];
+      const lodPositiveKeys = ['_lod_bossDmg','_lod_breakDmg','_lod_akSpawnFast','_lod_breakWinBonus','_lod_breakGaugeBonus','_lod_breakPowerBonus','_lod_comboGainBonus','_lod_critDmgBonus','_lod_zenyBonus','_lod_odGainBonus','_lod_odDmgBonus','_lod_wpDurationBonus','_lod_wpRewardBonus','_lod_critBonus','_lod_comboTimeBonus','_lod_dmgBonus'];
       for(const key of lodPositiveKeys) if(typeof cs[key] === 'number' && cs[key] > 0) cs[key] *= (1 + cs._cardStarBonusPct);
     }
   } catch(e) { console.warn('[LOD] state.activate error', e); return; }
