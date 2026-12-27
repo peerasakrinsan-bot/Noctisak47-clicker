@@ -119,7 +119,7 @@ console.log('Card Fusion audit passed: progression, migration, rewards, small ca
 
 // Active trigger-card star ranks scale their own mechanic at the runtime hook.
 assert.match(game, /cs\._cardStarBonusPct = getCardSpecialStarBonus\(card\.id, getCardStar\(card\.id\)\)/, 'active card exposes its bespoke star factor to trigger mechanics');
-assert.match(game, /cs\._cardStarBonusPct = getCardSpecialStarBonus\(newCard\.id, getCardStar\(newCard\.id\)\)/, 'Valkyrie swap refreshes bespoke trigger mechanic star factor');
+assert.match(game, /cs\._cardStarBonusPct = getCardSpecialStarBonus\('vr', getCardStar\('vr'\)\)/, 'Valkyrie swap uses Valkyrie star rank for rolled Elite payloads');
 assert.match(game, /_totalDmg \* \(isCrit \? 0\.60 : 0\.45\) \* \(1 \+ \(window\._csState\._cardStarBonusPct \|\| 0\)\)/, 'Doppelganger shadow strike scales with star rank');
 assert.match(game, /_hydraHeads \* 0\.10 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Hydra per-head BREAK bonus scales with star rank');
 assert.match(game, /tiers \* 0\.08 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Skill Worker combo damage scales with star rank');
