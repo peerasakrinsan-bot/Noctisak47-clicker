@@ -4650,7 +4650,7 @@ function csApplyDmgMod(baseDmg, isGod) {
   if(cs.cs_horong_active) d *= 1.20;
   // MARVELC: dmg +8% when time < 15s
   if(cs.cs_marvelcLowTime && cs._marvelcLowTimeActive) d *= 1.08;
-  if(cs.cs_raydric && cs._raydricActive) d *= 1.15;
+  if(cs.cs_raydric && cs._raydricActive) d *= (1 + 0.15 * (1 + (cs._cardStarBonusPct || 0)));
   if(cs.cs_zenorc_active) d *= (1 + cs.cs_zenorc_active);
   if(cs.cs_moonlightflower) d *= 2;
   if(cs.cs_stormyKnight && godLevel > 0) d *= 1.30;
@@ -4701,7 +4701,7 @@ function csApplyDmgMod(baseDmg, isGod) {
   // GLOOM UNDER SIDE: run-scaling dmg bonus (+3% per stack, max +60%)
   if(cs.cs_gloomUnderSide && cs._gloomStacks) d *= (1 + cs._gloomStacks * 0.03);
   // DORK LORD: NIGHT STACK dmg +6%/stack (max 5 stacks = +30%)
-  if(cs.cs_dorkLord && cs._dorkNightStacks) d *= (1 + cs._dorkNightStacks * 0.06);
+  if(cs.cs_dorkLord && cs._dorkNightStacks) d *= (1 + cs._dorkNightStacks * 0.06 * (1 + (cs._cardStarBonusPct || 0)));
   // SALVAGE: during BREAK → dmg +15% additional
   if(cs.cs_salvageBreak && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= 1.15;
   // HYDRA: BREAK DMG +10% per Head (max 3 heads = +30%)
@@ -4725,11 +4725,11 @@ function csApplyDmgMod(baseDmg, isGod) {
   // KILL-D01: Execution bonus (x1.5 after 8 Drive Tokens consumed)
   if(cs.cs_killD01 && cs._killD01ExecutionEndTime && performance.now() < cs._killD01ExecutionEndTime) d *= 1.5;
   // NOSIRIS: Judgment phase (x2 dmg)
-  if(cs.cs_osiris && cs._osirisJudgmentEndTime && performance.now() < cs._osirisJudgmentEndTime) d *= 2.0;
+  if(cs.cs_osiris && cs._osirisJudgmentEndTime && performance.now() < cs._osirisJudgmentEndTime) d *= (1 + 1.0 * (1 + (cs._cardStarBonusPct || 0)));
   // TAO FUNKA: FUNK FEVER burst
-  if(cs.cs_taoFunka && cs._taoFunkFeverEndTime && performance.now() < cs._taoFunkFeverEndTime) d *= 1.45;
+  if(cs.cs_taoFunka && cs._taoFunkFeverEndTime && performance.now() < cs._taoFunkFeverEndTime) d *= (1 + 0.45 * (1 + (cs._cardStarBonusPct || 0)));
   // INCANTATION SCAMURAI: contract burst
-  if(cs.cs_incantation && cs._incantationContractEndTime && performance.now() < cs._incantationContractEndTime) d *= 1.70;
+  if(cs.cs_incantation && cs._incantationContractEndTime && performance.now() < cs._incantationContractEndTime) d *= (1 + 0.70 * (1 + (cs._cardStarBonusPct || 0)));
   // LORD OF DEBT: active debt state damage modifiers
   if(cs.cs_lordofdeath) {
     if(cs._lod_dmgBonus)     d *= (1 + cs._lod_dmgBonus);      // CORRUPTION: +90%
@@ -4794,13 +4794,13 @@ function csOnClick(isGod) {
     const _mNow = performance.now();
     if(!cs._mistressZenyIcdUntil) cs._mistressZenyIcdUntil = 0;
     if(_mNow >= cs._mistressZenyIcdUntil) {
-      roundCoins += 12;
+      roundCoins += Math.round(12 * (1 + (cs._cardStarBonusPct || 0)));
       cs._mistressZenyIcdUntil = _mNow + 300;
       _cardFx('hive'); // MISSSTRESS — bees join the hive (ICD-throttled 0.3s, cosmetic)
     }
     if(!cs._mistressOdTimeGain) cs._mistressOdTimeGain = 0;
     if(cs._mistressOdTimeGain < 4) {
-      const gain = Math.min(0.35, 4 - cs._mistressOdTimeGain);
+      const gain = Math.min(0.35 * (1 + (cs._cardStarBonusPct || 0)), 4 - cs._mistressOdTimeGain);
       cs._mistressOdTimeGain += gain;
       godSecondsLeft += gain;
       // MISSSTRESS — hive-expansion charge ring from real OD-extension (0–4, cosmetic)
@@ -8452,7 +8452,7 @@ function pressureHitTarget(x, y) {
   if(window._csState && window._csState._executionModeEndTime && performance.now() < window._csState._executionModeEndTime) PRESSURE.targetHits += 0.35;
   if(window._csState && window._csState._turtleShogunEndTime && performance.now() < window._csState._turtleShogunEndTime) PRESSURE.targetHits += 0.25;
   if(window._csState && window._csState._amogSusEndTime && performance.now() < window._csState._amogSusEndTime) PRESSURE.targetHits += 0.60;
-  if(window._csState && window._csState._dorkNightStacks) PRESSURE.targetHits += window._csState._dorkNightStacks * 0.04;
+  if(window._csState && window._csState._dorkNightStacks) PRESSURE.targetHits += window._csState._dorkNightStacks * 0.04 * (1 + (window._csState._cardStarBonusPct || 0));
   // IFRIED: Inferno Stacks above 5 add extra BREAK progress per tap (+2% per stack above 5)
   if(window._csState && window._csState.cs_ifriedBreak && (window._csState._ifriedStacks || 0) > 5) {
     PRESSURE.targetHits += (window._csState._ifriedStacks - 5) * 0.02;
