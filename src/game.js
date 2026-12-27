@@ -2072,7 +2072,7 @@ function scheduleWeakPoint() {
   if(window._csState && window._csState.cs_marinaSpawn) delay *= 0.85;
   // EXECUTIONER: spawn เร็วขึ้น x2 เมื่อ HP < 25%
   if(window._csState && window._csState._executionModeEndTime && performance.now() < window._csState._executionModeEndTime) delay *= 0.65;
-  if(window._csState && window._csState._amogAkBoostEndTime && performance.now() < window._csState._amogAkBoostEndTime) delay *= 0.70;
+  if(window._csState && window._csState._amogAkBoostEndTime && performance.now() < window._csState._amogAkBoostEndTime) delay *= (1 - Math.min(0.45, 0.30 * (1 + (window._csState._cardStarBonusPct || 0))));
   // WHISPER: spawn ช้าลง 2 เท่า
   if(window._csState && window._csState.cs_whisper) delay *= (1 - Math.min(0.40, (window._csState.cs_ak47DuplicateChance||0) * 0.5));
   // HYDRA: burst window speeds AK47 spawn
@@ -2081,7 +2081,7 @@ function scheduleWeakPoint() {
   // LORD OF DEBT: ANALYZED state — AK47 spawn +35%
   if(window._csState && window._csState.cs_lordofdeath && window._csState._lod_akSpawnFast) delay *= (1 - window._csState._lod_akSpawnFast);
   // DEVILINGO: 15 วิแรกของ encounter → AK47 spawn +20% เร็วขึ้น
-  if(window._csState && window._csState.cs_devilingo && window._csState._devilingoCombatStart && Date.now() - window._csState._devilingoCombatStart <= 15000) delay *= 0.80;
+  if(window._csState && window._csState.cs_devilingo && window._csState._devilingoCombatStart && Date.now() - window._csState._devilingoCombatStart <= 15000) delay *= (1 - Math.min(0.40, 0.20 * (1 + (window._csState._cardStarBonusPct || 0))));
   wpSchedule = setTimeout(showWeakPoint, delay);
 }
 
@@ -4693,7 +4693,7 @@ function csApplyDmgMod(baseDmg, isGod) {
   // GHOSTPING: during BREAK → dmg +30%
   if(cs.cs_ghostping && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + 0.55 * (1 + (cs._cardStarBonusPct || 0)));
   // LADY TRAINEE: run-only accumulated dmg bonus (max +30%)
-  if(cs.cs_ladyTrainee && cs._ladyTraineeDmg) d *= (1 + cs._ladyTraineeDmg * (1 + (cs._cardStarBonusPct || 0)));
+  if(cs.cs_ladyTrainee && cs._ladyTraineeDmg) d *= (1 + cs._ladyTraineeDmg);
   // FALLEN WECHAT: Overloaded BREAK → dmg +60%
   if(cs.cs_fallenWechat && cs._fallenWechatBreakActive && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + 0.60 * (1 + (cs._cardStarBonusPct || 0)));
   // DETAILED: Analysis stacks during BREAK → +4% per stack
@@ -4769,7 +4769,7 @@ function csApplyCoinMod(coins) {
   // BEELZEBRUH: max-corruption discharge coin ×1.5 (8s window)
   if(cs.cs_beelzebub && cs._beelzebubCoinEndTime && performance.now() < cs._beelzebubCoinEndTime) c *= (1 + 0.5 * (1 + (cs._cardStarBonusPct || 0)));
   if(cs.cs_moonlightflower) c *= 2;
-  if(cs.cs_devilingo && cs._devilingoCombatStart && Date.now() - cs._devilingoCombatStart <= 15000) c *= 1.30;
+  if(cs.cs_devilingo && cs._devilingoCombatStart && Date.now() - cs._devilingoCombatStart <= 15000) c *= (1 + 0.30 * (1 + (cs._cardStarBonusPct || 0)));
   
   if(typeof pressureCoinMultiplier === 'function') c *= pressureCoinMultiplier();
   // A-LIST: Sponsor Rush +25% coin
@@ -9524,7 +9524,7 @@ function processHit(e, now) {
   }
   if(window._csState && window._csState.cs_weebvilDude && window._csState._weebvilOdGainEndTime && performance.now() < window._csState._weebvilOdGainEndTime && godLevel === 0) {
     const cur = parseFloat(_el.godFill.style.width)||0;
-    _el.godFill.style.width = Math.min(100, cur + 15) + '%';
+    _el.godFill.style.width = Math.min(100, cur + 15 * (1 + (window._csState._cardStarBonusPct || 0))) + '%';
   }
   // SAVAGE / TAO GUNKA / GOBLIN LEADER: OD charge penalty (reduce charge rate)
   if(window._csState && window._csState.cs_odChargePenalty && godLevel === 0
