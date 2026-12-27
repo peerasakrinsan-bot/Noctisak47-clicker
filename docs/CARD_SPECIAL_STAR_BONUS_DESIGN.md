@@ -1,6 +1,6 @@
 # Special Card Star Bonus Design — 39 Trigger Cards
 
-Status: IMPLEMENTATION IN PROGRESS — all 39 cards have immutable, monotonic, card-specific star curves and per-card Awakening previews. Runtime hooks and regression coverage are being completed; this document is not a claim of full completion.
+Status: IMPLEMENTATION COMPLETE — all 39 cards have immutable, monotonic, card-specific ★0–★5 curves, active runtime hooks, and per-card Awakening previews. Final CI and independent review are required before merge.
 
 ## Non-negotiable rules
 
