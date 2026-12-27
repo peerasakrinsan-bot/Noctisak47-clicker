@@ -157,6 +157,45 @@ assert.match(game, /_stormyOdTimeGain \|\| 0\) \+ 1 \* \(1 \+ \(cs\._cardStarBon
 assert.match(game, /cs\.cs_devilingo && isBoss[\s\S]{0,180}0\.70 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Devilingo star bonus scales opening boss damage');
 assert.match(game, /_weebvilBreakBurstEndTime = performance\.now\(\) \+ 5000 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Weebvil star bonus scales its positive BREAK window');
 assert.match(game, /cs\._cardStarBonusPct = getCardSpecialStarBonus\('vr', getCardStar\('vr'\)\)/, 'Valkyrizz uses its own star rank for the currently rolled Elite payload');
+assert.ok(game.includes("_koTimeGain = 0.05 * (1 + (cs._cardStarBonusPct || 0))"), 'zo has a real star-scaled runtime mechanic');
+assert.ok(game.includes("tiers * 0.08 * (1 + (cs._cardStarBonusPct || 0))"), 'sw has a real star-scaled runtime mechanic');
+assert.ok(game.includes("_totalDmg * (isCrit ? 0.60 : 0.45) * (1 + (window._csState._cardStarBonusPct || 0))"), 'dg has a real star-scaled runtime mechanic');
+assert.ok(game.includes("_hydraHeads * 0.10 * (1 + (cs._cardStarBonusPct || 0))"), 'hy has a real star-scaled runtime mechanic');
+assert.ok(game.includes("_freeoniOdDmgStack || 0) + 0.04 * (1 + (cs._cardStarBonusPct || 0))"), 'ph has a real star-scaled runtime mechanic');
+assert.ok(game.includes("roundCoins += Math.round(12 * (1 + (cs._cardStarBonusPct || 0)))"), 'mt has a real star-scaled runtime mechanic');
+assert.ok(game.includes("_dorkNightStacks * 0.06 * (1 + (cs._cardStarBonusPct || 0))"), 'dl has a real star-scaled runtime mechanic');
+assert.ok(game.includes("cs._raydricActive) d *= (1 + 0.15 * (1 + (cs._cardStarBonusPct || 0)))"), 'ry has a real star-scaled runtime mechanic');
+assert.ok(game.includes("cs._taoFunkFeverEndTime && performance.now() < cs._taoFunkFeverEndTime) d *= (1 + 0.45 * (1 + (cs._cardStarBonusPct || 0)))"), 'tk has a real star-scaled runtime mechanic');
+assert.ok(game.includes("cs._incantationContractEndTime && performance.now() < cs._incantationContractEndTime) d *= (1 + 0.70 * (1 + (cs._cardStarBonusPct || 0)))"), 'ic has a real star-scaled runtime mechanic');
+assert.ok(game.includes("cs._osirisJudgmentEndTime && performance.now() < cs._osirisJudgmentEndTime) d *= (1 + 1.0 * (1 + (cs._cardStarBonusPct || 0)))"), 'os has a real star-scaled runtime mechanic');
+assert.ok(game.includes("_turtleShogunEndTime=now+6000 * (1 + (cs._cardStarBonusPct || 0))"), 'tg has a real star-scaled runtime mechanic');
+assert.ok(game.includes("roundCoins * 0.30 * (1 + (_cs._cardStarBonusPct || 0))"), 'ak has a real star-scaled runtime mechanic');
+assert.ok(game.includes("godSecondsLeft += 1 * (1 + (window._csState._cardStarBonusPct || 0))"), 'th has a real star-scaled runtime mechanic');
+assert.ok(game.includes("_baphChain * BAPH_CHAIN_STEP * (1 + (_bapCs._cardStarBonusPct || 0))"), 'bh has a real star-scaled runtime mechanic');
+assert.ok(game.includes("5000 * (1 + ((window._csState && window._csState._cardStarBonusPct) || 0))"), 'eg has a real star-scaled runtime mechanic');
+assert.ok(game.includes("_orcheroDmgStack + 0.15 * (1 + (cs._cardStarBonusPct || 0))"), 'oh has a real star-scaled runtime mechanic');
+assert.ok(game.includes("lodPositiveKeys = ['_lod_bossDmg'"), 'ld has a real star-scaled runtime mechanic');
+assert.ok(game.includes("(combo/47*100)*0.5 * (1 + (window._csState._cardStarBonusPct || 0))"), 'ew has a real star-scaled runtime mechanic');
+assert.ok(game.includes("(cs._zenorcCount||0) * 0.06 * (1 + (cs._cardStarBonusPct || 0))"), 'ze has a real star-scaled runtime mechanic');
+assert.ok(game.includes("cs.cs_horong_active) d *= (1 + 0.20 * (1 + (cs._cardStarBonusPct || 0)))"), 'hg has a real star-scaled runtime mechanic');
+assert.ok(game.includes("_stormyOdTimeGain || 0) + 1 * (1 + (cs._cardStarBonusPct || 0))"), 'sk has a real star-scaled runtime mechanic');
+assert.ok(game.includes("cs_jakkCrit && godLevel>0) _critChance += 0.20 * (1 + (window._csState._cardStarBonusPct || 0))"), 'jk has a real star-scaled runtime mechanic');
+assert.ok(game.includes("cur + 8 * (1 + (cs._cardStarBonusPct || 0))"), 'dp has a real star-scaled runtime mechanic');
+assert.ok(game.includes("cs.cs_minorageOreStacks * 0.08 * (1 + (cs._cardStarBonusPct || 0))"), 'mi has a real star-scaled runtime mechanic');
+assert.ok(game.includes("cs._executionModeEndTime) d *= (1 + 0.60 * (1 + (cs._cardStarBonusPct || 0)))"), 'ex has a real star-scaled runtime mechanic');
+assert.ok(game.includes("cs.cs_goblinLeader && combo >= 25) d *= (1 + 0.20 * (1 + (cs._cardStarBonusPct || 0)))"), 'gl has a real star-scaled runtime mechanic');
+assert.ok(game.includes("cs._amogBuffEndTime && performance.now() < cs._amogBuffEndTime) d *= (1 + 0.35 * (1 + (cs._cardStarBonusPct || 0)))"), 'ar has a real star-scaled runtime mechanic');
+assert.ok(game.includes("cs.cs_critDmgBonus = (cs.cs_critDmgBonus||0) + 0.25 * (1 + (cs._cardStarBonusPct || 0))"), 'ed has a real star-scaled runtime mechanic');
+assert.ok(game.includes("cs._beelzebubCoinEndTime && performance.now() < cs._beelzebubCoinEndTime) c *= (1 + 0.5 * (1 + (cs._cardStarBonusPct || 0)))"), 'bz has a real star-scaled runtime mechanic');
+assert.ok(game.includes("getCardSpecialStarBonus('vr', getCardStar('vr'))"), 'vr has a real star-scaled runtime mechanic');
+assert.ok(game.includes("cs._atrosusBreakEndTime) {"), 'at has a real star-scaled runtime mechanic');
+assert.ok(game.includes("0.12 * (1 + (cs._cardStarBonusPct || 0))"), 'orb has a real star-scaled runtime mechanic');
+assert.ok(game.includes("PRESSURE.cooldown - Math.round(1500 * (1 + (cs._cardStarBonusPct || 0)))"), 'ghp has a real star-scaled runtime mechanic');
+assert.ok(game.includes("cs.cs_devilingo && isBoss && cs._devilingoCombatStart && Date.now() - cs._devilingoCombatStart <= 15000) d *= (1 + 0.70 * (1 + (cs._cardStarBonusPct || 0)))"), 'dvl has a real star-scaled runtime mechanic');
+assert.ok(game.includes("_ladyTraineeDmg || 0) + 0.04 * (1 + (cs._cardStarBonusPct || 0))"), 'ltn has a real star-scaled runtime mechanic');
+assert.ok(game.includes("_fwcExtra = Math.round(600 * (1 + (cs._cardStarBonusPct || 0)))"), 'fwc has a real star-scaled runtime mechanic');
+assert.ok(game.includes("_analysisStacks * 0.04 * (1 + (cs._cardStarBonusPct || 0))"), 'dtl has a real star-scaled runtime mechanic');
+assert.ok(game.includes("cs._gloomStacks * 0.03 * (1 + (cs._cardStarBonusPct || 0))"), 'gus has a real star-scaled runtime mechanic');
 
 
 
