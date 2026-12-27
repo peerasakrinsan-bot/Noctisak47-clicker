@@ -41,6 +41,12 @@ export const CARD_SPECIAL_STAR_GROWTH = Object.freeze({
   dg: Object.freeze([0, 0.10, 0.23, 0.39, 0.60, 0.85]),
   hy: Object.freeze([0, 0.12, 0.27, 0.45, 0.68, 0.95]),
   ph: Object.freeze([0, 0.10, 0.22, 0.38, 0.58, 0.82]),
+  mt: Object.freeze([0, 0.14, 0.30, 0.50, 0.75, 1.05]),
+  dl: Object.freeze([0, 0.11, 0.25, 0.42, 0.64, 0.90]),
+  ry: Object.freeze([0, 0.10, 0.22, 0.37, 0.56, 0.80]),
+  tk: Object.freeze([0, 0.12, 0.27, 0.46, 0.70, 0.98]),
+  ic: Object.freeze([0, 0.13, 0.29, 0.49, 0.74, 1.02]),
+  os: Object.freeze([0, 0.10, 0.24, 0.41, 0.63, 0.88]),
 });
 
 export function getCardSpecialStarBonus(cardId, star) {
