@@ -130,7 +130,7 @@ assert.match(game, /godFill\.style\.width = Math\.min\(100, cur \+ 35 \* \(1 \+ 
 assert.match(game, /_weebFocusEndTime && performance\.now\(\) < window\._csState\._weebFocusEndTime\) _critChance \+= 0\.20 \* \(1 \+ \(window\._csState\._cardStarBonusPct \|\| 0\)\)/, 'Goblin Weebber WEEB FOCUS crit scales at runtime');
 assert.match(game, /gl-focus-od[\s\S]{0,180}WEEB FOCUS OD GAIN[\s\S]{0,180}gl-focus-crit/, 'Goblin Weebber preview displays both distinct focus payloads');
 assert.match(game, /tg-stance-break[\s\S]{0,100}SHOGUN STANCE BREAK/, 'Turtle Shogun preview displays its BREAK payload');
-assert.match(game, /cs\\._amogCritEndTime=now\\+5000;/, 'AMOG RA keeps its positive effects on one five-second window');
+assert.match(game, /cs\._amogCritEndTime=now\+5000;/, 'AMOG RA keeps its positive effects on one five-second window');
 assert.match(game, /cs\._atrosusBreakEndTime = performance\.now\(\) \+ resDur;/, 'ATROSUS does not scale its resonance duration');
 assert.match(game, /type === 'factor'[\s\S]{0,100}value\.toFixed\(2\)/, 'special star-factor UI shows neutral x1.00 at zero stars');
 assert.match(game, /vr: \['ROLLED ELITE STAR FACTOR', 1\.00, 'factor'\]/, 'VALKYRIZZ preview uses active star factor, not passive override');
@@ -162,10 +162,10 @@ const specialPreviewMatch = game.match(/const specialPreview = \{([\s\S]*?)\n  \
 assert.ok(specialPreviewMatch, 'Awakening UI must define special trigger previews');
 const previewIds = [...specialPreviewMatch[1].matchAll(/^\s{4}([a-z0-9]+):/gm)].map(match => match[1]).sort();
 assert.deepEqual(previewIds, curveIds, 'all 39 trigger cards must have a per-card Awakening preview');
-assert.match(game, /const lodPositiveKeys = \\[[^\\]]*_lod_breakPowerBonus[^\\]]*\\]/, 'Lord of Debt scales FINAL HOUR BREAK power');
+assert.match(game, /const lodPositiveKeys = \[[^\]]*_lod_breakPowerBonus[^\]]*\]/, 'Lord of Debt scales FINAL HOUR BREAK power');
 assert.doesNotMatch(game.match(/lodPositiveKeys = \[[^\]]+\]/)?.[0] || '', /timerDrain|dmgPenalty|bossDmgCut|odDrainFast/, 'Lord of Debt star scaling excludes negative trade-offs');
 assert.match(game, /_orcheroDmgStack \+ 0\.15 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Coke Zero star bonus scales OD-end stack gain');
-assert.match(game, /const _stormyGain = Math\\.min\\(1 \\* \\(1 \\+ \\(cs\\._cardStarBonusPct \\|\\| 0\\)\\), Math\\.max\\(0, 3 - \\(cs\\._stormyOdTimeGain \\|\\| 0\\)\\)\\)/, 'Stormynite star reward clamps to remaining +3s cap');
+assert.match(game, /const _stormyGain = Math\.min\(1 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\), Math\.max\(0, 3 - \(cs\._stormyOdTimeGain \|\| 0\)\)\)/, 'Stormynite star reward clamps to remaining +3s cap');
 assert.match(game, /godSecondsLeft \+= _stormyGain/, 'Stormynite OD timer receives only the capped gain');
 assert.match(game, /cs\.cs_devilingo && isBoss[\s\S]{0,180}0\.70 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Devilingo star bonus scales opening boss damage');
 assert.match(game, /_weebvilBreakBurstEndTime = performance\.now\(\) \+ 5000 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Weebvil star bonus scales its positive BREAK window');
