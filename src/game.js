@@ -8548,7 +8548,8 @@ function pressureHitTarget(x, y) {
   // BEELZEBRUH: corruption above 20% adds bonus BREAK progress per tap
   if(window._csState && window._csState.cs_beelzebub && (window._csState._beelzebubBonus || 0) > 0.20) {
     PRESSURE.targetHits += ((window._csState._beelzebubBonus - 0.20) / 0.10) * 0.05;
-  }\n
+  }
+
   // LORD OF DEBT: ANALYZED state — extra BREAK gauge per tap
   if(window._csState && window._csState.cs_lordofdeath && window._csState._lod_breakGaugeBonus) {
     PRESSURE.targetHits += window._csState._lod_breakGaugeBonus;
