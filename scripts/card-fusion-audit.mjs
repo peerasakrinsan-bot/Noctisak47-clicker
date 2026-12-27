@@ -146,9 +146,9 @@ assert.match(game, /cs\.cs_beelzebub && cs\._beelzebubCoinEndTime[\s\S]{0,130}0\
 assert.match(game, /cs\.cs_detailed && window\._csState\._analysisCritEndTime[\s\S]{0,180}0\.25 \* \(1 \+ \(window\._csState\._cardStarBonusPct \|\| 0\)\)/, 'Detailed star bonus scales Critical Analysis');
 const curveIds = Object.keys(CARD_SPECIAL_STAR_GROWTH).sort();
 assert.equal(curveIds.length, 39, 'all 39 trigger cards must have bespoke growth curves');
-const specialPreviewMatch = game.match(/const specialPreview = \{([\s\S]*?)\\n  \};/);
+const specialPreviewMatch = game.match(/const specialPreview = \{([\s\S]*?)\n  \};/);
 assert.ok(specialPreviewMatch, 'Awakening UI must define special trigger previews');
-const previewIds = [...specialPreviewMatch[1].matchAll(/^\\s{4}([a-z0-9]+):/gm)].map(match => match[1]).sort();
+const previewIds = [...specialPreviewMatch[1].matchAll(/^\s{4}([a-z0-9]+):/gm)].map(match => match[1]).sort();
 assert.deepEqual(previewIds, curveIds, 'all 39 trigger cards must have a per-card Awakening preview');
 assert.match(game, /lodPositiveKeys = \[[^\]]*_lod_bossDmg[^\]]*_lod_dmgBonus[^\]]*\]/, 'Lord of Debt scales an explicit positive payload allowlist');
 assert.doesNotMatch(game.match(/lodPositiveKeys = \[[^\]]+\]/)?.[0] || '', /timerDrain|dmgPenalty|bossDmgCut|odDrainFast/, 'Lord of Debt star scaling excludes negative trade-offs');
