@@ -4421,7 +4421,15 @@ function _lodActivateDebtState() {
   if(_prevDebt < 5 && _lodDebtStacks >= 5) _cardFx('debtmax');
 
   // Activate the state
-  try { state.activate(cs); } catch(e) { console.warn('[LOD] state.activate error', e); return; }
+  try {
+    state.activate(cs);
+    // Scale only explicitly positive LOD contract payloads; never scale debt,
+    // timer drain, combo penalties, boss-damage cuts, or other trade-offs.
+    if(cs._cardStarBonusPct) {
+      const lodPositiveKeys = ['_lod_bossDmg','_lod_breakDmg','_lod_akSpawnFast','_lod_breakWinBonus','_lod_breakGaugeBonus','_lod_comboGainBonus','_lod_critDmgBonus','_lod_zenyBonus','_lod_odGainBonus','_lod_odDmgBonus','_lod_wpDurationBonus','_lod_wpRewardBonus','_lod_critBonus','_lod_comboTimeBonus','_lod_dmgBonus'];
+      for(const key of lodPositiveKeys) if(typeof cs[key] === 'number' && cs[key] > 0) cs[key] *= (1 + cs._cardStarBonusPct);
+    }
+  } catch(e) { console.warn('[LOD] state.activate error', e); return; }
   _lodActiveStateName = state.name;
 
   // Update badge on LOD card
@@ -4642,7 +4650,7 @@ function csApplyDmgMod(baseDmg, isGod) {
   let d = baseDmg;
   if(cs.cs_dmgBonus)   d *= (1 + cs.cs_dmgBonus);
   if(cs.cs_bossDmgBonus && isBoss) d *= (1 + cs.cs_bossDmgBonus);
-  if(cs.cs_devilingo && isBoss && cs._devilingoCombatStart && Date.now() - cs._devilingoCombatStart <= 15000) d *= 1.70;
+  if(cs.cs_devilingo && isBoss && cs._devilingoCombatStart && Date.now() - cs._devilingoCombatStart <= 15000) d *= (1 + 0.70 * (1 + (cs._cardStarBonusPct || 0)));
   // MISSSTRESS no longer has a non-OD damage penalty.
   if(cs.cs_mummy_active) d *= (1 + (cs.cs_combo20Dmg||0));
   if(cs.cs_skelworker_bonus) d *= (1 + cs.cs_skelworker_bonus);
@@ -5028,7 +5036,7 @@ function csOnOdEnd() {
   // COKE ZERO: accumulate dmg bonus +10% per OD end (max +50%)
   if(cs.cs_orchero) {
     if(!cs._orcheroDmgStack) cs._orcheroDmgStack = 0;
-    if(cs._orcheroDmgStack < 0.90) cs._orcheroDmgStack = Math.min(0.90, cs._orcheroDmgStack + 0.15);
+    if(cs._orcheroDmgStack < 0.90) cs._orcheroDmgStack = Math.min(0.90, cs._orcheroDmgStack + 0.15 * (1 + (cs._cardStarBonusPct || 0)));
     // COKE ZERO VFX — void buildup: aura/world bends harder per real DMG stack (0–0.90 → tier 0–3);
     // at max, fire the one-time SINGULARITY cue (cosmetic, run-only guard).
     try {
@@ -9683,7 +9691,7 @@ function processHit(e, now) {
     if(window._csState.cs_detailed && window._csState._analysisCritEndTime && performance.now() < window._csState._analysisCritEndTime) _critChance += 0.25 * (1 + (window._csState._cardStarBonusPct || 0));
     if(window._csState._amogCritEndTime && performance.now() < window._csState._amogCritEndTime) _critChance += 0.20 * (1 + (window._csState._cardStarBonusPct || 0));
     // TAO FUNKA: FUNK FEVER — Crit +20%
-    if(window._csState.cs_taoFunka && window._csState._taoFunkFeverEndTime && performance.now() < window._csState._taoFunkFeverEndTime) _critChance += 0.20;
+    if(window._csState.cs_taoFunka && window._csState._taoFunkFeverEndTime && performance.now() < window._csState._taoFunkFeverEndTime) _critChance += 0.20 * (1 + (window._csState._cardStarBonusPct || 0));
     // LORD OF DEBT: EXECUTION — crit +25% when boss HP <15%
     if(window._csState.cs_lordofdeath && window._csState._lod_execLowHp && isBoss && bossHP < bossMaxHP * 0.15) _critChance += 0.25;
     // LORD OF DEBT: FINAL HOUR — crit +30%
