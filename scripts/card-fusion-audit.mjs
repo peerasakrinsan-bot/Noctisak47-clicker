@@ -144,5 +144,19 @@ assert.match(game, /window\._csState\._gloomStacks \* 0\.03 \* \(1 \+ \(window\.
 assert.match(game, /cs\.cs_devilingo && cs\._devilingoCombatStart[\s\S]{0,150}0\.30 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Devilingo star bonus scales opening Zeny');
 assert.match(game, /cs\.cs_beelzebub && cs\._beelzebubCoinEndTime[\s\S]{0,130}0\.5 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Beelzebruh star bonus scales corruption Zeny payout');
 assert.match(game, /cs\.cs_detailed && window\._csState\._analysisCritEndTime[\s\S]{0,180}0\.25 \* \(1 \+ \(window\._csState\._cardStarBonusPct \|\| 0\)\)/, 'Detailed star bonus scales Critical Analysis');
+const curveIds = Object.keys(CARD_SPECIAL_STAR_GROWTH).sort();
+assert.equal(curveIds.length, 39, 'all 39 trigger cards must have bespoke growth curves');
+const specialPreviewMatch = game.match(/const specialPreview = \{([\s\S]*?)\\n  \};/);
+assert.ok(specialPreviewMatch, 'Awakening UI must define special trigger previews');
+const previewIds = [...specialPreviewMatch[1].matchAll(/^\\s{4}([a-z0-9]+):/gm)].map(match => match[1]).sort();
+assert.deepEqual(previewIds, curveIds, 'all 39 trigger cards must have a per-card Awakening preview');
+assert.match(game, /lodPositiveKeys = \[[^\]]*_lod_bossDmg[^\]]*_lod_dmgBonus[^\]]*\]/, 'Lord of Debt scales an explicit positive payload allowlist');
+assert.doesNotMatch(game.match(/lodPositiveKeys = \[[^\]]+\]/)?.[0] || '', /timerDrain|dmgPenalty|bossDmgCut|odDrainFast/, 'Lord of Debt star scaling excludes negative trade-offs');
+assert.match(game, /_orcheroDmgStack \+ 0\.15 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Coke Zero star bonus scales OD-end stack gain');
+assert.match(game, /_stormyOdTimeGain \|\| 0\) \+ 1 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Stormynite star bonus scales each OD time reward');
+assert.match(game, /cs\.cs_devilingo && isBoss[\s\S]{0,180}0\.70 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Devilingo star bonus scales opening boss damage');
+assert.match(game, /_weebvilBreakBurstEndTime = performance\.now\(\) \+ 5000 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Weebvil star bonus scales its positive BREAK window');
+assert.match(game, /cs\._cardStarBonusPct = getCardSpecialStarBonus\('vr', getCardStar\('vr'\)\)/, 'Valkyrizz uses its own star rank for the currently rolled Elite payload');
+
 
 
