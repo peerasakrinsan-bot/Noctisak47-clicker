@@ -1,5 +1,5 @@
 // ── NOCTISAK47: OVERDRIVE RAMPAGE — game module (Stage 2A) ──────────────────
-import { normalizeCardFusionState, getCardStarAbilityBonus, applyCardStarAbilityBonus, applyOwnedCardStarPassives, getCardStarPassivePreview, getCardStarPassiveBase, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from './cardFusion.js';
+import { normalizeCardFusionState, getCardStarAbilityBonus, applyCardStarAbilityBonus, applyOwnedCardStarPassives, getCardStarPassivePreview, getCardStarPassiveBase, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny, getCardSpecialStarBonus } from './cardFusion.js';
 import { getOcaInventoryBatchRemaining, hasOcaInventoryBatchNext } from './ocaInventoryFlow.js';
 // ยกโค้ดเกมทั้งหมด (เดิม classic inline <script> 2 บล็อก: เกมหลัก + Card Mastery)
 // มาเป็น ES module เดียวแบบ verbatim — ไม่แก้ logic. โหลดผ่าน src/main.js.
@@ -3963,7 +3963,7 @@ function _csConfirmClick() {
   applyCardStarAbilityBonus(cs, getCardStar(card.id));
   // Trigger-based abilities read this rank factor at their actual gameplay hooks.
   // Keep it separate from numeric base scaling to avoid double-applying bonuses.
-  cs._cardStarBonusPct = getCardStarAbilityBonus(getCardStar(card.id));
+  cs._cardStarBonusPct = getCardSpecialStarBonus(card.id, getCardStar(card.id));
   applyOwnedCardStarPassives(cs, CARD_POOL, getUnlockedCards(), save.cardStars);
   window._csState = cs;
   _csRefreshVolatileCardEffects(cs);
@@ -5578,7 +5578,7 @@ function _csValkyrieRandgrisSwap() {
   const cs = { cs_valkyrieRandgris:true };
   newCard.apply(cs);
   applyCardStarAbilityBonus(cs, getCardStar(newCard.id));
-  cs._cardStarBonusPct = getCardStarAbilityBonus(getCardStar(newCard.id));
+  cs._cardStarBonusPct = getCardSpecialStarBonus(newCard.id, getCardStar(newCard.id));
   applyOwnedCardStarPassives(cs, CARD_POOL, getUnlockedCards(), save.cardStars);
   window._csState = cs;
   _csRefreshVolatileCardEffects(window._csState);
