@@ -4931,12 +4931,12 @@ function csOnClick(isGod) {
     cs._stormChargeClicks = (cs._stormChargeClicks || 0) + 1;
     if(cs._stormChargeClicks >= 12 && (cs._stormyOdTimeGain || 0) < 3) {
       cs._stormChargeClicks = 0;
-      cs._stormyOdTimeGain = Math.min(3, (cs._stormyOdTimeGain || 0) + 1);
-      godSecondsLeft += 1;
+      cs._stormyOdTimeGain = Math.min(3, (cs._stormyOdTimeGain || 0) + 1 * (1 + (cs._cardStarBonusPct || 0)));
+      godSecondsLeft += 1 * (1 + (cs._cardStarBonusPct || 0));
       // Lightning Burst: instant damage burst (0.8x equivalent of a combo x2 hit)
       const _lbDmg = isBoss
-        ? Math.round(bossMaxHP * 0.018 * (1 + (_sc.desoBns || 0)))
-        : Math.round(maxHP * 0.04);
+        ? Math.round(bossMaxHP * 0.018 * (1 + (_sc.desoBns || 0)) * (1 + (cs._cardStarBonusPct || 0)))
+        : Math.round(maxHP * 0.04 * (1 + (cs._cardStarBonusPct || 0)));
       setTimeout(() => {
         if(!gameRunning || gamePaused) return;
         applyBossDamage(_lbDmg, 'storm-lightning');
@@ -5383,7 +5383,7 @@ function csOnBreakSuccess() {
   // WEEBVIL DUDE: unlock awakening on first BREAK, grant post-BREAK windows
   if(cs.cs_weebvilDude) {
     if(!cs._weebvilAwakened) { cs._weebvilAwakened = true; cs.cs_critDmgBonus = (cs.cs_critDmgBonus||0) + 0.25 * (1 + (cs._cardStarBonusPct || 0)); }
-    cs._weebvilBreakBurstEndTime = performance.now() + 5000;
+    cs._weebvilBreakBurstEndTime = performance.now() + 5000 * (1 + (cs._cardStarBonusPct || 0));
     cs._weebvilOdGainEndTime = performance.now() + 4000 * (1 + (cs._cardStarBonusPct || 0));
   }
   if(cs.cs_freeoni) {
@@ -5579,7 +5579,7 @@ function _csValkyrieRandgrisSwap() {
   const cs = { cs_valkyrieRandgris:true };
   newCard.apply(cs);
   applyCardStarAbilityBonus(cs, getCardStar(newCard.id));
-  cs._cardStarBonusPct = getCardSpecialStarBonus(newCard.id, getCardStar(newCard.id));
+  cs._cardStarBonusPct = getCardSpecialStarBonus('vr', getCardStar('vr'));
   applyOwnedCardStarPassives(cs, CARD_POOL, getUnlockedCards(), save.cardStars);
   window._csState = cs;
   _csRefreshVolatileCardEffects(window._csState);
@@ -8505,7 +8505,7 @@ function pressureHitTarget(x, y) {
   // GLOOM UNDER SIDE: stack-based BREAK progress (+4% per stack).
   if(window._csState && window._csState.cs_gloomUnderSide && window._csState._gloomStacks) PRESSURE.targetHits += window._csState._gloomStacks * 0.03 * (1 + (window._csState._cardStarBonusPct || 0));
   // GHOSTPING: during BREAK → BREAK gauge +15% per tap
-  if(window._csState && window._csState.cs_ghostping) PRESSURE.targetHits += 0.15;
+  if(window._csState && window._csState.cs_ghostping) PRESSURE.targetHits += 0.15 * (1 + (window._csState._cardStarBonusPct || 0));
   // cs_breakPower: extra BREAK progress per tap (HYDRA +0.15, CATULLANUX +0.20, stacks)
   const _bpBonus = (window._csState && window._csState.cs_breakPower) || 0;
   if(_bpBonus > 0) PRESSURE.targetHits += _bpBonus;
@@ -9681,7 +9681,7 @@ function processHit(e, now) {
     if(window._csState.cs_ifriedBreak && window._csState._ifriedBurstEndTime && performance.now() < window._csState._ifriedBurstEndTime) _critChance += 0.25;
     // DETAILED: Critical Analysis — +20% crit chance for 8s
     if(window._csState.cs_detailed && window._csState._analysisCritEndTime && performance.now() < window._csState._analysisCritEndTime) _critChance += 0.25 * (1 + (window._csState._cardStarBonusPct || 0));
-    if(window._csState._amogCritEndTime && performance.now() < window._csState._amogCritEndTime) _critChance += 0.20;
+    if(window._csState._amogCritEndTime && performance.now() < window._csState._amogCritEndTime) _critChance += 0.20 * (1 + (window._csState._cardStarBonusPct || 0));
     // TAO FUNKA: FUNK FEVER — Crit +20%
     if(window._csState.cs_taoFunka && window._csState._taoFunkFeverEndTime && performance.now() < window._csState._taoFunkFeverEndTime) _critChance += 0.20;
     // LORD OF DEBT: EXECUTION — crit +25% when boss HP <15%
