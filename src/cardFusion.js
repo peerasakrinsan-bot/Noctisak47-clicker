@@ -32,6 +32,23 @@ export function getCardStarAbilityBonus(star) {
   return CARD_FUSION.abilityBonusPct[rank];
 }
 
+// Bespoke growth curves for trigger-driven cards. Values are mechanic-strength
+// multipliers, not the generic 10–50% numeric ability schedule. Each rank is
+// strictly stronger; ★0 remains the unchanged base mechanic.
+export const CARD_SPECIAL_STAR_GROWTH = Object.freeze({
+  zo: Object.freeze([0, 0.15, 0.32, 0.52, 0.76, 1.05]),
+  sw: Object.freeze([0, 0.12, 0.26, 0.43, 0.64, 0.90]),
+  dg: Object.freeze([0, 0.10, 0.23, 0.39, 0.60, 0.85]),
+  hy: Object.freeze([0, 0.12, 0.27, 0.45, 0.68, 0.95]),
+  ph: Object.freeze([0, 0.10, 0.22, 0.38, 0.58, 0.82]),
+});
+
+export function getCardSpecialStarBonus(cardId, star) {
+  const rank = Math.max(0, Math.min(CARD_FUSION.maxStars, Math.floor(Number(star) || 0)));
+  const curve = CARD_SPECIAL_STAR_GROWTH[cardId];
+  return curve ? curve[rank] : getCardStarAbilityBonus(rank);
+}
+
 export function getCardFusionCost(nextStar, rarity = 'standard') {
   const rank = Math.floor(Number(nextStar) || 0);
   if (rank < 1 || rank > CARD_FUSION.maxStars) return 0;
