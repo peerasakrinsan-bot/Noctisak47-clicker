@@ -5976,12 +5976,12 @@ function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
     const currentBonus = getCardSpecialStarBonus(card.id, star);
     const nextBonus = getCardSpecialStarBonus(card.id, Math.min(5, nextStar));
     const format = value => type === 'percent'
-      ? (value * 100).toFixed(2).replace(/\\.?0+$/, '') + '%'
+      ? (value * 100).toFixed(2).replace(/\.?0+$/, '') + '%'
       : type === 'seconds'
-        ? '+' + value.toFixed(2).replace(/\\.?0+$/, '') + 's'
+        ? '+' + value.toFixed(2).replace(/\.?0+$/, '') + 's'
         : type === 'multiplier'
-          ? '×' + (1 + value).toFixed(2).replace(/\\.?0+$/, '')
-          : '+' + value.toFixed(2).replace(/\\.?0+$/, '');
+          ? '×' + (1 + value).toFixed(2).replace(/\.?0+$/, '')
+          : '+' + value.toFixed(2).replace(/\.?0+$/, '');
     return [{
       key: card.id, category: 'damage', label,
       base: format(baseValue),
