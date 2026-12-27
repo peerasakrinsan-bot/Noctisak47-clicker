@@ -1,6 +1,6 @@
 # Special Card Star Bonus Design — 39 Trigger Cards
 
-Status: IMPLEMENTATION IN PROGRESS — all 39 cards now have immutable, monotonic, card-specific star curves. Runtime wiring and exact per-card UI previews are still being completed and audited; this document is not a claim of full completion.
+Status: IMPLEMENTATION IN PROGRESS — all 39 cards have immutable, monotonic, card-specific star curves and per-card Awakening previews. Runtime hooks and regression coverage are being completed; this document is not a claim of full completion.
 
 ## Non-negotiable rules
 
@@ -14,6 +14,9 @@ Status: IMPLEMENTATION IN PROGRESS — all 39 cards now have immutable, monotoni
 - The rank bonus must be applied exactly once when building active-card runtime state. It must not mutate CARD_POOL definitions or saved data.
 
 ## Per-card design
+
+> The numeric ★1–★5 examples in the table below are legacy design examples, not the implemented progression values. The source of truth is `CARD_SPECIAL_STAR_GROWTH` in `src/cardFusion.js`: each card has its own nonlinear rank curve, and the Awakening panel previews the same curve. Do not reintroduce a fixed 10–50% schedule from the examples below.
+
 
 | ID | Card | Special star bonus (★1 → ★5) | Existing mechanic to scale | Guardrail |
 |---|---|---|---|---|
