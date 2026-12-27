@@ -5945,7 +5945,7 @@ function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
     tg: ['SHOGUN STANCE DAMAGE', 0.45, 'percent'],
     ak: ['EXECUTE ZENY REWARD', 0.30, 'percent'],
     th: ['THANATOS PHASE DAMAGE BONUS', 1.00, 'percent'],
-    bh: ['BLOOD MONEY STAR FACTOR', 1.00, 'factor'],
+    bh: ['BLOOD MONEY CHAIN STEP FACTOR', 1.00, 'factor'],
     eg: ['LV.2 BURST DURATION', 5, 'seconds'],
     os: ['JUDGMENT DAMAGE BONUS', 1.00, 'percent'],
     mt: ['ZENY / OD REWARD PROC', 12, 'number'],
@@ -9588,7 +9588,7 @@ function processHit(e, now) {
   }
   if(window._csState && window._csState._weebFocusEndTime && performance.now() < window._csState._weebFocusEndTime && godLevel === 0) {
     const cur = parseFloat(_el.godFill.style.width)||0;
-    _el.godFill.style.width = Math.min(100, cur + 35) + '%';
+    _el.godFill.style.width = Math.min(100, cur + 35 * (1 + (window._csState._cardStarBonusPct || 0))) + '%';
   }
   if(window._csState && window._csState.cs_weebvilDude && window._csState._weebvilOdGainEndTime && performance.now() < window._csState._weebvilOdGainEndTime && godLevel === 0) {
     const cur = parseFloat(_el.godFill.style.width)||0;
@@ -9673,7 +9673,7 @@ function processHit(e, now) {
     if(window._csState.cs_critChanceBonus) _critChance += window._csState.cs_critChanceBonus;
     // MINORAGE — ORE RAGE: RAGE RUSH crit +25%
     if(window._csState.cs_minorageRageRushUntil && performance.now() < window._csState.cs_minorageRageRushUntil) _critChance += 0.25;
-    if(window._csState._weebFocusEndTime && performance.now() < window._csState._weebFocusEndTime) _critChance += 0.20;
+    if(window._csState._weebFocusEndTime && performance.now() < window._csState._weebFocusEndTime) _critChance += 0.20 * (1 + (window._csState._cardStarBonusPct || 0));
     if(window._csState.cs_jakkCrit && godLevel>0) _critChance += 0.20 * (1 + (window._csState._cardStarBonusPct || 0));
     // JACKED: +8% crit during BREAK (even outside OD)
     if(window._csState.cs_jakkCrit && godLevel===0 && typeof pressureIsBreak === 'function' && pressureIsBreak()) _critChance += 0.08 * (1 + (window._csState._cardStarBonusPct || 0));
