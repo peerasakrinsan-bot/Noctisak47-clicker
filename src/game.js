@@ -5993,25 +5993,59 @@ function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
           : type === 'multiplier'
             ? '×' + (1 + value).toFixed(2).replace(/\.?0+$/, '')
             : '+' + value.toFixed(2).replace(/\.?0+$/, '');
-    const primary = {
-      key: card.id, category: 'damage', label,
-      base: format(baseValue),
-      current: format(baseValue * (1 + currentBonus)),
-      next: format(baseValue * (1 + nextBonus))
+    const makeRow = (key, rowLabel, value, rowType = type, category = 'damage') => ({
+      key, category, label: rowLabel,
+      base: format(value),
+      current: format(value * (1 + currentBonus)),
+      next: format(value * (1 + nextBonus))
+    });
+    const primary = makeRow(card.id, label, baseValue);
+    // Each row represents a distinct positive runtime payload. Keep trigger,
+    // stack and per-event conditions in the label so players know what grows.
+    const additional = {
+      dg: [makeRow('dg-crit-shadow', 'CRIT SHADOW STRIKE DAMAGE', 0.60)],
+      hy: [makeRow('hy-ak47-head', 'AK47 DAMAGE / HEAD', 0.20)],
+      th: [makeRow('th-od-extension', 'AK47 OD TIME EXTENSION / PHASE', 1, 'seconds', 'overdrive')],
+      os: [makeRow('os-judgment-zeny', 'JUDGMENT ZENY REWARD', 1, 'factor', 'economy')],
+      mt: [makeRow('mt-od-time', 'OD TIMER GAIN / PROC', 0.35, 'seconds', 'overdrive')],
+      ew: [makeRow('ew-combo-od', 'OD CHARGE MULTIPLIER · COMBO 25+', 0.50, 'percent', 'overdrive')],
+      hg: [makeRow('hg-survival', 'HORONG POSITIVE SURVIVAL PAYLOAD', 0.20, 'percent', 'defense')],
+      tk: [makeRow('tk-funk-crit', 'FUNK FEVER CRIT BONUS', 0.20)],
+      ic: [makeRow('ic-contract-break', 'CONTRACT BREAK GAIN', 0.20)],
+      dl: [makeRow('dl-break-stack', 'BREAK BONUS / NIGHT STACK', 0.04)],
+      jk: [
+        makeRow('jk-crit-damage', 'CRIT DAMAGE BONUS', 0.15),
+        makeRow('jk-break-crit', 'BREAK CRIT BONUS', 0.08)
+      ],
+      mi: [makeRow('mi-break-ore', 'BREAK DAMAGE / ORE STACK', 0.20)],
+      ex: [makeRow('ex-break-mode', 'BREAK DAMAGE · EXECUTION MODE', 0.35)],
+      ar: [makeRow('ar-blessed-crit', 'BLESSED CRIT BONUS', 0.20)],
+      bz: [makeRow('bz-oca-drop', 'OCA DROP BONUS · MAX CORRUPTION', 0.50, 'percent', 'drop')],
+      at: [makeRow('at-mastery-damage', 'RESONANCE MASTERY DAMAGE', 1.00)],
+      ghp: [makeRow('ghp-break-progress', 'BREAK PROGRESS / MISSED AK47', 0.15, 'percent', 'damage')],
+      dvl: [
+        makeRow('dvl-opening-zeny', 'OPENING ZENY BONUS · 15S', 0.30, 'percent', 'economy'),
+        makeRow('dvl-ak47-speed', 'AK47 SPAWN SPEED · 15S', 0.20, 'percent', 'utility')
+      ],
+      fwc: [
+        makeRow('fwc-break-progress', 'BREAK PROGRESS · OVERLOADED', 0.20, 'percent', 'damage'),
+        makeRow('fwc-break-window', 'BREAK WINDOW EXTENSION', 0.60, 'seconds', 'damage')
+      ],
+      gus: [
+        makeRow('gus-zeny-stack', 'ZENY BONUS / OBSESSION STACK', 0.03, 'percent', 'economy'),
+        makeRow('gus-break-stack', 'BREAK BONUS / OBSESSION STACK', 0.03, 'percent', 'damage')
+      ]
     };
-    // Show the second positive payload where a single card has distinct
-    // active effects with different base values; keep every preview tied to
-    // the same star factor used by runtime.
     if (card.id === 'gl') return [
       primary,
-      { key: 'gl-focus-od', category: 'overdrive', label: 'WEEB FOCUS OD GAIN', base: format(0.35), current: format(0.35 * (1 + currentBonus)), next: format(0.35 * (1 + nextBonus)) },
-      { key: 'gl-focus-crit', category: 'damage', label: 'WEEB FOCUS CRIT', base: format(0.20), current: format(0.20 * (1 + currentBonus)), next: format(0.20 * (1 + nextBonus)) }
+      makeRow('gl-focus-od', 'WEEB FOCUS OD GAIN', 0.35, 'percent', 'overdrive'),
+      makeRow('gl-focus-crit', 'WEEB FOCUS CRIT', 0.20)
     ];
     if (card.id === 'tg') return [
       primary,
-      { key: 'tg-stance-break', category: 'damage', label: 'SHOGUN STANCE BREAK', base: format(0.25), current: format(0.25 * (1 + currentBonus)), next: format(0.25 * (1 + nextBonus)) }
+      makeRow('tg-stance-break', 'SHOGUN STANCE BREAK', 0.25)
     ];
-    return [primary];
+    return [primary, ...(additional[card.id] || [])];
   }
   const base = {};
   try { card.apply(base); } catch { return []; }
