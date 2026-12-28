@@ -5982,6 +5982,7 @@ function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
   const special = specialPreview[card.id];
   if (special) {
     const [label, baseValue, type] = special;
+    const previousBonus = getCardSpecialStarBonus(card.id, Math.max(0, star - 1));
     const currentBonus = getCardSpecialStarBonus(card.id, star);
     const nextBonus = getCardSpecialStarBonus(card.id, Math.min(5, nextStar));
     const format = (value, valueType = type) => valueType === 'percent'
@@ -5996,8 +5997,10 @@ function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
     const makeRow = (key, rowLabel, value, rowType = type, category = 'damage') => ({
       key, category, label: rowLabel,
       base: format(value, rowType),
+      previous: format(value * (1 + previousBonus), rowType),
       current: format(value * (1 + currentBonus), rowType),
-      next: format(value * (1 + nextBonus), rowType)
+      next: format(value * (1 + nextBonus), rowType),
+      delta: format(value * (currentBonus - previousBonus), rowType)
     });
     const primary = makeRow(card.id, label, baseValue);
     // Each row represents a distinct positive runtime payload. Keep trigger,
@@ -6049,6 +6052,7 @@ function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
   }
   const base = {};
   try { card.apply(base); } catch { return []; }
+  const previousBonus = getCardSpecialStarBonus(card.id, Math.max(0, star - 1));
   const currentBonus = getCardSpecialStarBonus(card.id, star);
   const nextBonus = getCardSpecialStarBonus(card.id, Math.min(5, nextStar));
   const labels = {
@@ -6084,8 +6088,10 @@ function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
     .map(key => ({
       key, category: categories[key] || 'utility', label: labels[key][0],
       base: fmt(base[key], labels[key][1]),
+      previous: fmt(base[key] * (1 + previousBonus), labels[key][1]),
       current: fmt(base[key] * (1 + currentBonus), labels[key][1]),
-      next: fmt(base[key] * (1 + nextBonus), labels[key][1])
+      next: fmt(base[key] * (1 + nextBonus), labels[key][1]),
+      delta: fmt(base[key] * (currentBonus - previousBonus), labels[key][1])
     }));
 }
 
@@ -6114,9 +6120,7 @@ function renderCardFusionPanel(card) {
       const label = overlappingKeys.has(item.key) ? 'CARD EFFECT · ' + item.label : item.label;
       // At ★0 (or any rank where rounding makes Base and Current identical),
       // suppress the redundant value. Retain Base only when it differs.
-      const values = item.base === item.current
-        ? item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '')
-        : item.base + ' → ' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '');
+      const values = item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '');
       return '<div class="cf-stat cf-stat--' + item.category + '"><span>' + label + '</span><strong>' + values + '</strong></div>';
     }).join('') + '</div>';
   }
@@ -7710,7 +7714,18 @@ function openCardModal(card) {
     // Ability section headers get a themed accent pulse (.ability-vfx) so each
     // [SECTION] reads as a high-tier skill block, not plain text.
     .replace(/\[([^\]]+)\]/g, '<span class="card-modal-section-header ability-vfx">[$1]</span>');
-  $('cardModalEffect').innerHTML = formattedDesc;
+  // Show only the gain from the immediately preceding star rank in the card
+  // description. The Awakening panel itself shows Current → Next.
+  const cardStar = getCardStar(card.id);
+  const starRows = _getCardActiveAbilityScalingPreview(card, cardStar, Math.min(5, cardStar + 1));
+  const starDeltas = cardStar > 0
+    ? starRows.filter(item => item.delta && !/^\+?0(?:\.0+)?(?:%|s)?$/.test(item.delta))
+        .map(item => item.label + ' +' + item.delta.replace(/^\+/, ''))
+    : [];
+  const awakeningDeltaText = starDeltas.length
+    ? '<div class="card-awakening-delta">AWAKENING BONUS: ' + starDeltas.join(' · ') + '</div>'
+    : '';
+  $('cardModalEffect').innerHTML = formattedDesc + awakeningDeltaText;
   $('cardModalTradeoff').innerHTML = card.tradeoff ? 'TRADE-OFF: '+card.tradeoff : '';
   // Reset the ability-description scroll to the top for the newly opened card
   // (never resets mid-read because this only runs on open) and (re)measure
