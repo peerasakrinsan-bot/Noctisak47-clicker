@@ -164,7 +164,9 @@ assert.match(game, /const passiveKeys = new Set\(abilityPreview\.map\(item => it
 assert.match(game, /const overlappingKeys = new Set\(activeAbilityPreview\.filter\(item => passiveKeys\.has\(item\.key\)\)\.map\(item => item\.key\)\)/, 'only genuinely overlapping card/passive stats receive disambiguated labels');
 assert.match(game, /CARD EFFECT · ' \+ item\.label/, 'overlapping original card effects are explicitly labeled');
 assert.match(game, /AWAKENING PASSIVE · ' \+ item\.label/, 'overlapping star passives are explicitly labeled');
-assert.match(game, /CARD EFFECT SCALING · BASE → NOW/, 'active preview section is clearly identified as the card effect');
+assert.match(game, /CARD EFFECT SCALING · CURRENT/, 'active preview section shows current value as the starting point');
+assert.match(game, /item\.base === item\.current[\s\S]{0,180}item\.current \+ \(star < 5 \? ' <i>→ ' \+ item\.next/, 'active preview suppresses duplicate Base and Current values at every rank');
+assert.match(game, /item\.base \+ ' → ' \+ item\.current/, 'active preview retains Base when it differs from Current');
 assert.match(game, /ADDITIONAL PERMANENT PASSIVES/, 'passive section is clearly identified as additional passive bonuses');
 const previewIds = [...specialPreviewMatch[1].matchAll(/^\s{4}([a-z0-9]+):/gm)].map(match => match[1]).sort();
 assert.deepEqual(previewIds, curveIds, 'all 39 trigger cards must have a per-card Awakening preview');
