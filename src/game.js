@@ -6075,10 +6075,15 @@ function renderCardFusionPanel(card) {
   const passiveKeys = new Set(abilityPreview.map(item => item.key));
   const overlappingKeys = new Set(activeAbilityPreview.filter(item => passiveKeys.has(item.key)).map(item => item.key));
   if (activeAbilityPreview.length) {
-    body += '<div class="cf-bonus"><span>CARD EFFECT SCALING · BASE → NOW' + (star < 5 ? ' → NEXT' : '') + ' · CARD-SPECIFIC GROWTH</span></div>';
+    body += '<div class="cf-bonus"><span>CARD EFFECT SCALING · CURRENT' + (star < 5 ? ' → NEXT' : '') + ' · CARD-SPECIFIC GROWTH</span></div>';
     body += '<div class="cf-ability-preview cf-active-ability-preview">' + activeAbilityPreview.map(item => {
       const label = overlappingKeys.has(item.key) ? 'CARD EFFECT · ' + item.label : item.label;
-      return '<div class="cf-stat cf-stat--' + item.category + '"><span>' + label + '</span><strong>' + item.base + ' → ' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>';
+      // At ★0 (or any rank where rounding makes Base and Current identical),
+      // suppress the redundant value. Retain Base only when it differs.
+      const values = item.base === item.current
+        ? item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '')
+        : item.base + ' → ' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '');
+      return '<div class="cf-stat cf-stat--' + item.category + '"><span>' + label + '</span><strong>' + values + '</strong></div>';
     }).join('') + '</div>';
   }
   if (abilityPreview.length) {
