@@ -170,7 +170,20 @@ assert.match(game, /item\.base \+ ' → ' \+ item\.current/, 'active preview ret
 assert.match(game, /ADDITIONAL PERMANENT PASSIVES/, 'passive section is clearly identified as additional passive bonuses');
 const previewIds = [...specialPreviewMatch[1].matchAll(/^\s{4}([a-z0-9]+):/gm)].map(match => match[1]).sort();
 assert.deepEqual(previewIds, curveIds, 'all 39 trigger cards must have a per-card Awakening preview');
-assert.match(game, /const lodPositiveKeys = \[[^\]]*_lod_breakPowerBonus[^\]]*\]/, 'Lord of Debt scales FINAL HOUR BREAK power');
+
+assert.match(game, /const makeRow = \(key, rowLabel, value, rowType = type, category = 'damage'\)/, 'special previews support multiple mechanic-specific payload rows');
+assert.match(game, /format\(value \* \(1 \+ currentBonus\), rowType\)/, 'each special payload uses its own unit formatter and card star curve');
+for (const label of [
+  'CRIT SHADOW STRIKE DAMAGE','AK47 DAMAGE / HEAD','AK47 OD TIME EXTENSION / PHASE',
+  'JUDGMENT ZENY MULTIPLIER','OD TIMER GAIN / PROC','OD CHARGE MULTIPLIER · COMBO 25+',
+  'HORONG POSITIVE SURVIVAL PAYLOAD','FUNK FEVER CRIT BONUS','CONTRACT BREAK GAIN',
+  'BREAK BONUS / NIGHT STACK','CRIT DAMAGE BONUS','BREAK CRIT BONUS',
+  'BREAK DAMAGE / ORE STACK','BREAK DAMAGE · EXECUTION MODE','BLESSED CRIT BONUS',
+  'OCA DROP BONUS · MAX CORRUPTION','RESONANCE MASTERY MULTIPLIER',
+  'BREAK PROGRESS / MISSED AK47','OPENING ZENY BONUS · 15S','AK47 SPAWN SPEED · 15S',
+  'BREAK PROGRESS · OVERLOADED','BREAK WINDOW EXTENSION',
+  'ZENY BONUS / OBSESSION STACK','BREAK BONUS / OBSESSION STACK'
+]) assert.ok(game.includes(label), 'special Awakening preview must expose the distinct payload: ' + label);assert.match(game, /const lodPositiveKeys = \[[^\]]*_lod_breakPowerBonus[^\]]*\]/, 'Lord of Debt scales FINAL HOUR BREAK power');
 assert.doesNotMatch(game.match(/lodPositiveKeys = \[[^\]]+\]/)?.[0] || '', /timerDrain|dmgPenalty|bossDmgCut|odDrainFast/, 'Lord of Debt star scaling excludes negative trade-offs');
 assert.match(game, /_orcheroDmgStack \+ 0\.15 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\)/, 'Coke Zero star bonus scales OD-end stack gain');
 assert.match(game, /const _stormyGain = Math\.min\(1 \* \(1 \+ \(cs\._cardStarBonusPct \|\| 0\)\), Math\.max\(0, 3 - \(cs\._stormyOdTimeGain \|\| 0\)\)\)/, 'Stormynite star reward clamps to remaining +3s cap');
