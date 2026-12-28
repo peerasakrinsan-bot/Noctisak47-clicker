@@ -5984,20 +5984,20 @@ function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
     const [label, baseValue, type] = special;
     const currentBonus = getCardSpecialStarBonus(card.id, star);
     const nextBonus = getCardSpecialStarBonus(card.id, Math.min(5, nextStar));
-    const format = value => type === 'percent'
+    const format = (value, valueType = type) => valueType === 'percent'
       ? (value * 100).toFixed(2).replace(/\.?0+$/, '') + '%'
-      : type === 'seconds'
+      : valueType === 'seconds'
         ? '+' + value.toFixed(2).replace(/\.?0+$/, '') + 's'
-        : type === 'factor'
+        : valueType === 'factor'
           ? '×' + value.toFixed(2).replace(/\.?0+$/, '')
-          : type === 'multiplier'
+          : valueType === 'multiplier'
             ? '×' + (1 + value).toFixed(2).replace(/\.?0+$/, '')
             : '+' + value.toFixed(2).replace(/\.?0+$/, '');
     const makeRow = (key, rowLabel, value, rowType = type, category = 'damage') => ({
       key, category, label: rowLabel,
-      base: format(value),
-      current: format(value * (1 + currentBonus)),
-      next: format(value * (1 + nextBonus))
+      base: format(value, rowType),
+      current: format(value * (1 + currentBonus), rowType),
+      next: format(value * (1 + nextBonus), rowType)
     });
     const primary = makeRow(card.id, label, baseValue);
     // Each row represents a distinct positive runtime payload. Keep trigger,
@@ -6006,7 +6006,7 @@ function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
       dg: [makeRow('dg-crit-shadow', 'CRIT SHADOW STRIKE DAMAGE', 0.60)],
       hy: [makeRow('hy-ak47-head', 'AK47 DAMAGE / HEAD', 0.20)],
       th: [makeRow('th-od-extension', 'AK47 OD TIME EXTENSION / PHASE', 1, 'seconds', 'overdrive')],
-      os: [makeRow('os-judgment-zeny', 'JUDGMENT ZENY REWARD', 1, 'factor', 'economy')],
+      os: [makeRow('os-judgment-zeny', 'JUDGMENT ZENY MULTIPLIER', 1, 'multiplier', 'economy')],
       mt: [makeRow('mt-od-time', 'OD TIMER GAIN / PROC', 0.35, 'seconds', 'overdrive')],
       ew: [makeRow('ew-combo-od', 'OD CHARGE MULTIPLIER · COMBO 25+', 0.50, 'percent', 'overdrive')],
       hg: [makeRow('hg-survival', 'HORONG POSITIVE SURVIVAL PAYLOAD', 0.20, 'percent', 'defense')],
@@ -6021,7 +6021,7 @@ function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
       ex: [makeRow('ex-break-mode', 'BREAK DAMAGE · EXECUTION MODE', 0.35)],
       ar: [makeRow('ar-blessed-crit', 'BLESSED CRIT BONUS', 0.20)],
       bz: [makeRow('bz-oca-drop', 'OCA DROP BONUS · MAX CORRUPTION', 0.50, 'percent', 'drop')],
-      at: [makeRow('at-mastery-damage', 'RESONANCE MASTERY DAMAGE', 1.00)],
+      at: [makeRow('at-mastery-damage', 'RESONANCE MASTERY MULTIPLIER', 1.00, 'multiplier')],
       ghp: [makeRow('ghp-break-progress', 'BREAK PROGRESS / MISSED AK47', 0.15, 'percent', 'damage')],
       dvl: [
         makeRow('dvl-opening-zeny', 'OPENING ZENY BONUS · 15S', 0.30, 'percent', 'economy'),
