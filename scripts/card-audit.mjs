@@ -137,7 +137,7 @@ else ok('DRAKE HP-threshold mechanic fully removed');
 has(/_thanatosPhaseEndTime[^\n]*godLevel\s*>\s*0\)\s*\{[^}]*godSecondsLeft\s*\+=\s*1/,
   'THANABROS OD +1s during Thanatos Phase');
 // DEVILINGO: AK47 spawn +20% faster, wired into the spawn scheduler (delay ×)
-has(/cs_devilingo[^\n]*_devilingoCombatStart[^\n]*delay\s*\*=\s*0\.8/,
+has(/cs_devilingo[^\n]*_devilingoCombatStart[^\n]*delay\s*\*=\s*\(1\s*-\s*Math\.min\(0\.40,\s*0\.20/,
   'DEVILINGO AK47 spawn +20%');
 // TURTLE SHOGUN: no longer carries the −15% Zeny penalty
 if (/cs_turtleShogun[^\n]*(baseCoins|bossCoins)\s*=\s*Math\.round\([^\n]*\*\s*0\.85/.test(src))

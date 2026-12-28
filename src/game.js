@@ -1,5 +1,5 @@
 // ── NOCTISAK47: OVERDRIVE RAMPAGE — game module (Stage 2A) ──────────────────
-import { normalizeCardFusionState, getCardStarAbilityBonus, applyOwnedCardStarPassives, getCardStarPassivePreview, getCardStarPassiveBase, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny } from './cardFusion.js';
+import { normalizeCardFusionState, getCardStarAbilityBonus, applyCardStarAbilityBonus, applyOwnedCardStarPassives, getCardStarPassivePreview, getCardStarPassiveBase, getCardFusionCost, getCardFusionRequirement, getMaxStarDuplicateZeny, getCardSpecialStarBonus } from './cardFusion.js';
 import { getOcaInventoryBatchRemaining, hasOcaInventoryBatchNext } from './ocaInventoryFlow.js';
 // ยกโค้ดเกมทั้งหมด (เดิม classic inline <script> 2 บล็อก: เกมหลัก + Card Mastery)
 // มาเป็น ES module เดียวแบบ verbatim — ไม่แก้ logic. โหลดผ่าน src/main.js.
@@ -2072,7 +2072,7 @@ function scheduleWeakPoint() {
   if(window._csState && window._csState.cs_marinaSpawn) delay *= 0.85;
   // EXECUTIONER: spawn เร็วขึ้น x2 เมื่อ HP < 25%
   if(window._csState && window._csState._executionModeEndTime && performance.now() < window._csState._executionModeEndTime) delay *= 0.65;
-  if(window._csState && window._csState._amogAkBoostEndTime && performance.now() < window._csState._amogAkBoostEndTime) delay *= 0.70;
+  if(window._csState && window._csState._amogAkBoostEndTime && performance.now() < window._csState._amogAkBoostEndTime) delay *= (1 - Math.min(0.45, 0.30 * (1 + (window._csState._cardStarBonusPct || 0))));
   // WHISPER: spawn ช้าลง 2 เท่า
   if(window._csState && window._csState.cs_whisper) delay *= (1 - Math.min(0.40, (window._csState.cs_ak47DuplicateChance||0) * 0.5));
   // HYDRA: burst window speeds AK47 spawn
@@ -2081,7 +2081,7 @@ function scheduleWeakPoint() {
   // LORD OF DEBT: ANALYZED state — AK47 spawn +35%
   if(window._csState && window._csState.cs_lordofdeath && window._csState._lod_akSpawnFast) delay *= (1 - window._csState._lod_akSpawnFast);
   // DEVILINGO: 15 วิแรกของ encounter → AK47 spawn +20% เร็วขึ้น
-  if(window._csState && window._csState.cs_devilingo && window._csState._devilingoCombatStart && Date.now() - window._csState._devilingoCombatStart <= 15000) delay *= 0.80;
+  if(window._csState && window._csState.cs_devilingo && window._csState._devilingoCombatStart && Date.now() - window._csState._devilingoCombatStart <= 15000) delay *= (1 - Math.min(0.40, 0.20 * (1 + (window._csState._cardStarBonusPct || 0))));
   wpSchedule = setTimeout(showWeakPoint, delay);
 }
 
@@ -2414,7 +2414,7 @@ function triggerBombExplosion() {
   const _bapCs = window._csState;
   if(_bapCs && _bapCs.cs_baphomet) {
     _bapCs._baphChain = (_bapCs._baphChain || 0) + 1;
-    const _bloodMult = BAPH_CHAIN_BASE + _bapCs._baphChain * BAPH_CHAIN_STEP;
+    const _bloodMult = BAPH_CHAIN_BASE + _bapCs._baphChain * BAPH_CHAIN_STEP * (1 + (_bapCs._cardStarBonusPct || 0));
     totalBombCoins = Math.min(BAPH_BOMB_CAP, Math.round(totalBombCoins * _bloodMult));
     // BAPHOBET — BLOOD MONEY payoff: trigger only when the real AK47 payout is awarded.
     _cardFx('bloodmoney', { stack: _bapCs._baphChain });
@@ -2492,7 +2492,7 @@ function triggerBombExplosion() {
     if(canEnterGod && godLevel === 0) activateGodLevel(1);
     // THANABROS: ระหว่าง Thanatos Phase และ OD active → ต่อเวลา OD +1 วิ
     if(window._csState._thanatosPhaseEndTime && performance.now() < window._csState._thanatosPhaseEndTime && godLevel > 0) {
-      godSecondsLeft += 1;
+      godSecondsLeft += 1 * (1 + (window._csState._cardStarBonusPct || 0));
       updateUI();
     }
   }
@@ -3959,6 +3959,11 @@ function _csConfirmClick() {
   // The selected card keeps its full base ability. Star ranks from ALL
   // unlocked cards contribute a separate permanent numeric passive layer.
   card.apply(cs);
+  // Scale this active card's numeric ability separately from the collection-wide passive layer.
+  applyCardStarAbilityBonus(cs, getCardStar(card.id));
+  // Trigger-based abilities read this rank factor at their actual gameplay hooks.
+  // Keep it separate from numeric base scaling to avoid double-applying bonuses.
+  cs._cardStarBonusPct = getCardSpecialStarBonus(card.id, getCardStar(card.id));
   applyOwnedCardStarPassives(cs, CARD_POOL, getUnlockedCards(), save.cardStars);
   window._csState = cs;
   _csRefreshVolatileCardEffects(cs);
@@ -4113,7 +4118,7 @@ function _csStartEddga() {
     setTimeout(()=>{
       if(!gameRunning || window._csState !== eddgaState || !eddgaState.cs_eddga) return;
       activateGodLevel(1);
-    }, 5000);
+    }, 5000 * (1 + ((window._csState && window._csState._cardStarBonusPct) || 0)));
   }, 15000);
 }
 
@@ -4416,7 +4421,15 @@ function _lodActivateDebtState() {
   if(_prevDebt < 5 && _lodDebtStacks >= 5) _cardFx('debtmax');
 
   // Activate the state
-  try { state.activate(cs); } catch(e) { console.warn('[LOD] state.activate error', e); return; }
+  try {
+    state.activate(cs);
+    // Scale only explicitly positive LOD contract payloads; never scale debt,
+    // timer drain, combo penalties, boss-damage cuts, or other trade-offs.
+    if(cs._cardStarBonusPct) {
+      const lodPositiveKeys = ['_lod_bossDmg','_lod_breakDmg','_lod_akSpawnFast','_lod_breakWinBonus','_lod_breakGaugeBonus','_lod_breakPowerBonus','_lod_comboGainBonus','_lod_critDmgBonus','_lod_zenyBonus','_lod_odGainBonus','_lod_odDmgBonus','_lod_wpDurationBonus','_lod_wpRewardBonus','_lod_critBonus','_lod_comboTimeBonus','_lod_dmgBonus'];
+      for(const key of lodPositiveKeys) if(typeof cs[key] === 'number' && cs[key] > 0) cs[key] *= (1 + cs._cardStarBonusPct);
+    }
+  } catch(e) { console.warn('[LOD] state.activate error', e); return; }
   _lodActiveStateName = state.name;
 
   // Update badge on LOD card
@@ -4637,32 +4650,32 @@ function csApplyDmgMod(baseDmg, isGod) {
   let d = baseDmg;
   if(cs.cs_dmgBonus)   d *= (1 + cs.cs_dmgBonus);
   if(cs.cs_bossDmgBonus && isBoss) d *= (1 + cs.cs_bossDmgBonus);
-  if(cs.cs_devilingo && isBoss && cs._devilingoCombatStart && Date.now() - cs._devilingoCombatStart <= 15000) d *= 1.70;
+  if(cs.cs_devilingo && isBoss && cs._devilingoCombatStart && Date.now() - cs._devilingoCombatStart <= 15000) d *= (1 + 0.70 * (1 + (cs._cardStarBonusPct || 0)));
   // MISSSTRESS no longer has a non-OD damage penalty.
   if(cs.cs_mummy_active) d *= (1 + (cs.cs_combo20Dmg||0));
   if(cs.cs_skelworker_bonus) d *= (1 + cs.cs_skelworker_bonus);
-  if(cs._turtleShogunEndTime && performance.now() < cs._turtleShogunEndTime) d *= 1.45;
-  if(cs.cs_horong_active) d *= 1.20;
+  if(cs._turtleShogunEndTime && performance.now() < cs._turtleShogunEndTime) d *= (1 + 0.45 * (1 + (cs._cardStarBonusPct || 0)));
+  if(cs.cs_horong_active) d *= (1 + 0.20 * (1 + (cs._cardStarBonusPct || 0)));
   // MARVELC: dmg +8% when time < 15s
   if(cs.cs_marvelcLowTime && cs._marvelcLowTimeActive) d *= 1.08;
-  if(cs.cs_raydric && cs._raydricActive) d *= 1.15;
-  if(cs.cs_zenorc_active) d *= (1 + cs.cs_zenorc_active);
+  if(cs.cs_raydric && cs._raydricActive) d *= (1 + 0.15 * (1 + (cs._cardStarBonusPct || 0)));
+  if(cs.cs_zenorc_active) d *= (1 + cs.cs_zenorc_active * (1 + (cs._cardStarBonusPct || 0)));
   if(cs.cs_moonlightflower) d *= 2;
-  if(cs.cs_stormyKnight && godLevel > 0) d *= 1.30;
+  if(cs.cs_stormyKnight && godLevel > 0) d *= (1 + 0.30 * (1 + (cs._cardStarBonusPct || 0)));
   // MINORAGE — ORE RAGE
   if(cs.cs_minorous) {
     // Ore Crack: DMG +8%/stack (passive ระหว่างที่ยังถืออยู่ — สูงสุด 3 stack = +24%)
-    if(cs.cs_minorageOreStacks) d *= (1 + cs.cs_minorageOreStacks * 0.08);
+    if(cs.cs_minorageOreStacks) d *= (1 + cs.cs_minorageOreStacks * 0.08 * (1 + (cs._cardStarBonusPct || 0)));
     // ใช้ Ore Crack ตอนเริ่ม BREAK: BREAK DMG +20%/stack (เฉพาะหน้าต่าง BREAK รอบนั้น)
-    if(cs._minorageBreakDmgBonus && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + cs._minorageBreakDmgBonus);
+    if(cs._minorageBreakDmgBonus && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + cs._minorageBreakDmgBonus * (1 + (cs._cardStarBonusPct || 0)));
     // RAGE RUSH: DMG +25%
     if(cs.cs_minorageRageRushUntil && performance.now() < cs.cs_minorageRageRushUntil) d *= 1.25;
   }
   // Executioner: +50% when HP < 25%
-  if(cs._executionModeEndTime && performance.now() < cs._executionModeEndTime) d *= 1.60;
+  if(cs._executionModeEndTime && performance.now() < cs._executionModeEndTime) d *= (1 + 0.60 * (1 + (cs._cardStarBonusPct || 0)));
   // EXECUSIONER: additional BREAK DMG +35% during Execution Mode
   if(cs.cs_executioner && cs._executionModeEndTime && performance.now() < cs._executionModeEndTime
-     && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= 1.35;
+     && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + 0.35 * (1 + (cs._cardStarBonusPct || 0)));
   // Beelzebub: accumulated corruption dmg bonus
   if(cs.cs_beelzebub && cs._beelzebubBonus) d *= (1 + cs._beelzebubBonus);
   // Beelzebub: coin-burst window (applied in coin mod)
@@ -4673,34 +4686,34 @@ function csApplyDmgMod(baseDmg, isGod) {
     if(cs._rsxExecutionEndTime && performance.now() < cs._rsxExecutionEndTime) d *= 1.5;
   }
   // Amon Ra: combo >= 40 dmg +40%
-  if(cs._amogBuffEndTime && performance.now() < cs._amogBuffEndTime) d *= 1.35;
+  if(cs._amogBuffEndTime && performance.now() < cs._amogBuffEndTime) d *= (1 + 0.35 * (1 + (cs._cardStarBonusPct || 0)));
   // Goblin Leader: combo >= 30 dmg +20%
-  if(cs.cs_goblinLeader && combo >= 25) d *= 1.20;
-  if(cs.cs_freeoni && cs._freeoniOdDmgStack) d *= (1 + cs._freeoniOdDmgStack);
+  if(cs.cs_goblinLeader && combo >= 25) d *= (1 + 0.20 * (1 + (cs._cardStarBonusPct || 0)));
+  if(cs.cs_freeoni && cs._freeoniOdDmgStack) d *= (1 + cs._freeoniOdDmgStack * (1 + (cs._cardStarBonusPct || 0)));
   // Orc Hero: accumulated dmg bonus from OD completions
-  if(cs.cs_orchero && cs._orcheroDmgStack) d *= (1 + cs._orcheroDmgStack);
+  if(cs.cs_orchero && cs._orcheroDmgStack) d *= (1 + cs._orcheroDmgStack * (1 + (cs._cardStarBonusPct || 0)));
   // Ktullanux handled in WP bomb section
   // ORC BADDY: OD bar >= 70% → dmg +12% (nerfed from +18%)
   if(cs.cs_orcBaddy) {
     const _odFill = _el && _el.godFill ? (parseFloat(_el.godFill.style.width) || 0) : 0;
-    if(_odFill >= 70 || godLevel > 0) d *= 1.12;
+    if(_odFill >= 70 || godLevel > 0) d *= (1 + 0.12 * (1 + (cs._cardStarBonusPct || 0)));
   }
   // GHOSTPING: during BREAK → dmg +30%
-  if(cs.cs_ghostping && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= 1.55;
+  if(cs.cs_ghostping && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + 0.55 * (1 + (cs._cardStarBonusPct || 0)));
   // LADY TRAINEE: run-only accumulated dmg bonus (max +30%)
   if(cs.cs_ladyTrainee && cs._ladyTraineeDmg) d *= (1 + cs._ladyTraineeDmg);
   // FALLEN WECHAT: Overloaded BREAK → dmg +60%
-  if(cs.cs_fallenWechat && cs._fallenWechatBreakActive && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= 1.60;
+  if(cs.cs_fallenWechat && cs._fallenWechatBreakActive && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + 0.60 * (1 + (cs._cardStarBonusPct || 0)));
   // DETAILED: Analysis stacks during BREAK → +4% per stack
-  if(cs.cs_detailed && typeof pressureIsBreak === 'function' && pressureIsBreak() && cs._analysisStacks) d *= (1 + (cs._analysisStacks * 0.04));
+  if(cs.cs_detailed && typeof pressureIsBreak === 'function' && pressureIsBreak() && cs._analysisStacks) d *= (1 + (cs._analysisStacks * 0.04 * (1 + (cs._cardStarBonusPct || 0))));
   // GLOOM UNDER SIDE: run-scaling dmg bonus (+3% per stack, max +60%)
-  if(cs.cs_gloomUnderSide && cs._gloomStacks) d *= (1 + cs._gloomStacks * 0.03);
+  if(cs.cs_gloomUnderSide && cs._gloomStacks) d *= (1 + cs._gloomStacks * 0.03 * (1 + (cs._cardStarBonusPct || 0)));
   // DORK LORD: NIGHT STACK dmg +6%/stack (max 5 stacks = +30%)
-  if(cs.cs_dorkLord && cs._dorkNightStacks) d *= (1 + cs._dorkNightStacks * 0.06);
+  if(cs.cs_dorkLord && cs._dorkNightStacks) d *= (1 + cs._dorkNightStacks * 0.06 * (1 + (cs._cardStarBonusPct || 0)));
   // SALVAGE: during BREAK → dmg +15% additional
   if(cs.cs_salvageBreak && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= 1.15;
   // HYDRA: BREAK DMG +10% per Head (max 3 heads = +30%)
-  if(cs.cs_hydra && cs._hydraHeads && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + cs._hydraHeads * 0.10);
+  if(cs.cs_hydra && cs._hydraHeads && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= (1 + cs._hydraHeads * 0.10 * (1 + (cs._cardStarBonusPct || 0)));
   // STONK: during BREAK → dmg +20% additional
   if(cs.cs_stonkBreak && typeof pressureIsBreak === 'function' && pressureIsBreak()) d *= 1.20;
   // GENERAL GRIEVOUS: during BREAK → dmg +22% additional
@@ -4708,23 +4721,23 @@ function csApplyDmgMod(baseDmg, isGod) {
   // MAYA PROBLEM: 5s post-BREAK boss dmg +20%
   if(cs.cs_mayaProblem && isBoss && cs._mayaBreakEndTime && performance.now() < cs._mayaBreakEndTime) d *= 1.40;
   // WEEBVIL DUDE: awakened break burst +35% 5s
-  if(cs.cs_weebvilDude && cs._weebvilBreakBurstEndTime && performance.now() < cs._weebvilBreakBurstEndTime) d *= 1.35;
+  if(cs.cs_weebvilDude && cs._weebvilBreakBurstEndTime && performance.now() < cs._weebvilBreakBurstEndTime) d *= (1 + 0.35 * (1 + (cs._cardStarBonusPct || 0)));
   // ATROSUS: Resonance post-BREAK (x1.6 base, x2.0 after Resonant Mastery)
   if(cs.cs_atrosusBreak && cs._atrosusBreakEndTime && performance.now() < cs._atrosusBreakEndTime) {
-    d *= cs._atrosusResonanceMastery ? 2.0 : 1.6;
+    d *= 1 + (cs._atrosusResonanceMastery ? 1.0 : 0.6) * (1 + (cs._cardStarBonusPct || 0));
   }
   // THANABROS: Thanatos Phase post-BREAK (x2 dmg)
-  if(cs.cs_thanatos && cs._thanatosPhaseEndTime && performance.now() < cs._thanatosPhaseEndTime) d *= 2.0;
+  if(cs.cs_thanatos && cs._thanatosPhaseEndTime && performance.now() < cs._thanatosPhaseEndTime) d *= (1 + 1.0 * (1 + (cs._cardStarBonusPct || 0)));
   // IFRIED: Inferno Burst (x2.5 dmg)
   if(cs.cs_ifriedBreak && cs._ifriedBurstEndTime && performance.now() < cs._ifriedBurstEndTime) d *= 2.5;
   // KILL-D01: Execution bonus (x1.5 after 8 Drive Tokens consumed)
   if(cs.cs_killD01 && cs._killD01ExecutionEndTime && performance.now() < cs._killD01ExecutionEndTime) d *= 1.5;
   // NOSIRIS: Judgment phase (x2 dmg)
-  if(cs.cs_osiris && cs._osirisJudgmentEndTime && performance.now() < cs._osirisJudgmentEndTime) d *= 2.0;
+  if(cs.cs_osiris && cs._osirisJudgmentEndTime && performance.now() < cs._osirisJudgmentEndTime) d *= (1 + 1.0 * (1 + (cs._cardStarBonusPct || 0)));
   // TAO FUNKA: FUNK FEVER burst
-  if(cs.cs_taoFunka && cs._taoFunkFeverEndTime && performance.now() < cs._taoFunkFeverEndTime) d *= 1.45;
+  if(cs.cs_taoFunka && cs._taoFunkFeverEndTime && performance.now() < cs._taoFunkFeverEndTime) d *= (1 + 0.45 * (1 + (cs._cardStarBonusPct || 0)));
   // INCANTATION SCAMURAI: contract burst
-  if(cs.cs_incantation && cs._incantationContractEndTime && performance.now() < cs._incantationContractEndTime) d *= 1.70;
+  if(cs.cs_incantation && cs._incantationContractEndTime && performance.now() < cs._incantationContractEndTime) d *= (1 + 0.70 * (1 + (cs._cardStarBonusPct || 0)));
   // LORD OF DEBT: active debt state damage modifiers
   if(cs.cs_lordofdeath) {
     if(cs._lod_dmgBonus)     d *= (1 + cs._lod_dmgBonus);      // CORRUPTION: +90%
@@ -4759,18 +4772,18 @@ function csApplyCoinMod(coins) {
   }
   // NOSIRIS: Judgment x2 coin
   if(cs.cs_osiris) {
-    if(cs._osirisJudgmentEndTime && performance.now() < cs._osirisJudgmentEndTime) c *= 2;
+    if(cs._osirisJudgmentEndTime && performance.now() < cs._osirisJudgmentEndTime) c *= (1 + 1.0 * (1 + (cs._cardStarBonusPct || 0)));
   }
   // BEELZEBRUH: max-corruption discharge coin ×1.5 (8s window)
-  if(cs.cs_beelzebub && cs._beelzebubCoinEndTime && performance.now() < cs._beelzebubCoinEndTime) c *= 1.5;
+  if(cs.cs_beelzebub && cs._beelzebubCoinEndTime && performance.now() < cs._beelzebubCoinEndTime) c *= (1 + 0.5 * (1 + (cs._cardStarBonusPct || 0)));
   if(cs.cs_moonlightflower) c *= 2;
-  if(cs.cs_devilingo && cs._devilingoCombatStart && Date.now() - cs._devilingoCombatStart <= 15000) c *= 1.30;
+  if(cs.cs_devilingo && cs._devilingoCombatStart && Date.now() - cs._devilingoCombatStart <= 15000) c *= (1 + 0.30 * (1 + (cs._cardStarBonusPct || 0)));
   
   if(typeof pressureCoinMultiplier === 'function') c *= pressureCoinMultiplier();
   // A-LIST: Sponsor Rush +25% coin
   if(cs.cs_aListCard && cs._sponsorRushEndTime && performance.now() < cs._sponsorRushEndTime) c *= 1.25;
   // GLOOM UNDER SIDE: run-scaling Zeny bonus (+3% per stack, max +60%)
-  if(cs.cs_gloomUnderSide && cs._gloomStacks) c *= (1 + cs._gloomStacks * 0.03);
+  if(cs.cs_gloomUnderSide && cs._gloomStacks) c *= (1 + cs._gloomStacks * 0.03 * (1 + (cs._cardStarBonusPct || 0)));
   // DARK STAKE LORD: permanent card trade-off, not an OCA-rate change.
   if(cs.cs_darkStakeLord) c *= 0.90;
   // LORD OF DEBT: GREED state Zeny bonus
@@ -4789,13 +4802,13 @@ function csOnClick(isGod) {
     const _mNow = performance.now();
     if(!cs._mistressZenyIcdUntil) cs._mistressZenyIcdUntil = 0;
     if(_mNow >= cs._mistressZenyIcdUntil) {
-      roundCoins += 12;
+      roundCoins += Math.round(12 * (1 + (cs._cardStarBonusPct || 0)));
       cs._mistressZenyIcdUntil = _mNow + 300;
       _cardFx('hive'); // MISSSTRESS — bees join the hive (ICD-throttled 0.3s, cosmetic)
     }
     if(!cs._mistressOdTimeGain) cs._mistressOdTimeGain = 0;
     if(cs._mistressOdTimeGain < 4) {
-      const gain = Math.min(0.35, 4 - cs._mistressOdTimeGain);
+      const gain = Math.min(0.35 * (1 + (cs._cardStarBonusPct || 0)), 4 - cs._mistressOdTimeGain);
       cs._mistressOdTimeGain += gain;
       godSecondsLeft += gain;
       // MISSSTRESS — hive-expansion charge ring from real OD-extension (0–4, cosmetic)
@@ -4919,19 +4932,20 @@ function csOnClick(isGod) {
   // Vitata: OD charge x1.3 when combo >= 15 — applied in charge section
   if(cs.cs_skelWorker) {
     const tiers = Math.min(Math.floor(combo/10),3);
-    cs.cs_skelworker_bonus = tiers * 0.08;
+    cs.cs_skelworker_bonus = tiers * 0.08 * (1 + (cs._cardStarBonusPct || 0));
   }
   // STORMYNITE: Storm Charge 6s, every 12 clicks gain +1s (max +3/OD)
   if(cs.cs_stormyKnight && isGod && cs._stormChargeEndTime && performance.now() < cs._stormChargeEndTime) {
     cs._stormChargeClicks = (cs._stormChargeClicks || 0) + 1;
     if(cs._stormChargeClicks >= 12 && (cs._stormyOdTimeGain || 0) < 3) {
       cs._stormChargeClicks = 0;
-      cs._stormyOdTimeGain = Math.min(3, (cs._stormyOdTimeGain || 0) + 1);
-      godSecondsLeft += 1;
+      const _stormyGain = Math.min(1 * (1 + (cs._cardStarBonusPct || 0)), Math.max(0, 3 - (cs._stormyOdTimeGain || 0)));
+      cs._stormyOdTimeGain = (cs._stormyOdTimeGain || 0) + _stormyGain;
+      godSecondsLeft += _stormyGain;
       // Lightning Burst: instant damage burst (0.8x equivalent of a combo x2 hit)
       const _lbDmg = isBoss
-        ? Math.round(bossMaxHP * 0.018 * (1 + (_sc.desoBns || 0)))
-        : Math.round(maxHP * 0.04);
+        ? Math.round(bossMaxHP * 0.018 * (1 + (_sc.desoBns || 0)) * (1 + (cs._cardStarBonusPct || 0)))
+        : Math.round(maxHP * 0.04 * (1 + (cs._cardStarBonusPct || 0)));
       setTimeout(() => {
         if(!gameRunning || gamePaused) return;
         applyBossDamage(_lbDmg, 'storm-lightning');
@@ -4941,8 +4955,8 @@ function csOnClick(isGod) {
   }
   // Zenorc: OD usage stacks handled in csOnOdStart; BREAK adds flat +6% (nerfed from +8%)
   if(cs.cs_zenorc) {
-    cs.cs_zenorc_active = (cs._zenorcCount||0) * 0.06;
-    if(typeof pressureIsBreak === 'function' && pressureIsBreak()) cs.cs_zenorc_active += 0.06;
+    cs.cs_zenorc_active = (cs._zenorcCount||0) * 0.06 * (1 + (cs._cardStarBonusPct || 0));
+    if(typeof pressureIsBreak === 'function' && pressureIsBreak()) cs.cs_zenorc_active += 0.06 * (1 + (cs._cardStarBonusPct || 0));
   }
   // Elder Willow: boost OD charge
   if(cs.cs_elderWillow_active && !isGod) {
@@ -4964,8 +4978,10 @@ function csOnKO() {
   if(!window._csState || !gameRunning) return;
   const cs = window._csState;
   if(cs.cs_koTimeBonus) {
-    _csKoTimeAcc += 0.05;
-    if(_csKoTimeAcc <= 5 && !_lodDebtFinalHourLock) timeLeft += 0.05;
+    const _koTimeGain = 0.05 * (1 + (cs._cardStarBonusPct || 0));
+    const _koTimeAllowed = Math.min(_koTimeGain, Math.max(0, 5 - _csKoTimeAcc));
+    _csKoTimeAcc += _koTimeAllowed;
+    if(_koTimeAllowed > 0 && !_lodDebtFinalHourLock) timeLeft += _koTimeAllowed;
   }
   // DORK LORD: +0.08s per KO + score +80
     // Turtle General: score +300 per KO when combo >= 30
@@ -5002,7 +5018,7 @@ function csOnKO() {
     cs._demonPungusKO++;
     if(cs._demonPungusKO % 5 === 0 && !cs.cs_goldenbug) {
       const cur = parseFloat(_el.godFill.style.width)||0;
-      _el.godFill.style.width = Math.min(100, cur + 8) + '%';
+      _el.godFill.style.width = Math.min(100, cur + 8 * (1 + (cs._cardStarBonusPct || 0))) + '%';
       if(parseFloat(_el.godFill.style.width)>=100 && canEnterGod && godLevel===0) activateGodLevel(1);
     }
   }
@@ -5021,7 +5037,7 @@ function csOnOdEnd() {
   // COKE ZERO: accumulate dmg bonus +10% per OD end (max +50%)
   if(cs.cs_orchero) {
     if(!cs._orcheroDmgStack) cs._orcheroDmgStack = 0;
-    if(cs._orcheroDmgStack < 0.90) cs._orcheroDmgStack = Math.min(0.90, cs._orcheroDmgStack + 0.15);
+    if(cs._orcheroDmgStack < 0.90) cs._orcheroDmgStack = Math.min(0.90, cs._orcheroDmgStack + 0.15 * (1 + (cs._cardStarBonusPct || 0)));
     // COKE ZERO VFX — void buildup: aura/world bends harder per real DMG stack (0–0.90 → tier 0–3);
     // at max, fire the one-time SINGULARITY cue (cosmetic, run-only guard).
     try {
@@ -5063,8 +5079,9 @@ function csOnBreakStart() {
   if(cs.cs_ghostping) cs._ghostpingMissCount = 0;
   // FALLEN WECHAT Overloaded BREAK: extend window by 0.6s (matches description)
   if(cs.cs_fallenWechat && cs._fallenWechatBreakActive) {
-    PRESSURE.breakDuration += 600;
-    PRESSURE.breakEndsAt += 600;
+    const _fwcExtra = Math.round(600 * (1 + (cs._cardStarBonusPct || 0)));
+    PRESSURE.breakDuration += _fwcExtra;
+    PRESSURE.breakEndsAt += _fwcExtra;
   }
   // KILL-D01: convert Drive Tokens into temporary breakPower boost
   if(cs.cs_killD01 && cs._driveTokens > 0) {
@@ -5349,7 +5366,7 @@ function csOnBreakSuccess() {
   if(cs.cs_hydra && (cs._hydraHeads || 0) >= 3) {
     cs._hydraHeads = 0;
     cs._hydraBurstEndTime = performance.now() + 4000;
-    const hydraBonus = 500;
+    const hydraBonus = Math.round(500 * (1 + (cs._cardStarBonusPct || 0)));
     score += hydraBonus;
     _cardFx('burst'); // HYDRA BURST payoff + head-pip reset (cosmetic)
     showBigSplash('HYDRA BURST', 'BREAK EXPLOSION + AK47 FAST 4s', '#44ff88', false);
@@ -5374,9 +5391,9 @@ function csOnBreakSuccess() {
   }
   // WEEBVIL DUDE: unlock awakening on first BREAK, grant post-BREAK windows
   if(cs.cs_weebvilDude) {
-    if(!cs._weebvilAwakened) { cs._weebvilAwakened = true; cs.cs_critDmgBonus = (cs.cs_critDmgBonus||0) + 0.25; }
-    cs._weebvilBreakBurstEndTime = performance.now() + 5000;
-    cs._weebvilOdGainEndTime = performance.now() + 4000;
+    if(!cs._weebvilAwakened) { cs._weebvilAwakened = true; cs.cs_critDmgBonus = (cs.cs_critDmgBonus||0) + 0.25 * (1 + (cs._cardStarBonusPct || 0)); }
+    cs._weebvilBreakBurstEndTime = performance.now() + 5000 * (1 + (cs._cardStarBonusPct || 0));
+    cs._weebvilOdGainEndTime = performance.now() + 4000 * (1 + (cs._cardStarBonusPct || 0));
   }
   if(cs.cs_freeoni) {
     // FIX: Added 3s cooldown between FREE MODE activations to prevent OD/BREAK chain loop
@@ -5536,7 +5553,7 @@ function csOnWpMiss() {
     if(!cs._ghostpingMissCount) cs._ghostpingMissCount = 0;
     if(cs._ghostpingMissCount < 6) {
       cs._ghostpingMissCount++;
-      PRESSURE.cooldown = Math.max(0, PRESSURE.cooldown - 1500);
+      PRESSURE.cooldown = Math.max(0, PRESSURE.cooldown - Math.round(1500 * (1 + (cs._cardStarBonusPct || 0))));
     }
   }
   // DETAILED: lose 2 Analysis stacks on WP miss + small combo penalty
@@ -5570,6 +5587,8 @@ function _csValkyrieRandgrisSwap() {
   const newCard = elitePool[Math.floor(Math.random()*elitePool.length)];
   const cs = { cs_valkyrieRandgris:true };
   newCard.apply(cs);
+  applyCardStarAbilityBonus(cs, getCardStar(newCard.id));
+  cs._cardStarBonusPct = getCardSpecialStarBonus('vr', getCardStar('vr'));
   applyOwnedCardStarPassives(cs, CARD_POOL, getUnlockedCards(), save.cardStars);
   window._csState = cs;
   _csRefreshVolatileCardEffects(window._csState);
@@ -5602,7 +5621,7 @@ function csOnOdStart() {
   }
   // LADY TRAINEE: +2% dmg stack per OD Level Up (max +30%)
   if(cs.cs_ladyTrainee && (cs._ladyTraineeDmg || 0) < 0.60) {
-    cs._ladyTraineeDmg = Math.min(0.60, (cs._ladyTraineeDmg || 0) + 0.04);
+    cs._ladyTraineeDmg = Math.min(0.60, (cs._ladyTraineeDmg || 0) + 0.04 * (1 + (cs._cardStarBonusPct || 0)));
     // Track discrete stacks (max 15 total, Spotlight at 10)
     cs._ladyTraineeStacks = (cs._ladyTraineeStacks || 0) + 1;
     _cardFx('odlevel', { charge: cs._ladyTraineeStacks, chargeMax: 15 }); // compact charge ring (cosmetic)
@@ -5624,8 +5643,8 @@ function csOnWpHit(x, y) {
   // Phreeoni: if OD active → OD timer +1s; else charge +20%
   if(cs.cs_freeoni) {
     if(godLevel > 0) {
-      cs._freeoniOdDmgStack = Math.min(0.40, (cs._freeoniOdDmgStack || 0) + 0.04);
-      godSecondsLeft += 0.20;
+      cs._freeoniOdDmgStack = Math.min(0.40, (cs._freeoniOdDmgStack || 0) + 0.04 * (1 + (cs._cardStarBonusPct || 0)));
+      godSecondsLeft += 0.20 * (1 + (cs._cardStarBonusPct || 0));
     } else {
       const bar = _el.godFill;
       const cur = parseFloat(bar.style.width)||0;
@@ -5915,6 +5934,161 @@ function _getCardStarAbilityPreview(card, star, nextStar) {
     .map(key => ({ key, category: categories[key] || 'utility', label: labels[key][0], current: fmt(current[key] || 0, labels[key][1]), next: fmt(next[key] || 0, labels[key][1]) }));
 }
 
+function _getCardActiveAbilityScalingPreview(card, star, nextStar) {
+  if (!card || typeof card.apply !== 'function') return [];
+  // Boolean/trigger cards need a mechanic-specific preview; scaling a Boolean
+  // apply() flag as if it were a numeric stat would display a false estimate.
+  const specialPreview = {
+    zo: ['KO TIME / KO', 0.05, 'seconds'],
+    sw: ['DAMAGE / COMBO TIER · PER 10 COMBO', 0.08, 'percent'],
+    dg: ['SHADOW STRIKE DAMAGE', 0.45, 'percent'],
+    hy: ['BREAK DAMAGE / HYDRA HEAD', 0.10, 'percent'],
+    ph: ['OD DAMAGE STACK / OD AK47 HIT', 0.04, 'percent'],
+    tg: ['SHOGUN STANCE DAMAGE', 0.45, 'percent'],
+    ak: ['ZENY REWARD / EXECUTE', 0.30, 'percent'],
+    th: ['DAMAGE BONUS / THANATOS PHASE', 1.00, 'percent'],
+    bh: ['PAYOUT MULTIPLIER / CHAIN STEP', 1.00, 'factor'],
+    eg: ['LV.2 BURST DURATION', 5, 'seconds'],
+    os: ['DAMAGE BONUS / 5 SOUL JUDGMENT', 1.00, 'percent'],
+    mt: ['ZENY REWARD / OD CLICK PROC', 12, 'number'],
+    oh: ['DAMAGE STACK / OD COMPLETED', 0.15, 'percent'],
+    ld: ['POSITIVE CONTRACT STAR FACTOR', 1.00, 'factor'],
+    ew: ['OD CHARGE MULTIPLIER / COMBO 25+', 0.50, 'percent'],
+    ze: ['DAMAGE / OD SPEND STACK', 0.06, 'percent'],
+    hg: ['DAMAGE BONUS / LAST 15S', 0.20, 'percent'],
+    ry: ['DAMAGE BONUS / ENEMY HP ≤60%', 0.15, 'percent'],
+    tk: ['DAMAGE BONUS / FUNK FEVER', 0.45, 'percent'],
+    ic: ['DAMAGE BONUS / ACTIVE CONTRACT', 0.70, 'percent'],
+    sk: ['OD TIME / 12 STORM CLICKS', 1, 'seconds'],
+    dl: ['DAMAGE / NIGHT STACK', 0.06, 'percent'],
+    jk: ['CRIT CHANCE / OD', 0.20, 'percent'],
+    dp: ['OD CHARGE / EVERY 5 KOs', 0.08, 'percent'],
+    mi: ['DAMAGE / ORE CRACK STACK', 0.08, 'percent'],
+    ex: ['DAMAGE BONUS / EXECUTION MODE', 0.60, 'percent'],
+    gl: ['DAMAGE BONUS / WEEB FOCUS', 0.20, 'percent'],
+    ar: ['DAMAGE BONUS / BLESSED PROC', 0.35, 'percent'],
+    ed: ['CRIT DAMAGE / AWAKENING', 0.25, 'percent'],
+    bz: ['ZENY MULTIPLIER / MAX CORRUPTION', 0.50, 'percent'],
+    vr: ['POSITIVE ELITE EFFECT / CURRENT ROLL', 1.00, 'factor'],
+    at: ['DAMAGE BONUS / RESONANCE', 0.60, 'percent'],
+    orb: ['DAMAGE BONUS / OD ≥70%', 0.12, 'percent'],
+    ghp: ['BREAK DAMAGE BONUS / MISSED AK47', 0.55, 'percent'],
+    dvl: ['BOSS DAMAGE BONUS / OPENING 15S', 0.70, 'percent'],
+    ltn: ['DAMAGE / OD ENTRY STACK', 0.04, 'percent'],
+    fwc: ['BREAK DAMAGE / OVERLOADED', 0.60, 'percent'],
+    dtl: ['BREAK DAMAGE / ANALYSIS STACK', 0.04, 'percent'],
+    gus: ['DAMAGE / OBSESSION STACK', 0.03, 'percent']
+  };
+  const special = specialPreview[card.id];
+  if (special) {
+    const [label, baseValue, type] = special;
+    const currentBonus = getCardSpecialStarBonus(card.id, star);
+    const nextBonus = getCardSpecialStarBonus(card.id, Math.min(5, nextStar));
+    const format = (value, valueType = type) => valueType === 'percent'
+      ? (value * 100).toFixed(2).replace(/\.?0+$/, '') + '%'
+      : valueType === 'seconds'
+        ? '+' + value.toFixed(2).replace(/\.?0+$/, '') + 's'
+        : valueType === 'factor'
+          ? '×' + value.toFixed(2).replace(/\.?0+$/, '')
+          : valueType === 'multiplier'
+            ? '×' + (1 + value).toFixed(2).replace(/\.?0+$/, '')
+            : '+' + value.toFixed(2).replace(/\.?0+$/, '');
+    const makeRow = (key, rowLabel, value, rowType = type, category = 'damage') => ({
+      key, category, label: rowLabel,
+      base: format(value, rowType),
+      current: format(value * (1 + currentBonus), rowType),
+      next: format(value * (1 + nextBonus), rowType)
+    });
+    const primary = makeRow(card.id, label, baseValue);
+    // Each row represents a distinct positive runtime payload. Keep trigger,
+    // stack and per-event conditions in the label so players know what grows.
+    const additional = {
+      dg: [makeRow('dg-crit-shadow', 'CRIT SHADOW STRIKE DAMAGE', 0.60)],
+      hy: [makeRow('hy-ak47-head', 'AK47 DAMAGE / HEAD', 0.20)],
+      th: [makeRow('th-od-extension', 'AK47 OD TIME EXTENSION / PHASE', 1, 'seconds', 'overdrive')],
+      os: [makeRow('os-judgment-zeny', 'JUDGMENT ZENY MULTIPLIER', 1, 'multiplier', 'economy')],
+      mt: [makeRow('mt-od-time', 'OD TIMER GAIN / PROC', 0.35, 'seconds', 'overdrive')],
+      ew: [makeRow('ew-combo-od', 'OD CHARGE MULTIPLIER · COMBO 25+', 0.50, 'percent', 'overdrive')],
+      hg: [makeRow('hg-survival', 'HORONG POSITIVE SURVIVAL PAYLOAD', 0.20, 'percent', 'defense')],
+      tk: [makeRow('tk-funk-crit', 'FUNK FEVER CRIT BONUS', 0.20)],
+      ic: [makeRow('ic-contract-break', 'CONTRACT BREAK GAIN', 0.20)],
+      dl: [makeRow('dl-break-stack', 'BREAK BONUS / NIGHT STACK', 0.04)],
+      jk: [
+        makeRow('jk-crit-damage', 'CRIT DAMAGE BONUS', 0.15),
+        makeRow('jk-break-crit', 'BREAK CRIT BONUS', 0.08)
+      ],
+      mi: [makeRow('mi-break-ore', 'BREAK DAMAGE / ORE STACK', 0.20)],
+      ex: [makeRow('ex-break-mode', 'BREAK DAMAGE · EXECUTION MODE', 0.35)],
+      ar: [makeRow('ar-blessed-crit', 'BLESSED CRIT BONUS', 0.20)],
+      bz: [makeRow('bz-oca-drop', 'OCA DROP BONUS · MAX CORRUPTION', 0.50, 'percent', 'drop')],
+      at: [makeRow('at-mastery-damage', 'RESONANCE MASTERY MULTIPLIER', 1.00, 'multiplier')],
+      ghp: [makeRow('ghp-break-progress', 'BREAK PROGRESS / MISSED AK47', 0.15, 'percent', 'damage')],
+      dvl: [
+        makeRow('dvl-opening-zeny', 'OPENING ZENY BONUS · 15S', 0.30, 'percent', 'economy'),
+        makeRow('dvl-ak47-speed', 'AK47 SPAWN SPEED · 15S', 0.20, 'percent', 'utility')
+      ],
+      fwc: [
+        makeRow('fwc-break-progress', 'BREAK PROGRESS · OVERLOADED', 0.20, 'percent', 'damage'),
+        makeRow('fwc-break-window', 'BREAK WINDOW EXTENSION', 0.60, 'seconds', 'damage')
+      ],
+      gus: [
+        makeRow('gus-zeny-stack', 'ZENY BONUS / OBSESSION STACK', 0.03, 'percent', 'economy'),
+        makeRow('gus-break-stack', 'BREAK BONUS / OBSESSION STACK', 0.03, 'percent', 'damage')
+      ]
+    };
+    if (card.id === 'gl') return [
+      primary,
+      makeRow('gl-focus-od', 'WEEB FOCUS OD GAIN', 0.35, 'percent', 'overdrive'),
+      makeRow('gl-focus-crit', 'WEEB FOCUS CRIT', 0.20)
+    ];
+    if (card.id === 'tg') return [
+      primary,
+      makeRow('tg-stance-break', 'SHOGUN STANCE BREAK', 0.25)
+    ];
+    return [primary, ...(additional[card.id] || [])];
+  }
+  const base = {};
+  try { card.apply(base); } catch { return []; }
+  const currentBonus = getCardSpecialStarBonus(card.id, star);
+  const nextBonus = getCardSpecialStarBonus(card.id, Math.min(5, nextStar));
+  const labels = {
+    cs_coinPct: ['ZENY BONUS', 'percent'], cs_comboMilestoneCoin: ['COMBO ZENY', 'number'],
+    cs_critDmgBonus: ['CRIT DAMAGE', 'percent'], cs_comboDecaySlow: ['COMBO DECAY REDUCTION', 'percent'],
+    cs_comboNoReset: ['COMBO SAVE CHANCE', 'percent'], cs_enemyHpReduce: ['ENEMY HP REDUCTION', 'percent'],
+    cs_extraTime: ['STARTING TIME', 'seconds'], cs_dmgBonus: ['DAMAGE BONUS', 'percent'],
+    cs_critOdCharge: ['CRIT OD CHARGE', 'percent'], cs_combo20Dmg: ['COMBO DAMAGE', 'percent'],
+    cs_odCoinBonus: ['OVERDRIVE ZENY', 'number'], cs_critChanceBonus: ['CRIT CHANCE', 'percent'],
+    cs_odChargeBonus: ['OD CHARGE', 'percent'], cs_koOdCharge: ['KO OD CHARGE', 'percent'],
+    cs_breakDuration: ['BREAK DURATION', 'seconds'], cs_breakPower: ['BREAK POWER', 'percent'],
+    cs_ak47DuplicateChance: ['AK47 DUPLICATE CHANCE', 'percent'], cs_bossDmgBonus: ['BOSS DAMAGE', 'percent'],
+    cs_bossCoinPct: ['BOSS ZENY', 'percent'], cs_wpDuration: ['WEAK POINT DURATION', 'seconds'],
+    cs_odTimerOnClick: ['OD TIMER PER CLICK', 'seconds'], cs_ocaDropBonus: ['OCA DROP CHANCE', 'percent']
+  };
+  const categories = {
+    cs_coinPct: 'economy', cs_comboMilestoneCoin: 'combo', cs_critDmgBonus: 'damage',
+    cs_comboDecaySlow: 'combo', cs_comboNoReset: 'combo', cs_enemyHpReduce: 'defense',
+    cs_extraTime: 'survival', cs_dmgBonus: 'damage', cs_critOdCharge: 'overdrive',
+    cs_combo20Dmg: 'combo', cs_odCoinBonus: 'economy', cs_critChanceBonus: 'damage',
+    cs_odChargeBonus: 'overdrive', cs_koOdCharge: 'overdrive', cs_breakDuration: 'damage',
+    cs_breakPower: 'damage', cs_ak47DuplicateChance: 'drop', cs_bossDmgBonus: 'damage',
+    cs_bossCoinPct: 'economy', cs_wpDuration: 'damage', cs_odTimerOnClick: 'overdrive',
+    cs_ocaDropBonus: 'drop'
+  };
+  const fmt = (value, type) => type === 'percent'
+    ? (value * 100).toFixed(2).replace(/\.?0+$/, '') + '%'
+    : type === 'seconds'
+      ? '+' + value.toFixed(2).replace(/\.?0+$/, '') + 's'
+      : '+' + value.toFixed(2).replace(/\.?0+$/, '');
+  return Object.keys(labels)
+    .filter(key => typeof base[key] === 'number' && Number.isFinite(base[key]) && base[key] > 0)
+    .map(key => ({
+      key, category: categories[key] || 'utility', label: labels[key][0],
+      base: fmt(base[key], labels[key][1]),
+      current: fmt(base[key] * (1 + currentBonus), labels[key][1]),
+      next: fmt(base[key] * (1 + nextBonus), labels[key][1])
+    }));
+}
+
 function renderCardFusionPanel(card) {
   const panel = $('cardFusionPanel');
   if (!panel || !card) return;
@@ -5923,15 +6097,35 @@ function renderCardFusionPanel(card) {
   const required = star < 5 ? getCardFusionRequirement(star + 1) : 0;
   const cost = star < 5 ? getCardFusionCost(star + 1, card.rarity) : 0;
   const abilityPreview = _getCardStarAbilityPreview(card, star, star + 1);
+  const activeAbilityPreview = _getCardActiveAbilityScalingPreview(card, star, star + 1);
   const canUpgrade = star < 5 && copies >= required && save.coins >= cost;
   const stars = Array.from({length:5}, (_,i) => i < star ? '★' : '☆').join('');
   const nextNames = ['SHADOW','ENHANCED','RADIANT','ASCENDANT','PRISMATIC'];
   panel.className = 'card-fusion-panel card-star-' + star + (star === 5 ? ' card-fusion-max' : '');
   let body = '<div class="cf-heading"><span>CARD AWAKENING</span><span class="cf-rank">' + star + '/5</span></div>';
   body += '<div class="cf-stars" aria-label="' + star + ' of 5 stars">' + stars + '</div>';
+  // Compare the underlying stat keys, not display labels: the same stat can
+  // appear in both the card's original effect and its additional star passive.
+  const passiveKeys = new Set(abilityPreview.map(item => item.key));
+  const overlappingKeys = new Set(activeAbilityPreview.filter(item => passiveKeys.has(item.key)).map(item => item.key));
+  if (activeAbilityPreview.length) {
+    body += '<div class="cf-bonus"><span>CARD EFFECT SCALING · CURRENT' + (star < 5 ? ' → NEXT' : '') + ' · CARD-SPECIFIC GROWTH</span></div>';
+    body += '<div class="cf-ability-preview cf-active-ability-preview">' + activeAbilityPreview.map(item => {
+      const label = overlappingKeys.has(item.key) ? 'CARD EFFECT · ' + item.label : item.label;
+      // At ★0 (or any rank where rounding makes Base and Current identical),
+      // suppress the redundant value. Retain Base only when it differs.
+      const values = item.base === item.current
+        ? item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '')
+        : item.base + ' → ' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '');
+      return '<div class="cf-stat cf-stat--' + item.category + '"><span>' + label + '</span><strong>' + values + '</strong></div>';
+    }).join('') + '</div>';
+  }
   if (abilityPreview.length) {
-    body += '<div class="cf-bonus"><span>PERMANENT PASSIVE EFFECTS</span></div>';
-    body += '<div class="cf-ability-preview">' + abilityPreview.map(item => '<div class="cf-stat cf-stat--' + item.category + '"><span>' + item.label + '</span><strong>' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>').join('') + '</div>';
+    body += '<div class="cf-bonus"><span>ADDITIONAL PERMANENT PASSIVES</span></div>';
+    body += '<div class="cf-ability-preview">' + abilityPreview.map(item => {
+      const label = overlappingKeys.has(item.key) ? 'AWAKENING PASSIVE · ' + item.label : item.label;
+      return '<div class="cf-stat cf-stat--' + item.category + '"><span>' + label + '</span><strong>' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>';
+    }).join('') + '</div>';
     body += '<div class="cf-next-hint">ALWAYS ACTIVE · BONUS FROM THIS CARD\'S STAR RANK</div>';
   } else {
     body += '<div class="cf-bonus"><span>NO PERMANENT PASSIVE</span></div>';
@@ -8378,23 +8572,24 @@ function pressureHitTarget(x, y) {
   PRESSURE.lastAfkAt = Date.now();
   PRESSURE.targetHits++;
   // DETAILED: Analyzed BREAK doubles tap progress.
-  if(window._csState && window._csState.cs_detailed && window._csState._analysisBreakActive) PRESSURE.targetHits++;
+  if(window._csState && window._csState.cs_detailed && window._csState._analysisBreakActive) PRESSURE.targetHits += 1 * (1 + (window._csState._cardStarBonusPct || 0));
   // FALLEN WECHAT: Overloaded BREAK adds +25% progress per tap.
-  if(window._csState && window._csState.cs_fallenWechat && window._csState._fallenWechatBreakActive) PRESSURE.targetHits += 0.25;
+  if(window._csState && window._csState.cs_fallenWechat && window._csState._fallenWechatBreakActive) PRESSURE.targetHits += 0.25 * (1 + (window._csState._cardStarBonusPct || 0));
   // GLOOM UNDER SIDE: stack-based BREAK progress (+4% per stack).
-  if(window._csState && window._csState.cs_gloomUnderSide && window._csState._gloomStacks) PRESSURE.targetHits += window._csState._gloomStacks * 0.03;
+  if(window._csState && window._csState.cs_gloomUnderSide && window._csState._gloomStacks) PRESSURE.targetHits += window._csState._gloomStacks * 0.03 * (1 + (window._csState._cardStarBonusPct || 0));
   // GHOSTPING: during BREAK → BREAK gauge +15% per tap
-  if(window._csState && window._csState.cs_ghostping) PRESSURE.targetHits += 0.15;
+  if(window._csState && window._csState.cs_ghostping) PRESSURE.targetHits += 0.15 * (1 + (window._csState._cardStarBonusPct || 0));
   // cs_breakPower: extra BREAK progress per tap (HYDRA +0.15, CATULLANUX +0.20, stacks)
   const _bpBonus = (window._csState && window._csState.cs_breakPower) || 0;
   if(_bpBonus > 0) PRESSURE.targetHits += _bpBonus;
+  // TURTLE SHOGUN: stance BREAK progress bonus
+  if(window._csState && window._csState.cs_turtleShogun && window._csState._turtleShogunEndTime && performance.now() < window._csState._turtleShogunEndTime) PRESSURE.targetHits += 0.25 * (1 + (window._csState._cardStarBonusPct || 0));
   // INCANTATION SCAMURAI: contract adds BREAK progress
-  if(window._csState && window._csState.cs_incantation && window._csState._incantationContractEndTime && performance.now() < window._csState._incantationContractEndTime) PRESSURE.targetHits += 0.20;
+  if(window._csState && window._csState.cs_incantation && window._csState._incantationContractEndTime && performance.now() < window._csState._incantationContractEndTime) PRESSURE.targetHits += 0.20 * (1 + (window._csState._cardStarBonusPct || 0));
   // EXECUSIONER: +15% BREAK progress when boss/enemy HP < 25%
-  if(window._csState && window._csState._executionModeEndTime && performance.now() < window._csState._executionModeEndTime) PRESSURE.targetHits += 0.35;
-  if(window._csState && window._csState._turtleShogunEndTime && performance.now() < window._csState._turtleShogunEndTime) PRESSURE.targetHits += 0.25;
+  if(window._csState && window._csState._executionModeEndTime && performance.now() < window._csState._executionModeEndTime) PRESSURE.targetHits += 0.35 * (1 + (window._csState._cardStarBonusPct || 0));
   if(window._csState && window._csState._amogSusEndTime && performance.now() < window._csState._amogSusEndTime) PRESSURE.targetHits += 0.60;
-  if(window._csState && window._csState._dorkNightStacks) PRESSURE.targetHits += window._csState._dorkNightStacks * 0.04;
+  if(window._csState && window._csState._dorkNightStacks) PRESSURE.targetHits += window._csState._dorkNightStacks * 0.04 * (1 + (window._csState._cardStarBonusPct || 0));
   // IFRIED: Inferno Stacks above 5 add extra BREAK progress per tap (+2% per stack above 5)
   if(window._csState && window._csState.cs_ifriedBreak && (window._csState._ifriedStacks || 0) > 5) {
     PRESSURE.targetHits += (window._csState._ifriedStacks - 5) * 0.02;
@@ -8403,10 +8598,7 @@ function pressureHitTarget(x, y) {
   if(window._csState && window._csState.cs_beelzebub && (window._csState._beelzebubBonus || 0) > 0.20) {
     PRESSURE.targetHits += ((window._csState._beelzebubBonus - 0.20) / 0.10) * 0.05;
   }
-  // DETAILED: Analyzed BREAK doubles progress per tap
-  if(window._csState && window._csState.cs_detailed && window._csState._analysisBreakActive) {
-    PRESSURE.targetHits += 1;
-  }
+
   // LORD OF DEBT: ANALYZED state — extra BREAK gauge per tap
   if(window._csState && window._csState.cs_lordofdeath && window._csState._lod_breakGaugeBonus) {
     PRESSURE.targetHits += window._csState._lod_breakGaugeBonus;
@@ -9402,7 +9594,7 @@ function processHit(e, now) {
   if(window._csState && window._csState.cs_goblinLeader && combo >= 35
      && !window._csState._goblinFreeClickPending
      && (!window._csState._goblinFreeClickIcdUntil || now >= window._csState._goblinFreeClickIcdUntil)
-     && Math.random() < 0.20) {
+     && Math.random() < Math.min(0.50, 0.20 * (1 + (window._csState._cardStarBonusPct || 0)))) {
     window._csState._goblinFreeClickPending = true;
     window._csState._goblinFreeClickIcdUntil = now + 250; // 250ms ICD prevents cascade chains
     const _fakeEvt = { clientX: rawX, clientY: rawY };
@@ -9443,7 +9635,7 @@ function processHit(e, now) {
   if(window._csState && window._csState.cs_elderWillow_active && godLevel === 0
      && !window._csState.cs_goldenbug && !window._csState.cs_rsx0806) {
     const cur = parseFloat(_el.godFill.style.width)||0;
-    _el.godFill.style.width = Math.min(100, cur + (combo/47*100)*0.5) + '%';
+    _el.godFill.style.width = Math.min(100, cur + (combo/47*100)*0.5 * (1 + (window._csState._cardStarBonusPct || 0))) + '%';
   }
   // METALLER / THIEF BUG: flat OD charge bonus per click — METALOL gated to combo >= 10
   if(window._csState && window._csState.cs_odChargeBonus && godLevel === 0
@@ -9461,11 +9653,11 @@ function processHit(e, now) {
   }
   if(window._csState && window._csState._weebFocusEndTime && performance.now() < window._csState._weebFocusEndTime && godLevel === 0) {
     const cur = parseFloat(_el.godFill.style.width)||0;
-    _el.godFill.style.width = Math.min(100, cur + 35) + '%';
+    _el.godFill.style.width = Math.min(100, cur + 35 * (1 + (window._csState._cardStarBonusPct || 0))) + '%';
   }
   if(window._csState && window._csState.cs_weebvilDude && window._csState._weebvilOdGainEndTime && performance.now() < window._csState._weebvilOdGainEndTime && godLevel === 0) {
     const cur = parseFloat(_el.godFill.style.width)||0;
-    _el.godFill.style.width = Math.min(100, cur + 15) + '%';
+    _el.godFill.style.width = Math.min(100, cur + 15 * (1 + (window._csState._cardStarBonusPct || 0))) + '%';
   }
   // SAVAGE / TAO GUNKA / GOBLIN LEADER: OD charge penalty (reduce charge rate)
   if(window._csState && window._csState.cs_odChargePenalty && godLevel === 0
@@ -9479,7 +9671,7 @@ function processHit(e, now) {
   if(window._csState && window._csState.cs_ladyTrainee && window._csState._ladyTraineeSpotlight
      && godLevel === 0 && !window._csState.cs_goldenbug && !window._csState.cs_rsx0806) {
     const cur = parseFloat(_el.godFill.style.width)||0;
-    _el.godFill.style.width = Math.min(100, cur + 10) + '%';
+    _el.godFill.style.width = Math.min(100, cur + 10 * (1 + (window._csState._cardStarBonusPct || 0))) + '%';
     if(parseFloat(_el.godFill.style.width) >= 100 && canEnterGod) activateGodLevel(1);
   }
   // GOLDEN BUG / RSX-0806: no OD charge
@@ -9546,10 +9738,10 @@ function processHit(e, now) {
     if(window._csState.cs_critChanceBonus) _critChance += window._csState.cs_critChanceBonus;
     // MINORAGE — ORE RAGE: RAGE RUSH crit +25%
     if(window._csState.cs_minorageRageRushUntil && performance.now() < window._csState.cs_minorageRageRushUntil) _critChance += 0.25;
-    if(window._csState._weebFocusEndTime && performance.now() < window._csState._weebFocusEndTime) _critChance += 0.20;
-    if(window._csState.cs_jakkCrit && godLevel>0) _critChance += 0.20;
+    if(window._csState._weebFocusEndTime && performance.now() < window._csState._weebFocusEndTime) _critChance += 0.20 * (1 + (window._csState._cardStarBonusPct || 0));
+    if(window._csState.cs_jakkCrit && godLevel>0) _critChance += 0.20 * (1 + (window._csState._cardStarBonusPct || 0));
     // JACKED: +8% crit during BREAK (even outside OD)
-    if(window._csState.cs_jakkCrit && godLevel===0 && typeof pressureIsBreak === 'function' && pressureIsBreak()) _critChance += 0.08;
+    if(window._csState.cs_jakkCrit && godLevel===0 && typeof pressureIsBreak === 'function' && pressureIsBreak()) _critChance += 0.08 * (1 + (window._csState._cardStarBonusPct || 0));
     // MISSSTRESS: Crit +10% during OD
     if(window._csState.cs_mistress && godLevel > 0) _critChance += 0.10;
     // SOLDIER SKELLYTON: +10% crit for 5s after WP collect
@@ -9559,10 +9751,10 @@ function processHit(e, now) {
     // IFRIED: Inferno Burst — +25% crit chance during burst window
     if(window._csState.cs_ifriedBreak && window._csState._ifriedBurstEndTime && performance.now() < window._csState._ifriedBurstEndTime) _critChance += 0.25;
     // DETAILED: Critical Analysis — +20% crit chance for 8s
-    if(window._csState.cs_detailed && window._csState._analysisCritEndTime && performance.now() < window._csState._analysisCritEndTime) _critChance += 0.25;
-    if(window._csState._amogCritEndTime && performance.now() < window._csState._amogCritEndTime) _critChance += 0.20;
+    if(window._csState.cs_detailed && window._csState._analysisCritEndTime && performance.now() < window._csState._analysisCritEndTime) _critChance += 0.25 * (1 + (window._csState._cardStarBonusPct || 0));
+    if(window._csState._amogCritEndTime && performance.now() < window._csState._amogCritEndTime) _critChance += 0.20 * (1 + (window._csState._cardStarBonusPct || 0));
     // TAO FUNKA: FUNK FEVER — Crit +20%
-    if(window._csState.cs_taoFunka && window._csState._taoFunkFeverEndTime && performance.now() < window._csState._taoFunkFeverEndTime) _critChance += 0.20;
+    if(window._csState.cs_taoFunka && window._csState._taoFunkFeverEndTime && performance.now() < window._csState._taoFunkFeverEndTime) _critChance += 0.20 * (1 + (window._csState._cardStarBonusPct || 0));
     // LORD OF DEBT: EXECUTION — crit +25% when boss HP <15%
     if(window._csState.cs_lordofdeath && window._csState._lod_execLowHp && isBoss && bossHP < bossMaxHP * 0.15) _critChance += 0.25;
     // LORD OF DEBT: FINAL HOUR — crit +30%
@@ -9572,9 +9764,9 @@ function processHit(e, now) {
   // LUNATIC: crit dmg +15%
   if(isCrit && window._csState && window._csState.cs_critDmgBonus) dmg = Math.round(dmg*(1+window._csState.cs_critDmgBonus));
   // JACKED: +15% crit dmg during OD
-  if(isCrit && window._csState && window._csState.cs_jakkCrit && godLevel>0) dmg = Math.round(dmg*1.15);
+  if(isCrit && window._csState && window._csState.cs_jakkCrit && godLevel>0) dmg = Math.round(dmg * (1 + 0.15 * (1 + (window._csState._cardStarBonusPct || 0))));
   // DETAILED: Critical Analysis — +25% crit dmg for 8s
-  if(isCrit && window._csState && window._csState.cs_detailed && window._csState._analysisCritEndTime && performance.now() < window._csState._analysisCritEndTime) dmg = Math.round(dmg * 1.35);
+  if(isCrit && window._csState && window._csState.cs_detailed && window._csState._analysisCritEndTime && performance.now() < window._csState._analysisCritEndTime) dmg = Math.round(dmg * (1 + 0.35 * (1 + (window._csState._cardStarBonusPct || 0))));
   // LORD OF DEBT: MASSACRE — crit dmg +45%
   if(isCrit && window._csState && window._csState.cs_lordofdeath && window._csState._lod_critDmgBonus) dmg = Math.round(dmg * (1 + window._csState._lod_critDmgBonus));
   // IFRIED: build Inferno Stack on crit (max 15)
@@ -9646,7 +9838,7 @@ function processHit(e, now) {
     const _now = performance.now();
     const _inBreak = (typeof pressureIsBreak === 'function' && pressureIsBreak());
     if(!_inBreak && _cs._aknightReadyEndTime && _now < _cs._aknightReadyEndTime && bossMaxHP > 0 && (bossHP / bossMaxHP) <= 0.05) {
-      const _execCoin = Math.max(1, Math.round(roundCoins * 0.30));
+      const _execCoin = Math.max(1, Math.round(roundCoins * 0.30 * (1 + (_cs._cardStarBonusPct || 0))));
       roundCoins += _execCoin;
       score += 600;
       spawnCoinPopup(_execCoin);
@@ -9669,7 +9861,7 @@ function processHit(e, now) {
   if(isWpHit){
     // HYDRA: WP dmg x3 | KTULLANUX: WP dmg x4 | default: x2
     let wpMult = 2;
-    if(window._csState && window._csState.cs_hydra) wpMult *= (1 + Math.min(3, window._csState._hydraHeads || 0) * 0.20);
+    if(window._csState && window._csState.cs_hydra) wpMult *= (1 + Math.min(3, window._csState._hydraHeads || 0) * 0.20 * (1 + (window._csState._cardStarBonusPct || 0)));
     if(window._csState && window._csState.cs_ktullanux) wpMult = 4;
     // THANATOS: WP dmg x2.5 (OD +1s during Thanatos Phase handled in csOnWpHit)
     const thanatosMult = (window._csState && window._csState.cs_thanatos) ? 2.5 : 1;
@@ -9707,9 +9899,9 @@ function processHit(e, now) {
     showHitNum(pos2.x, pos2.y, _totalDmg, godLevel > 0, isCrit);
     applyBossDamage(_totalDmg, 'tap');
     if(window._csState && window._csState.cs_doppelShadow) {
-      const _shadowBase = Math.round(_totalDmg * (isCrit ? 0.60 : 0.45));
+      const _shadowBase = Math.round(_totalDmg * (isCrit ? 0.60 : 0.45) * (1 + (window._csState._cardStarBonusPct || 0)));
       // FIX: use runtime _critChance (includes AMOG RA, FUNK FEVER, etc.) not raw shop stat
-      const _shadowWillCrit = Math.random() < Math.min(1, (_critChance + 0.20));
+      const _shadowWillCrit = Math.random() < Math.min(1, (_critChance + 0.20 * (1 + (window._csState._cardStarBonusPct || 0))));
       const _shadowDmg = _sanitizeDamage(Math.round(_shadowBase * (_shadowWillCrit ? (_sc.critMult||2) : 1)), 'doppelShadow');
       setTimeout(()=>{
         if(!gameRunning || gamePaused) return;
@@ -12403,7 +12595,7 @@ function rollOcaFromBreakSuccess() {
   // relative to base, isolated to this BREAK roll only, cannot make OCA guaranteed.
   const cs = window._csState;
   const bzMult = (cs && cs.cs_beelzebub && cs._beelzebubOcaEndTime && performance.now() < cs._beelzebubOcaEndTime)
-    ? 1.5 : 1;
+    ? (1 + 0.5 * (1 + (cs._cardStarBonusPct || 0))) : 1;
   return rollOCA({ source: 'break', multiplier: darkStakeMult * bzMult, allowBreakBoosts: true });
 }
 

@@ -6,7 +6,7 @@ export const CARD_FUSION = Object.freeze({
   // Base Zeny cost for each next star, before rarity multiplier.
   zenyCosts: Object.freeze([2500, 7000, 18000, 45000, 100000]),
   // Cumulative card-specific ability scaling at each star (not global tap damage).
-  abilityBonusPct: Object.freeze([0, 0.01, 0.02, 0.03, 0.04, 0.05]),
+  abilityBonusPct: Object.freeze([0, 0.10, 0.20, 0.30, 0.40, 0.50]),
   // Global passive contribution is capped per stat to prevent 90 owned cards
   // from stacking into runaway damage/economy/OD. Cap = 10% of strongest card base.
   passiveStatCapPct: 0.10,
@@ -30,6 +30,57 @@ export function normalizeCardFusionState(save, validCardIds) {
 export function getCardStarAbilityBonus(star) {
   const rank = Math.max(0, Math.min(CARD_FUSION.maxStars, Math.floor(Number(star) || 0)));
   return CARD_FUSION.abilityBonusPct[rank];
+}
+
+// Bespoke growth curves for trigger-driven cards. Values are mechanic-strength
+// multipliers, not the generic 10–50% numeric ability schedule. Each rank is
+// strictly stronger; ★0 remains the unchanged base mechanic.
+export const CARD_SPECIAL_STAR_GROWTH = Object.freeze({
+  zo: Object.freeze([0, 0.15, 0.32, 0.52, 0.76, 1.05]),
+  sw: Object.freeze([0, 0.12, 0.26, 0.43, 0.64, 0.90]),
+  dg: Object.freeze([0, 0.10, 0.23, 0.39, 0.60, 0.85]),
+  hy: Object.freeze([0, 0.12, 0.27, 0.45, 0.68, 0.95]),
+  ph: Object.freeze([0, 0.10, 0.22, 0.38, 0.58, 0.82]),
+  mt: Object.freeze([0, 0.14, 0.30, 0.50, 0.75, 1.05]),
+  dl: Object.freeze([0, 0.11, 0.25, 0.42, 0.64, 0.90]),
+  ry: Object.freeze([0, 0.10, 0.22, 0.37, 0.56, 0.80]),
+  tk: Object.freeze([0, 0.12, 0.27, 0.46, 0.70, 0.98]),
+  ic: Object.freeze([0, 0.13, 0.29, 0.49, 0.74, 1.02]),
+  os: Object.freeze([0, 0.10, 0.24, 0.41, 0.63, 0.88]),
+  tg: Object.freeze([0, 0.12, 0.27, 0.46, 0.7, 0.98]),
+  ak: Object.freeze([0, 0.1, 0.22, 0.37, 0.56, 0.8]),
+  th: Object.freeze([0, 0.13, 0.29, 0.49, 0.74, 1.02]),
+  bh: Object.freeze([0, 0.11, 0.25, 0.42, 0.64, 0.9]),
+  eg: Object.freeze([0, 0.14, 0.31, 0.53, 0.8, 1.1]),
+  oh: Object.freeze([0, 0.1, 0.23, 0.4, 0.61, 0.86]),
+  ld: Object.freeze([0, 0.1, 0.24, 0.41, 0.63, 0.88]),
+  ew: Object.freeze([0, 0.11, 0.25, 0.43, 0.66, 0.92]),
+  ze: Object.freeze([0, 0.12, 0.27, 0.46, 0.7, 0.98]),
+  hg: Object.freeze([0, 0.1, 0.22, 0.37, 0.56, 0.8]),
+  sk: Object.freeze([0, 0.12, 0.27, 0.46, 0.7, 0.98]),
+  jk: Object.freeze([0, 0.1, 0.23, 0.4, 0.61, 0.86]),
+  dp: Object.freeze([0, 0.12, 0.27, 0.46, 0.7, 0.98]),
+  mi: Object.freeze([0, 0.13, 0.29, 0.49, 0.74, 1.02]),
+  ex: Object.freeze([0, 0.12, 0.27, 0.46, 0.7, 0.98]),
+  gl: Object.freeze([0, 0.11, 0.25, 0.43, 0.66, 0.92]),
+  ar: Object.freeze([0, 0.1, 0.23, 0.4, 0.61, 0.86]),
+  ed: Object.freeze([0, 0.1, 0.22, 0.37, 0.56, 0.8]),
+  bz: Object.freeze([0, 0.11, 0.25, 0.43, 0.66, 0.92]),
+  vr: Object.freeze([0, 0.1, 0.23, 0.4, 0.61, 0.86]),
+  at: Object.freeze([0, 0.13, 0.29, 0.49, 0.74, 1.02]),
+  orb: Object.freeze([0, 0.1, 0.22, 0.37, 0.56, 0.8]),
+  ghp: Object.freeze([0, 0.12, 0.27, 0.46, 0.7, 0.98]),
+  dvl: Object.freeze([0, 0.11, 0.25, 0.43, 0.66, 0.92]),
+  ltn: Object.freeze([0, 0.12, 0.27, 0.46, 0.7, 0.98]),
+  fwc: Object.freeze([0, 0.13, 0.29, 0.49, 0.74, 1.02]),
+  dtl: Object.freeze([0, 0.11, 0.25, 0.43, 0.66, 0.92]),
+  gus: Object.freeze([0, 0.1, 0.23, 0.4, 0.61, 0.86]),
+});
+
+export function getCardSpecialStarBonus(cardId, star) {
+  const rank = Math.max(0, Math.min(CARD_FUSION.maxStars, Math.floor(Number(star) || 0)));
+  const curve = CARD_SPECIAL_STAR_GROWTH[cardId];
+  return curve ? curve[rank] : getCardStarAbilityBonus(rank);
 }
 
 export function getCardFusionCost(nextStar, rarity = 'standard') {
