@@ -6070,13 +6070,23 @@ function renderCardFusionPanel(card) {
   panel.className = 'card-fusion-panel card-star-' + star + (star === 5 ? ' card-fusion-max' : '');
   let body = '<div class="cf-heading"><span>CARD AWAKENING</span><span class="cf-rank">' + star + '/5</span></div>';
   body += '<div class="cf-stars" aria-label="' + star + ' of 5 stars">' + stars + '</div>';
+  // Compare the underlying stat keys, not display labels: the same stat can
+  // appear in both the card's original effect and its additional star passive.
+  const passiveKeys = new Set(abilityPreview.map(item => item.key));
+  const overlappingKeys = new Set(activeAbilityPreview.filter(item => passiveKeys.has(item.key)).map(item => item.key));
   if (activeAbilityPreview.length) {
-    body += '<div class="cf-bonus"><span>CARD POWER SCALING · BASE → NOW' + (star < 5 ? ' → NEXT' : '') + ' · CARD-SPECIFIC GROWTH</span></div>';
-    body += '<div class="cf-ability-preview cf-active-ability-preview">' + activeAbilityPreview.map(item => '<div class="cf-stat cf-stat--' + item.category + '"><span>' + item.label + '</span><strong>' + item.base + ' → ' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>').join('') + '</div>';
+    body += '<div class="cf-bonus"><span>CARD EFFECT SCALING · BASE → NOW' + (star < 5 ? ' → NEXT' : '') + ' · CARD-SPECIFIC GROWTH</span></div>';
+    body += '<div class="cf-ability-preview cf-active-ability-preview">' + activeAbilityPreview.map(item => {
+      const label = overlappingKeys.has(item.key) ? 'CARD EFFECT · ' + item.label : item.label;
+      return '<div class="cf-stat cf-stat--' + item.category + '"><span>' + label + '</span><strong>' + item.base + ' → ' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>';
+    }).join('') + '</div>';
   }
   if (abilityPreview.length) {
-    body += '<div class="cf-bonus"><span>PERMANENT PASSIVE EFFECTS</span></div>';
-    body += '<div class="cf-ability-preview">' + abilityPreview.map(item => '<div class="cf-stat cf-stat--' + item.category + '"><span>' + item.label + '</span><strong>' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>').join('') + '</div>';
+    body += '<div class="cf-bonus"><span>ADDITIONAL PERMANENT PASSIVES</span></div>';
+    body += '<div class="cf-ability-preview">' + abilityPreview.map(item => {
+      const label = overlappingKeys.has(item.key) ? 'AWAKENING PASSIVE · ' + item.label : item.label;
+      return '<div class="cf-stat cf-stat--' + item.category + '"><span>' + label + '</span><strong>' + item.current + (star < 5 ? ' <i>→ ' + item.next + '</i>' : '') + '</strong></div>';
+    }).join('') + '</div>';
     body += '<div class="cf-next-hint">ALWAYS ACTIVE · BONUS FROM THIS CARD\'S STAR RANK</div>';
   } else {
     body += '<div class="cf-bonus"><span>NO PERMANENT PASSIVE</span></div>';
