@@ -165,8 +165,11 @@ assert.match(game, /const overlappingKeys = new Set\(activeAbilityPreview\.filte
 assert.match(game, /CARD EFFECT · ' \+ item\.label/, 'overlapping original card effects are explicitly labeled');
 assert.match(game, /AWAKENING PASSIVE · ' \+ item\.label/, 'overlapping star passives are explicitly labeled');
 assert.match(game, /CARD EFFECT SCALING · CURRENT/, 'active preview section shows current value as the starting point');
-assert.match(game, /item\.base === item\.current[\s\S]{0,180}item\.current \+ \(star < 5 \? ' <i>→ ' \+ item\.next/, 'active preview suppresses duplicate Base and Current values at every rank');
-assert.match(game, /item\.base \+ ' → ' \+ item\.current/, 'active preview retains Base when it differs from Current');
+assert.match(game, /const values = item\.current \+ \(star < 5 \? ' <i>→ ' \+ item\.next/, 'active preview shows only Current → Next');
+assert.match(game, /previous: format\(value \* \(1 \+ previousBonus\)/, 'special card rows calculate the immediately previous star value');
+assert.match(game, /delta: format\(value \* \(currentBonus - previousBonus\)/, 'special card rows expose per-star delta for card descriptions');
+assert.match(game, /const awakeningDeltaText = starDeltas\.length/, 'card descriptions show the latest star gain when above ★0');
+assert.match(game, /AWAKENING BONUS:/, 'card descriptions label the incremental awakening gain');
 assert.match(game, /ADDITIONAL PERMANENT PASSIVES/, 'passive section is clearly identified as additional passive bonuses');
 const previewIds = [...specialPreviewMatch[1].matchAll(/^\s{4}([a-z0-9]+):/gm)].map(match => match[1]).sort();
 assert.deepEqual(previewIds, curveIds, 'all 39 trigger cards must have a per-card Awakening preview');

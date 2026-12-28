@@ -9133,3 +9133,13 @@ body.card-fullscreen-open { overflow:hidden; }
   #cardModalContent.card-detail-vfx .cf-materials { gap:5px; }
   #cardModalContent.card-detail-vfx .cf-materials small { font-size:12px; }
 }
+
+
+/* Compact per-rank gain appended to every card's authored effect description. */
+.card-awakening-delta {
+  margin-top: 8px;
+  color: #79e7d3;
+  font-size: 0.88em;
+  font-weight: 700;
+  line-height: 1.45;
+}
